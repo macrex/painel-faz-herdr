@@ -12,31 +12,37 @@ direita, junto de Files e Changes, igual ao pane do terminal, com as abas e os b
 
 ## Instalar
 
-Requisitos: Python 3, o herdr-app aberto pelo menos uma vez (ele cria `~/.config/herdr-app`) e o
-plugin macrex-skills no Claude Code.
+Requisitos: Node.js, o herdr-app aberto pelo menos uma vez (ele cria `~/.config/herdr-app`) e o
+plugin macrex-skills no Claude Code, a partir da versão 1.22.29.
 
 ```sh
 git clone https://github.com/macrex/painel-faz-herdr.git
 cd painel-faz-herdr
-python3 instalar.py
+node instalar.mjs
 ```
 
-O `instalar.py` copia `mods/painel-macrex` para `~/.config/herdr-app/mods` (ou
-`$HERDR_APP_HOME/mods`) e põe o bloco `painel-macrex` na pilha `panel-body` de cada layout seu que
-tem essa pilha, como o `main-conversas` do [herdr-mods](https://github.com/n1mb3/herdr-mods). Os
-layouts do Herdr (`main`, `terminals`, `win98`) são só leitura: clone o `main`
-(`herdr-app do layout.clone '{"name":"main","as":"meu-main"}'`) e rode o instalador de novo.
+O `instalar.mjs` copia `mods/painel-macrex` para `~/.config/herdr-app/mods` (ou
+`$HERDR_APP_HOME/mods`) e deixa uma cópia de si em `~/.config/herdr-app/painel-macrex/reparar.mjs`.
+Em seguida repara, só nas cópias instaladas no app, cada layout seu que tem a pilha `panel-body`
+(como o `main-conversas` do [herdr-mods](https://github.com/n1mb3/herdr-mods)):
 
-Rode de novo depois de um `git pull`, e depois de qualquer instalador que sobrescreva o seu layout
-(o `instalar.py` do herdr-mods, por exemplo).
+- põe o bloco `painel-macrex` no fim da pilha `panel-body`;
+- põe o botão **Faz** logo depois do botão Conversas na barra de abas desse layout (a
+  `tabs-conversas`), e o `painel-macrex` na lista de painéis que a barra lembra por espaço.
 
-### O botão Faz
+Os layouts e mods do Herdr (`main`, `tabs`) são só leitura e ficam de fora: neles o painel abre
+pelo `/painel-macrex`. Uma barra sem o botão Conversas reconhecível também fica de fora, com aviso.
 
-O bloco leva o botão nas props: `{"botao": "Faz", "icone": "mods/painel-macrex/leva.svg"}`. A barra
-de abas `tabs-conversas` do herdr-mods desenha um botão para cada bloco da `panel-body` com essas
-duas props. Com outra barra de abas, abra o painel pelo `/painel-macrex` ou por
-`herdr-app do layout.select '{"stack":"panel-body","child":"painel-macrex"}'` seguido de
-`herdr-app do layout.show '{"id":"panel"}'`.
+### Outros instaladores por cima
+
+A ordem de instalação não importa. Outro instalador pode sobrescrever o layout ou a barra de abas
+(o do herdr-mods faz isso) e tirar o bloco e o botão. O plugin macrex-skills roda o `reparar.mjs`
+no início de cada sessão do Claude Code num terminal do herdr-app, no `/painel-macrex` e no botão
+Abrir painel da faixa, e o reparo repõe o que faltar. Ele sai com 3 quando mudou algo (o app aplica
+em até um segundo, e o plugin espera antes de abrir o painel) e com 0 quando já estava tudo no
+lugar. Para reparar na hora, sem esperar uma sessão: `node ~/.config/herdr-app/painel-macrex/reparar.mjs`.
+
+Rode o `instalar.mjs` de novo depois de um `git pull`.
 
 ## Como funciona
 
@@ -61,3 +67,5 @@ layout sem o bloco recusa o select, e o plugin abre o pane de sempre.
 ```sh
 herdr-app check ~/.config/herdr-app/mods/painel-macrex
 ```
+
+O `instalar.mjs` confere a si mesmo com `assert` a cada execução antes de mexer em qualquer arquivo.
