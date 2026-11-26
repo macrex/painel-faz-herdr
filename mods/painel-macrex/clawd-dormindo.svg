@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="85" viewBox="0 0 180 85">
+  <!-- o mascote do Claude Code (o boneco ▐▛███▜▌ do pane), um quadrante por 10×17, de olhos fechados -->
+  <g fill="#d77757" shape-rendering="crispEdges">
+    <rect x="30" y="0" width="120" height="34" />
+    <rect x="10" y="34" width="160" height="17" />
+    <rect x="30" y="51" width="120" height="17" />
+    <rect x="40" y="68" width="10" height="17" />
+    <rect x="60" y="68" width="10" height="17" />
+    <rect x="110" y="68" width="10" height="17" />
+    <rect x="130" y="68" width="10" height="17" />
+  </g>
+  <g fill="none" stroke="#24283b" stroke-width="3" stroke-linecap="round">
+    <path d="M47 22 Q55 30 63 22" />
+    <path d="M117 22 Q125 30 133 22" />
+  </g>
+</svg>
