@@ -1,0 +1,148 @@
+{
+  "v": 1,
+  "aba": "resumo",
+  "cabecalho": {
+    "sobre": "Leva · sub-agents · leva/painel-herdr-app",
+    "titulo": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "tempo": "14m00s",
+    "fase": {
+      "texto": "implement · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao",
+      "selo": "3/5"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": null,
+  "repouso": false,
+  "corpo": {
+    "tipo": "resumo",
+    "fases": {
+      "trilho": [
+        {
+          "id": "grill",
+          "nome": "grill",
+          "estado": "cumprida",
+          "tempo": "3m00s"
+        },
+        {
+          "id": "spec",
+          "nome": "spec",
+          "estado": "cumprida",
+          "tempo": "2m00s"
+        },
+        {
+          "id": "tickets",
+          "nome": "tickets",
+          "estado": "cumprida",
+          "tempo": "2m00s"
+        },
+        {
+          "id": "implement",
+          "nome": "implement",
+          "estado": "em-curso",
+          "tempo": "10m00s",
+          "semSkill": "implement-spec"
+        },
+        {
+          "id": "revisao",
+          "nome": "revisão",
+          "estado": "falta"
+        },
+        {
+          "id": "correcoes",
+          "nome": "correções",
+          "estado": "falta"
+        },
+        {
+          "id": "qualidade",
+          "nome": "qualidade",
+          "estado": "falta"
+        }
+      ],
+      "texto": "fase 4 de 7 · implement há 10m00s",
+      "previsao": {
+        "destaque": "56% do previsto",
+        "texto": "14m00s de ≈25m",
+        "fracao": 0.56,
+        "acima": false
+      }
+    },
+    "grill": {
+      "key": "resumo:grill",
+      "vazio": false,
+      "numero": "5/5",
+      "rotulo": "respondidas",
+      "estado": "concluido",
+      "texto": "concluído em 3m00s"
+    },
+    "execucao": {
+      "key": "resumo:execucao",
+      "vazio": false,
+      "numero": "3/5",
+      "rotulo": "tickets verdes",
+      "segmentos": [
+        "verde",
+        "verde",
+        "verde",
+        "em-curso",
+        "pendente"
+      ],
+      "texto": "T4 em curso · 1 agente vivo"
+    },
+    "codigo": {
+      "key": "resumo:codigo",
+      "vazio": false,
+      "numero": "6",
+      "rotulo": "arquivos alterados",
+      "mais": 184,
+      "menos": 34,
+      "texto": "de 214 no projeto"
+    },
+    "uso": {
+      "key": "resumo:uso",
+      "vazio": false,
+      "numero": "US$ 4,12",
+      "janela": {
+        "nome": "5 h",
+        "texto": "62%",
+        "fracao": 0.62
+      },
+      "contexto": {
+        "nome": "contexto",
+        "texto": "41%",
+        "fracao": 0.41
+      }
+    },
+    "limpar": {
+      "key": "painel:limpar",
+      "rotulo": "Limpar painel"
+    }
+  }
+}

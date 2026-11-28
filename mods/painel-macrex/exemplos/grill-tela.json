@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "aba": "grill",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "17m00s",
+    "fase": {
+      "texto": "grill · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": null,
+  "repouso": false,
+  "corpo": {
+    "tipo": "grill",
+    "historico": {
+      "key": "grill:historico",
+      "rotulo": "Histórico"
+    },
+    "grill": {
+      "pedido": "Levar o painel da leva ao herdr-app",
+      "estado": "em-curso",
+      "estadoTexto": "em curso",
+      "tempo": "17m00s",
+      "respondidasTexto": "2 de 3 respondidas",
+      "perguntas": [
+        {
+          "tema": "Canal",
+          "pergunta": "O painel aparece no lugar do pane ou ao lado dele?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "No lugar do pane, na coluna da direita"
+        },
+        {
+          "tema": "Sem o bloco",
+          "pergunta": "E quando o layout do herdr-app não tem o bloco Faz?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "Cai no pane de sempre"
+        },
+        {
+          "tema": "Cliques",
+          "pergunta": "Como os cliques do painel voltam para a sessão?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        }
+      ],
+      "tela": {
+        "key": "tela:abrir",
+        "rotulo": "Grill na tela"
+      }
+    }
+  }
+}

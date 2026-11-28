@@ -2,7 +2,7 @@
 
 Painel **Faz** para o herdr-app, o app desktop do [Herdr](https://herdr.dev): o painel da leva do
 [macrex-skills](https://github.com/macrex/skills) (o `/painel-macrex` do Claude Code) na coluna da
-direita, junto de Files e Changes, igual ao pane do terminal, com as abas e os botões dele.
+direita, junto de Files e Changes, com as abas e as ações do pane do terminal e desenho de aplicativo.
 
 - Segue o terminal focado que tem uma sessão do Claude Code com o plugin macrex-skills.
 - O `/painel-macrex` digitado numa sessão do herdr-app abre este painel no lugar do pane, e fecha
@@ -10,10 +10,36 @@ direita, junto de Files e Changes, igual ao pane do terminal, com as abas e os b
 - Sem sessão, mostra o repouso do pane: "T U D O   Q U I E T O   P O R   A Q U I", o Claude
   dormindo e os z do ronco.
 
+## O que o painel mostra
+
+Com o plugin macrex-skills a partir da versão 1.23.0, o painel tem desenho próprio: a fonte de
+interface do app (a mono fica em código, números e tempos), pílulas de estado, barras de progresso e
+blocos, e cabe em 280 px, a largura mínima da coluna. O cabeçalho e a barra de abas ficam parados no
+topo, só o conteúdo da aba rola, e a barra de ação fica parada no rodapé.
+
+- **Cabeçalho**: o documento da leva (ou o pedido do grill), o modo e o branch, o tempo total e a
+  fase em curso.
+- **Resumo**: o trilho das sete fases com a previsão da leva e quatro blocos, que levam cada um à
+  aba dele (grill, execução, código e uso); fechada a leva, o histórico das últimas levas.
+- **Grill**: o pedido, o estado, cada pergunta com o tema e a resposta, e o entendimento.
+- **Execução**: os tickets por onda, com o portão, o agente, o tempo contra o previsto, o custo e,
+  no clique, as notas; a conciliação de cada onda; os agentes fora dos tickets; e os passos da
+  revisão, das correções e da qualidade.
+- **Código**: a árvore do projeto com o que a sessão criou (`N`) e alterou (`M`), o filtro, o Só
+  alterados e o diff do arquivo aberto, embaixo dele.
+- **Uso**: os tokens e o custo, a janela de 5 horas e o contexto, por modelo e por agente.
+- **Barra de ação**: o prompt da leva com o Clear e o Executar, o arquivo aberto com o Copiar diff e
+  o Descartar, o grill que aguarda resposta, o alerta da vez com o Parar, ou o lembrete do `/cpv`;
+  some quando não há nada a pedir.
+
+Com um plugin anterior à 1.23.0, a sessão não manda os dados desse desenho, e o painel aparece como
+antes: igual ao pane do terminal, em células de fonte mono, com as abas e os botões dele.
+
 ## Instalar
 
 Requisitos: Node.js, o herdr-app aberto pelo menos uma vez (ele cria `~/.config/herdr-app`) e o
-plugin macrex-skills no Claude Code, a partir da versão 1.22.29.
+plugin macrex-skills no Claude Code, a partir da versão 1.22.29 (o desenho de aplicativo, a partir da
+1.23.0).
 
 ```sh
 git clone https://github.com/macrex/painel-faz-herdr.git
@@ -49,14 +75,21 @@ Rode o `instalar.mjs` de novo depois de um `git pull`.
 O nome `painel-macrex` (do mod, do bloco e da pasta de troca) é o que o plugin macrex-skills
 procura, e não muda.
 
-A sessão do Claude Code num terminal do app grava a árvore do pane em
-`<appHome>/painel-macrex/<terminal>/arvore.json` (Box, Text, Button, Code e Input do Ink, em JSON),
-e o `sessao.json` ao lado é a marca que o mod procura para seguir o terminal focado. O mod desenha
-a árvore em células de JetBrains Mono 12.5px, de 7.5px por 17px (`line_height("17px")`, já que um
-número puro é multiplicador), com min-width 0 em cada Box e Text, como o Yoga faz. Ele grava a
-`vista.json` (`{em, colunas, linhas}`) a cada segundo em que aparece, e a sessão só desenha
-enquanto a vista é recente. Cliques e digitação vão como `{id, key, tipo, texto}` na
-`pedidos.json`, que o plugin roda como o `onPress`/`onInput` do próprio pane.
+A sessão do Claude Code num terminal do app grava dois arquivos em
+`<appHome>/painel-macrex/<terminal>/`: o `dados.json`, com a visão pronta do painel (o cabeçalho, as
+abas com os selos, a barra de ação e o corpo da aba aberta, com os textos já formatados, na versão
+`v: 1` do contrato), e o `arvore.json`, com a árvore do pane (Box, Text, Button, Code e Input do Ink,
+em JSON). O `sessao.json` ao lado é a marca que o mod procura para seguir o terminal focado.
+
+Com o `dados.json` numa versão que conhece, o mod desenha a visão. Sem o arquivo (a sessão de um
+plugin anterior à 1.23.0) ou com uma versão que não conhece, ele desenha a árvore em células de
+JetBrains Mono 12.5px, de 7.5px por 17px (`line_height("17px")`, já que um número puro é
+multiplicador), com min-width 0 em cada Box e Text, como o Yoga faz.
+
+O mod grava a `vista.json` (`{em, colunas, linhas}`) a cada segundo em que aparece, e a sessão só
+desenha enquanto a vista é recente. Cliques e digitação vão como `{id, key, tipo, texto}` na
+`pedidos.json`: cada ação da visão traz a key do botão ou do campo que o pane desenha para o mesmo
+estado, e o plugin roda o `onPress`/`onInput` dele, como no próprio pane.
 
 O plugin reconhece o herdr-app pela variável `HC_TERMINAL_ID` e abre o painel com
 `layout.select {stack: "panel-body", child: "painel-macrex"}` e `layout.show {id: "panel"}`. Um
@@ -65,7 +98,16 @@ layout sem o bloco recusa o select, e o plugin abre o pane de sempre.
 ## Verificar
 
 ```sh
-herdr-app check ~/.config/herdr-app/mods/painel-macrex
+node verificar.mjs
 ```
+
+O `verificar.mjs` roda o `herdr-app check mods/painel-macrex`, que carrega o mod sem janela. Em
+verificação, o mod desenha cada visão de `mods/painel-macrex/exemplos` (cada aba, cada tipo de barra de
+ação, o repouso, o grill sem leva e a leva fechada), e o script confere que todas foram desenhadas. Ele
+sai com 0 e a contagem (`14/14 exemplos`), ou com 1 e a saída do check quando o desenho quebra ou
+algum exemplo fica sem desenho. Os exemplos saem da própria visão, pelo `scripts/exemplos-da-visao.ts`
+do macrex-skills, que os regrava quando o contrato muda: não os edite à mão.
+
+Para conferir a cópia instalada: `herdr-app check ~/.config/herdr-app/mods/painel-macrex`.
 
 O `instalar.mjs` confere a si mesmo com `assert` a cada execução antes de mexer em qualquer arquivo.

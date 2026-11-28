@@ -1,0 +1,257 @@
+{
+  "v": 1,
+  "aba": "execucao",
+  "cabecalho": {
+    "sobre": "Leva · sub-agents · leva/painel-herdr-app",
+    "titulo": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "tempo": "14m00s",
+    "fase": {
+      "texto": "qualidade · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao",
+      "selo": "5/5"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": null,
+  "repouso": false,
+  "corpo": {
+    "tipo": "execucao",
+    "verdes": "5 de 5 tickets verdes",
+    "previsao": {
+      "texto": "56% do previsto · 14m00s de ≈25m",
+      "fracao": 0.56,
+      "acima": false
+    },
+    "ondas": [
+      {
+        "nome": "Onda 1",
+        "tickets": [
+          {
+            "id": "T1",
+            "titulo": "Espelho da árvore em JSON",
+            "key": "ticket:T1",
+            "aberto": false,
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "testes": "14/14 testes",
+            "tempo": "3m12s",
+            "previsto": "≈4m",
+            "contra": {
+              "texto": "3m12s de ≈4m · 80%",
+              "fracao": 0.8,
+              "acima": false
+            },
+            "custo": "US$ 0,38",
+            "agente": {
+              "nome": "T1 · espelho da árvore",
+              "modelo": "sonnet-5-5",
+              "estado": "concluido",
+              "estadoTexto": "concluído",
+              "tempo": "3m12s"
+            }
+          },
+          {
+            "id": "T2",
+            "titulo": "Cliques devolvidos pela key",
+            "key": "ticket:T2",
+            "aberto": false,
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "testes": "9/9 testes",
+            "reparos": "1 reparo",
+            "tempo": "6m06s",
+            "previsto": "≈5m",
+            "contra": {
+              "texto": "6m06s de ≈5m · 122%",
+              "fracao": 1,
+              "acima": true
+            },
+            "custo": "US$ 0,71",
+            "agente": {
+              "nome": "T2 · cliques pela key",
+              "modelo": "sonnet-5-5",
+              "estado": "concluido",
+              "estadoTexto": "concluído",
+              "tempo": "6m05s"
+            }
+          },
+          {
+            "id": "T3",
+            "titulo": "layout.select e layout.show",
+            "key": "ticket:T3",
+            "aberto": false,
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "testes": "6/6 testes",
+            "tempo": "2m30s",
+            "previsto": "≈3m",
+            "contra": {
+              "texto": "2m30s de ≈3m · 83%",
+              "fracao": 0.8333333333333334,
+              "acima": false
+            },
+            "custo": "US$ 0,29",
+            "agente": {
+              "nome": "T3 · layout.select",
+              "modelo": "sonnet-5-5",
+              "estado": "concluido",
+              "estadoTexto": "concluído",
+              "tempo": "2m31s"
+            }
+          }
+        ],
+        "conciliacao": {
+          "titulo": "Conciliação 1",
+          "estado": "verde",
+          "estadoTexto": "verde",
+          "detalhe": "3/3",
+          "tempo": "48s"
+        }
+      },
+      {
+        "nome": "Onda 2",
+        "tickets": [
+          {
+            "id": "T4",
+            "titulo": "Queda para o pane sem o bloco",
+            "key": "ticket:T4",
+            "aberto": false,
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "tempo": "2m18s",
+            "previsto": "≈4m",
+            "contra": {
+              "texto": "2m18s de ≈4m · 57%",
+              "fracao": 0.575,
+              "acima": false
+            },
+            "agente": {
+              "nome": "T4 · queda para o pane",
+              "modelo": "sonnet-5-5",
+              "estado": "concluido",
+              "estadoTexto": "concluído",
+              "tempo": "2m00s"
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Onda 3",
+        "tickets": [
+          {
+            "id": "T5",
+            "titulo": "Teste e2e contra o golden",
+            "key": "ticket:T5",
+            "aberto": false,
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "tempo": "1m30s",
+            "previsto": "≈6m",
+            "contra": {
+              "texto": "1m30s de ≈6m · 25%",
+              "fracao": 0.25,
+              "acima": false
+            }
+          }
+        ]
+      }
+    ],
+    "fora": [
+      {
+        "nome": "Explore · API do herdr-app",
+        "modelo": "haiku-5-5",
+        "estado": "concluido",
+        "estadoTexto": "concluído",
+        "tempo": "2m00s"
+      }
+    ],
+    "fases": [
+      {
+        "fase": "revisao",
+        "nome": "Revisão",
+        "custo": "US$ 0,35",
+        "itens": [
+          {
+            "titulo": "Standards",
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "detalhe": "2 achados",
+            "tempo": "1m00s"
+          },
+          {
+            "titulo": "Spec",
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "detalhe": "sem achados",
+            "tempo": "1m30s"
+          }
+        ]
+      },
+      {
+        "fase": "correcoes",
+        "nome": "Correções",
+        "itens": [
+          {
+            "titulo": "Ajustes",
+            "estado": "vermelho",
+            "estadoTexto": "vermelho",
+            "detalhe": "1 de 2",
+            "tempo": "1m00s"
+          }
+        ]
+      },
+      {
+        "fase": "qualidade",
+        "nome": "Qualidade",
+        "itens": [
+          {
+            "titulo": "Testes",
+            "estado": "verde",
+            "estadoTexto": "verde",
+            "detalhe": "135/135",
+            "tempo": "1m00s"
+          },
+          {
+            "titulo": "Build",
+            "estado": "em-curso",
+            "estadoTexto": "em curso",
+            "tempo": "1m00s"
+          },
+          {
+            "titulo": "Validação do repositório",
+            "estado": "aguardando",
+            "estadoTexto": "aguardando",
+            "tempo": "30s"
+          }
+        ]
+      }
+    ]
+  }
+}

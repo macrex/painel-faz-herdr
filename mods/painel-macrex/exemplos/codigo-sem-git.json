@@ -1,0 +1,63 @@
+{
+  "v": 1,
+  "aba": "codigo",
+  "cabecalho": {
+    "sobre": "Leva · sub-agents · leva/painel-herdr-app",
+    "titulo": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "tempo": "14m00s",
+    "fase": {
+      "texto": "implement · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao",
+      "selo": "3/5"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": null,
+  "repouso": false,
+  "corpo": {
+    "tipo": "codigo",
+    "repositorio": "skills-publico",
+    "semGit": true,
+    "alteradosTexto": "0 alterados de 0 arquivos",
+    "mais": 0,
+    "menos": 0,
+    "filtro": {
+      "key": "arvore:filtro",
+      "valor": "",
+      "placeholder": "filtrar pelo caminho"
+    },
+    "soAlterados": {
+      "key": "arvore:alterados",
+      "rotulo": "Só alterados",
+      "ligado": false
+    },
+    "linhas": [],
+    "vazio": "a sessão não está num repositório git, ou o git não rodou: não há com o que comparar"
+  }
+}

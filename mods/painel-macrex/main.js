@@ -1,12 +1,17 @@
 // Painel da leva do macrex-skills (o /painel-macrex do Claude Code) na coluna da direita, junto
-// de Files, Changes e Conversas. A sessão do Claude Code num terminal do app grava a árvore do
-// pane dela em <appHome>/painel-macrex/<terminal>/arvore.json; este mod a desenha igual ao pane
-// (células de uma fonte mono), grava ali a vista.json (o tamanho, a cada segundo em que aparece)
-// e manda cliques e digitação pela pedidos.json, que a sessão lê e roda como no pane.
+// de Files, Changes e Conversas. A sessão do Claude Code num terminal do app grava em
+// <appHome>/painel-macrex/<terminal>/ a visão pronta do painel (dados.json) e a árvore do pane dela
+// (arvore.json). Este mod desenha a visão como aplicativo: o cabeçalho e a barra de abas parados, o
+// corpo da aba rolando e a barra de ação parada no rodapé, na fonte de interface do app. Sem a visão
+// (a sessão de um plugin antigo) ou com uma versão dela que não conhece, desenha a árvore igual ao
+// pane, em células de uma fonte mono. Grava ali a vista.json (o tamanho, a cada segundo em que
+// aparece) e manda cliques e digitação pela pedidos.json, que a sessão lê e roda como no pane.
 
-import { View, div, image } from "gpui-kit";
-import { v_flex, h_flex, InputState, Input } from "gpui-base";
+import { View, div, image, svg } from "gpui-kit";
+import { v_flex, h_flex, InputState, Input, Scrollbar, Progress, ProgressTrack, ProgressIndicator } from "gpui-base";
 import { readTextFile, writeTextFile, appHome, focused, panes, layout, window, theme, checking } from "herdr";
+// as visões de exemplo, uma por aba e por tipo de barra: o desenho de todas roda em verificação
+import EXEMPLOS from "./exemplos/indice.js";
 
 const ESTE = "painel-macrex";
 const BASE = () => `${appHome()}/painel-macrex`;
@@ -34,6 +39,45 @@ const cor = (c) => (typeof c === "string" ? NOMES[c] ?? c : undefined);
 // o dimColor do Ink: a cor a 60%
 const apagar = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? `${c}99` : c);
 
+// ---- o desenho da visão (dados.json): mais duas cores do pane, as que faltavam a ele e os ajudantes ----
+const CARTAO = "#1f2335", CHIP = "#292e42";
+const POCO = "#1a1d2c", BORDA = "#343a55", FIO = "#2b3047", TRILHO = "#3b4261", CONTORNO = "#4a5175", AMARELO = NOMES.yellow;
+const DO_TICKET = { verde: VERDE, vermelho: VERMELHO, "em-curso": LARANJA, aguardando: AMARELO, pendente: TRILHO };
+// os ícones são máscaras tingidas pela cor: os do app (workspace-chrome) e os quatro que ele não tem
+const ICONES = { check: "workspace-chrome/check", seta: "workspace-chrome/chevron-right", baixo: "workspace-chrome/chevron-down", relogio: "workspace-chrome/clock",
+  documento: "workspace-chrome/file-text", pasta: "workspace-chrome/folder", lupa: "workspace-chrome/search", traco: "workspace-chrome/minus",
+  alerta: `${ESTE}/alerta`, fora: `${ESTE}/fora`, copiar: `${ESTE}/copiar`, desfazer: `${ESTE}/desfazer` };
+const icone = (nome, tam, c) => svg(`mods/${ICONES[nome]}.svg`).size(tam).flex_none().text_color(c);
+// a marca redonda do que está em curso
+const ponto = (c, tam = 8) => div().size(tam).flex_none().rounded_full().bg(c);
+// uma pílula de estado: o texto na cor sobre a mesma cor a 18%, com um ícone na frente se vier
+const pilula = (texto, c, ic) => h_flex().flex_none().gap(5).px(8).py(2).rounded_full().bg(`${c}2e`).text_color(c).text_size(12).font_medium().whitespace_nowrap()
+  .when(Boolean(ic), (el) => el.child(icone(ic, 12, c))).child(texto);
+// uma barra de progresso: o trilho e, na cor, a fração de 0 a 1; quem chama dá a largura
+const medidor = (id, fracao, c) => {
+  const pct = Math.round(Math.min(1, Math.max(0, fracao)) * 100);
+  return Progress.new(id).value(pct).child(ProgressTrack.new().w_full().h(4).rounded(2).bg(CHIP).child(ProgressIndicator.new().h_full().w(`${pct}%`).rounded(2).bg(c)));
+};
+// um bloco do corpo: a caixa mais escura de cantos arredondados, em coluna
+const bloco = (id) => v_flex().id(id).p(12).rounded(10).bg(CARTAO);
+// o título apagado de um bloco, de uma seção ou de um campo
+const rotulo = (texto) => div().text_size(12).font_semibold().text_color(APAGADO).child(texto);
+// as linhas somadas e tiradas, em mono
+const maisMenos = (mais, menos) => h_flex().flex_none().gap(6).font_family(FONTE).text_size(12)
+  .child(div().text_color(VERDE).child(`+${mais}`)).child(div().text_color(VERMELHO).child(`−${menos}`));
+// a proporção das linhas somadas (verde) e tiradas (vermelho); quem chama dá a largura e a altura
+const proporcao = (mais, menos) => h_flex().gap(2)
+  .child(div().h_full().w(`${Math.round((mais / (mais + menos)) * 100)}%`).rounded(3).bg(VERDE))
+  .child(div().h_full().flex_1().rounded(3).bg(VERMELHO));
+// o modelo de um agente, que a visão manda curto, numa etiqueta em mono
+const chipDoModelo = (m) => div().flex_none().px(6).py(1).rounded(4).bg(CHIP).font_family(FONTE).text_size(11).text_color(APAGADO).child(m);
+// um tempo, um custo ou uma contagem, em mono
+const mono = (texto) => div().flex_none().font_family(FONTE).text_size(12).child(texto);
+// a cor e o fundo de uma linha de diff: somada, tirada, cabeçalho do hunk ou contexto
+const doDiff = (l) => (l.startsWith("+") && !l.startsWith("+++") ? [VERDE, "#9ece6a1f"]
+  : l.startsWith("-") && !l.startsWith("---") ? [VERMELHO, "#f7768e1f"]
+  : l.startsWith("@@") ? [AZUL, null] : [APAGADO, null]);
+
 function achar(no, id) {
   if (no?.id === id) return no;
   for (const filho of no?.children ?? []) {
@@ -53,20 +97,24 @@ export default class PainelMacrex extends View {
     this.terminal = null;
     this.texto = null;
     this.arvore = null;
+    // a visão pronta do painel (o dados.json na versão 1 do contrato) e o texto de onde ela saiu
+    this.dados = null;
+    this.visao = null;
     this.largura = 368;
     this.altura = 600;
     this.fila = Promise.resolve();
     this.ultimoId = 0;
-    // o único Input do pane é o filtro da aba Arquivos
+    // o único Input do pane é o filtro da aba Arquivos, e o da visão, o da aba Código
     this.campo = InputState.new({ placeholder: "" });
     this.campoKey = null;
-    this.campo.on("change", () => this.campoKey && this.pedir({ key: this.campoKey, tipo: "input", texto: this.campo.value() }));
+    // o redesenho a cada tecla tira a dica do campo vazio, que a aba Código desenha por baixo dele
+    this.campo.on("change", (_e, cx) => { if (this.campoKey) this.pedir({ key: this.campoKey, tipo: "input", texto: this.campo.value() }); cx.notify(); });
     this.campo.on("submit", () => this.campoKey && this.pedir({ key: this.campoKey, tipo: "submit", texto: this.campo.value() }));
     if (checking()) return;
     cx.timer.every(LER_MS, (cx) => cx.spawn(async (cx) => { if (await this.ler()) cx.notify(); }));
     cx.timer.every(VISTA_MS, (cx) => cx.spawn(async () => this.marcarVista()));
     // no repouso, o ronco: só os z mudam
-    cx.timer.every(RONCO, (cx) => { if (!this.arvore && aVista()) cx.notify(); });
+    cx.timer.every(RONCO, (cx) => { if ((this.visao ? this.visao.repouso : !this.arvore) && aVista()) cx.notify(); });
   }
 
   dir(terminal = this.terminal) {
@@ -91,20 +139,33 @@ export default class PainelMacrex extends View {
     const terminal = await this.escolher();
     const mudou = terminal !== this.terminal;
     this.terminal = terminal;
+    // a visão é do terminal seguido: outro terminal começa sem ela
+    if (mudou) this.dados = this.visao = null;
     if (!terminal) {
       this.texto = this.arvore = null;
       return mudou;
     }
+    const dados = await readTextFile(`${this.dir()}/dados.json`).catch(() => null);
     const texto = await readTextFile(`${this.dir()}/arvore.json`).catch(() => null);
-    if (texto === this.texto && !mudou) return false;
+    let novo = mudou;
     // a sessão grava por cima: a meio da gravação o JSON não fecha, e fica o de antes
-    try {
-      this.arvore = texto ? JSON.parse(texto).arvore : null;
-      this.texto = texto;
-    } catch {
-      return mudou;
+    if (dados !== this.dados) {
+      try {
+        // sem o arquivo ou com uma versão do contrato que este desenho não conhece, fica a árvore
+        const v = dados == null ? null : JSON.parse(dados);
+        this.visao = v?.v === 1 ? v : null;
+        this.dados = dados;
+        novo = true;
+      } catch {}
     }
-    return true;
+    if (texto !== this.texto || mudou) {
+      try {
+        this.arvore = texto ? JSON.parse(texto).arvore : null;
+        this.texto = texto;
+        novo = true;
+      } catch {}
+    }
+    return novo;
   }
 
   async marcarVista() {
@@ -190,10 +251,7 @@ export default class PainelMacrex extends View {
     }
     if (n.type === "Code") {
       const linhas = String(p.source ?? "").replace(/\n$/, "").split("\n");
-      const daLinha = (l) => (p.format !== "diff" ? [TEXTO, null]
-        : l.startsWith("+") && !l.startsWith("+++") ? [VERDE, "#9ece6a1f"]
-        : l.startsWith("-") && !l.startsWith("---") ? [VERMELHO, "#f7768e1f"]
-        : l.startsWith("@@") ? [AZUL, null] : [APAGADO, null]);
+      const daLinha = (l) => (p.format !== "diff" ? [TEXTO, null] : doDiff(l));
       return v_flex().id(`c-${i}`).overflow_hidden().children(linhas.map((l, j) => {
         const [fg, bg] = daLinha(l);
         return div().id(`c-${i}-${j}`).whitespace_nowrap().overflow_hidden().text_color(fg).when(Boolean(bg), (el) => el.bg(bg)).child(l === "" ? " " : l);
@@ -225,8 +283,415 @@ export default class PainelMacrex extends View {
       .child(image("mods/painel-macrex/clawd-dormindo.svg").w(162).h(76));
   }
 
+  // o repouso no meio do espaço que sobra: o painel inteiro sem sessão, ou sob a barra de abas
+  quieto() {
+    return v_flex().id("pm-repouso").flex_1().min_h(0).justify_center().items_center()
+      .font_family(FONTE).text_size(TAM).line_height(`${LH}px`).text_color(TEXTO)
+      .child(this.repouso());
+  }
+
+  // ---- o desenho da visão: os textos e as frações vêm prontos da sessão (dados.json) ----
+
+  // o clique numa ação da visão devolve a key dela; a sessão acha o efeito na árvore do pane
+  clique(key) {
+    return (_e, cx) => { this.pedir({ key, tipo: "press" }); cx.notify(); };
+  }
+
+  // um botão de uma ação ({ key, rotulo }): de contorno na cor c, ou cheio (o passo que se espera);
+  // h é a altura, passo o número do passo na frente, marca um elemento na frente do rótulo
+  botao(acao, { c = TEXTO, borda = TRILHO, cheio = false, h = 28, passo = null, marca = null } = {}) {
+    return h_flex().id(`btn-${acao.key}`).flex_none().h(h).px(h > 30 ? 12 : 10).gap(6).justify_center().rounded(8).cursor_pointer()
+      .text_size(h > 30 ? 13 : 12).font_medium().whitespace_nowrap()
+      .when(cheio, (el) => el.bg(LARANJA).text_color(CARTAO).font_semibold().hover((s) => s.opacity(0.9)))
+      .when(!cheio, (el) => el.border_1().border_color(borda).text_color(c).hover((s) => s.bg(CHIP)))
+      .on_click(this.clique(acao.key))
+      .when(passo != null, (el) => el.child(div().size(18).flex().flex_none().items_center().justify_center().rounded_full()
+        .bg(cheio ? `${CARTAO}38` : CHIP).text_color(cheio ? CARTAO : APAGADO).font_family(FONTE).text_size(11).child(String(passo))))
+      .when(Boolean(marca), (el) => el.child(marca))
+      .child(acao.rotulo);
+  }
+
+  // a casca: o cabeçalho e a barra de abas parados, o corpo da aba rolando e a barra de ação parada no
+  // rodapé, irmã da área que rola (o layout do mod changes do app); em repouso, o Claude dormindo no corpo
+  casca(v) {
+    const desenho = { resumo: this.abaResumo, grill: this.abaGrill, execucao: this.abaExecucao, codigo: this.abaCodigo, uso: this.abaUso }[v.corpo?.tipo];
+    const rola = `pm-rola-${v.aba}`;
+    return v_flex().size_full().min_h(0).text_size(13).line_height(1.45).text_color(TEXTO)
+      .child(this.cabecalho(v.cabecalho))
+      .child(this.abas(v))
+      .when(v.repouso || !desenho, (el) => el.child(this.quieto()))
+      .when(!v.repouso && Boolean(desenho), (el) => el.child(div().flex_1().min_h(0).relative()
+        .child(v_flex().id(rola).absolute().inset_0().overflow_y_scroll().child(div().flex_none().p(14).child(desenho.call(this, v.corpo))))
+        .child(Scrollbar.vertical(rola).absolute().inset_0())))
+      .when(Boolean(v.barra), (el) => el.child(this.barra(v.barra)));
+  }
+
+  // o documento da leva (ou o pedido do grill), o modo e o branch, o tempo total e a fase em curso;
+  // estreito, o tempo e a fase descem para a linha de baixo
+  cabecalho(c) {
+    return h_flex().flex_none().flex_wrap().items_start().gap_x(12).gap_y(6).px(14).pt(12).pb(8)
+      .child(v_flex().flex_1().min_w(190).gap(2)
+        .child(div().text_size(12).text_color(APAGADO).child(c.sobre))
+        .child(div().text_size(16).font_semibold().line_height(1.3).child(c.titulo)))
+      .when(Boolean(c.tempo || c.fase), (el) => el.child(v_flex().flex_none().ml("auto").items_end().gap(4)
+        .when(Boolean(c.tempo), (e) => e.child(div().font_family(FONTE).text_size(18).font_medium().line_height(1.2).child(c.tempo)))
+        .when(Boolean(c.fase), (e) => e.child(pilula(c.fase.texto, c.fase.estado === "em-curso" ? LARANJA : VERDE)))));
+  }
+
+  // a barra de abas, com o selo da Execução e o da Código; estreita, quebra em duas linhas
+  abas(v) {
+    return h_flex().id("pm-abas").flex_none().flex_wrap().px(7).border_b(1).border_color(BORDA)
+      .children(v.abas.map((a) => {
+        const aberta = a.id === v.aba;
+        return h_flex().id(a.key).flex_none().h(36).px(7).gap(5).border_b(2).border_color(aberta ? LARANJA : "#00000000").cursor_pointer()
+          .text_color(aberta ? TEXTO : APAGADO)
+          .when(aberta, (el) => el.font_semibold())
+          .when(!aberta, (el) => el.font_medium().hover((s) => s.text_color(TEXTO)))
+          .on_click(this.clique(a.key))
+          .child(a.nome)
+          .when(Boolean(a.selo), (el) => el.child(div().px(6).py(1).rounded_full().bg(CHIP).text_color(TEXTO).font_family(FONTE).text_size(11).font_medium().child(a.selo)));
+      }));
+  }
+
+  // a barra de ação, nos cinco tipos da visão: o Prompt com o Clear (passo 1), o Executar (passo 2) e
+  // o Grill na tela; o diff aberto; o grill aguardando; o alerta; o aviso do /cpv
+  barra(b) {
+    const c = b.tipo === "alerta" ? (b.vermelho ? VERMELHO : AMARELO) : LARANJA;
+    // a marca e o texto, que quebra de linha; os botões descem para a linha de baixo quando não cabem
+    const comMarca = (marca, ...botoes) => [h_flex().flex_wrap().justify_end().gap(8)
+      .child(h_flex().flex_1().min_w(150).gap(8).items_start().child(marca).child(div().flex_1().min_w(0).child(b.texto)))
+      .children(botoes.filter(Boolean))];
+    const linhas = {
+      prompt: () => [
+        h_flex().flex_wrap().gap(8)
+          .child(rotulo("Prompt da leva").flex_none())
+          .child(div().id("pm-prompt").flex_1().min_w(170).px(10).py(4).rounded(6).bg(POCO).font_family(FONTE).text_size(12).truncate().tooltip(b.texto).child(b.texto)),
+        h_flex().flex_wrap().gap(8)
+          .child(this.botao(b.clear, { h: 36, borda: CONTORNO, passo: 1 }))
+          .child(this.botao(b.executar, { h: 36, cheio: true, passo: 2 }).flex_1())
+          .when(Boolean(b.tela), (el) => el.child(this.botao(b.tela, { h: 36, marca: icone("fora", 12, TEXTO) }))),
+      ],
+      diff: () => [h_flex().flex_wrap().justify_end().gap(8)
+        .child(h_flex().id("pm-aberto").flex_1().min_w(150).gap(6).tooltip(b.caminho)
+          .child(div().flex_none().text_color(APAGADO).child("Aberto ·"))
+          .child(div().min_w(0).truncate().font_semibold().child(b.nome))
+          .child(maisMenos(b.mais, b.menos)))
+        .child(this.botao(b.copiar, { h: 30, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) }))
+        .child(this.botao(b.descartar, { h: 30, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) }))],
+      grill: () => comMarca(ponto(c).mt(5), this.botao(b.abrir, { h: 30, c, borda: c })),
+      alerta: () => comMarca(icone("alerta", 16, c).mt(1),
+        b.mais > 0 && pilula(`+${b.mais}`, APAGADO),
+        b.parar && this.botao(b.parar, { h: 30, c, borda: c, marca: div().size(8).flex_none().rounded(2).bg(c) })),
+      cpv: () => comMarca(icone("alerta", 16, AMARELO).mt(1)),
+    }[b.tipo];
+    return v_flex().id("pm-barra").flex_none().gap(8).px(14).py(10).border_t(1).border_color(b.tipo === "prompt" ? `${LARANJA}8c` : BORDA).bg(CARTAO)
+      .children(linhas ? linhas() : [div().child(b.texto ?? "")]);
+  }
+
+  // ---- o corpo de cada aba: recebe o corpo da visão (v.corpo) e devolve um elemento ----
+
+  // o Resumo: o bloco Fases, os quatro blocos que levam à aba de cada um, o Limpar painel e, com a
+  // leva fechada, o Histórico
+  abaResumo(c) {
+    const f = c.fases, p = f.previsao;
+    const semSkill = f.trilho.filter((fase) => fase.semSkill);
+    const naCor = p?.acima ? AMARELO : VERDE;
+    // a barra da janela de 5 horas e a do contexto: o nome e a porcentagem em cima, a barra embaixo
+    const limite = (id, m) => v_flex().gap(3).text_size(12)
+      .child(h_flex().justify_between().gap(6).child(div().text_color(APAGADO).child(m.nome)).child(div().font_family(FONTE).child(m.texto)))
+      .child(medidor(id, m.fracao, AZUL));
+    const linha = (texto) => div().text_size(12).text_color(APAGADO).child(texto);
+    return v_flex().gap(10)
+      .child(bloco("pm-fases").gap(10)
+        .child(h_flex().flex_wrap().justify_between().gap_x(10).child(rotulo("Fases")).child(linha(f.texto)))
+        .child(this.trilho(f.trilho))
+        .when(semSkill.length > 0, (el) => el.child(div().text_size(11).text_color(AMARELO)
+          .child(`! sem a skill: ${semSkill.map((fase) => `${fase.nome} (${fase.semSkill})`).join(", ")}`)))
+        .when(Boolean(p), (el) => el.child(h_flex().flex_wrap().gap_x(10).gap_y(4).text_size(12).text_color(APAGADO)
+          .child(medidor("pm-previsao", p.fracao, naCor).flex_1().min_w(70))
+          // a porcentagem do previsto em destaque, na cor; o tempo da máquina contra o previsto, apagado
+          .child(h_flex().flex_wrap().gap_x(4).child(div().font_semibold().text_color(naCor).child(p.destaque)).child(div().child(`· ${p.texto}`))))))
+      .child(div().flex().flex_row().flex_wrap().gap(10)
+        .child(this.cartao(c.grill, "Grill", [
+          c.grill.texto && h_flex().gap(6).items_start().text_size(12)
+            .child(c.grill.estado === "concluido" ? icone("check", 12, VERDE).mt(3) : ponto(LARANJA).mt(5))
+            .child(div().flex_1().min_w(0).child(c.grill.texto)),
+        ]))
+        .child(this.cartao(c.execucao, "Execução", [
+          c.execucao.segmentos.length > 0 && h_flex().gap(3).my(3).children(c.execucao.segmentos.map((s) => div().flex_1().h(5).rounded(3).bg(DO_TICKET[s]))),
+          c.execucao.texto && linha(c.execucao.texto),
+        ]))
+        .child(this.cartao(c.codigo, "Código", [
+          c.codigo.mais + c.codigo.menos > 0 && h_flex().flex_wrap().gap_x(8).gap_y(4)
+            .child(proporcao(c.codigo.mais, c.codigo.menos).flex_1().min_w(40).h(5))
+            .child(maisMenos(c.codigo.mais, c.codigo.menos)),
+          c.codigo.texto && linha(c.codigo.texto),
+        ]))
+        .child(this.cartao(c.uso, "Uso", [c.uso.janela && limite("pm-janela", c.uso.janela), c.uso.contexto && limite("pm-contexto", c.uso.contexto)])))
+      .child(h_flex().justify_end().child(this.botao(c.limpar, { c: APAGADO })))
+      .when(Boolean(c.historico), (el) => el.child(bloco("pm-historico").gap(6).child(rotulo("Histórico"))
+        .children(c.historico.map((l, i) => div().id(`pm-passada-${i}`).text_size(12).child(l)))));
+  }
+
+  // o trilho das fases: a marca de cada uma sobre a linha, verde até a fase em curso, e o nome
+  // embaixo, com o ! da fase cumprida sem a skill dela; estreito, quebra em duas linhas
+  trilho(fases) {
+    const meia = (lado, fase) => div().absolute().top(9)[lado](0).w("50%").h(2).bg(fase.estado === "falta" ? TRILHO : VERDE);
+    const marca = {
+      cumprida: () => div().size(16).flex().items_center().justify_center().rounded_full().bg(VERDE).child(icone("check", 10, CARTAO)),
+      "em-curso": () => div().size(18).flex().items_center().justify_center().rounded_full().border_2().border_color(LARANJA).child(ponto(LARANJA)),
+      falta: () => div().size(10).rounded_full().border_2().border_color(CONTORNO),
+    };
+    return div().flex().flex_row().flex_wrap().gap_y(8).children(fases.map((f, i) =>
+      v_flex().id(`pm-fase-${f.id}`).flex_grow(1).items_center().gap(4)
+        .tooltip([f.nome, f.tempo, f.semSkill && `sem a skill ${f.semSkill}`].filter(Boolean).join(" · "))
+        .child(div().relative().w_full().h(20).flex().items_center().justify_center()
+          .when(i > 0, (el) => el.child(meia("left", f)))
+          .when(i < fases.length - 1, (el) => el.child(meia("right", fases[i + 1])))
+          // a caixa na cor do bloco abre um respiro na linha em volta da marca
+          .child(div().relative().size(20).flex().items_center().justify_center().bg(CARTAO).child((marca[f.estado] ?? marca.falta)())))
+        .child(h_flex().px(1).gap(2).text_size(11).whitespace_nowrap().text_color(f.estado === "falta" ? APAGADO : TEXTO)
+          .when(f.estado === "em-curso", (el) => el.font_semibold())
+          .child(f.nome)
+          .when(Boolean(f.semSkill), (el) => el.child(div().font_bold().text_color(AMARELO).child("!"))))));
+  }
+
+  // um dos quatro blocos do Resumo, que leva à aba dele: o número grande (b.numero) e o que ele conta
+  // (b.rotulo), que a visão traz em campos separados
+  cartao(b, nome, filhos) {
+    return bloco(b.key).flex_1().flex_basis("40%").min_w(0).gap(6).cursor_pointer().hover((s) => s.bg(CHIP)).on_click(this.clique(b.key))
+      .child(h_flex().justify_between().child(rotulo(nome)).child(icone("seta", 12, APAGADO)))
+      // sem número (sem leva, sem grill, sem custo medido), o rótulo vai apagado
+      .when(!b.numero, (el) => el.child(div().text_size(12).text_color(APAGADO).child(b.rotulo ?? "")))
+      .when(Boolean(b.numero), (el) => el.child(h_flex().flex_wrap().items_baseline().gap_x(6)
+        .child(div().text_size(22).font_semibold().line_height(1.2).whitespace_nowrap().child(b.numero))
+        .when(Boolean(b.rotulo), (e) => e.child(div().text_size(12).text_color(APAGADO).child(b.rotulo)))))
+      .children(filhos.filter(Boolean));
+  }
+
+  // a Grill: o pedido, a pílula do estado, o tempo e as respondidas, o Grill na tela e o Histórico,
+  // cada pergunta com o tema e a resposta, e o entendimento
+  abaGrill(c) {
+    const g = c.grill;
+    // o Histórico e, antes dele, o Grill na tela, que só vem com a página aberta e sem o Prompt ainda
+    // (com o Prompt, o mesmo botão vem na barra de ação)
+    const botoes = h_flex().flex_none().gap(8).children([[g?.tela, "fora"], [c.historico, "relogio"]]
+      .filter(([acao]) => acao).map(([acao, ic]) => this.botao(acao, { marca: icone(ic, 12, TEXTO) })));
+    // sem grill, ou com o grill ainda sem pergunta, o texto do vazio vem da visão
+    const vazio = c.vazio && div().text_size(12).text_color(APAGADO).child(c.vazio);
+    if (!g) return h_flex().flex_wrap().justify_between().gap(8).child(vazio || div()).child(botoes);
+    const tema = (texto) => div().text_size(11).font_semibold().text_color(APAGADO).child(texto.toUpperCase());
+    // a marca e a cor da resposta; sem resposta ainda, o texto do estado
+    const resposta = {
+      respondida: () => [icone("check", 14, VERDE), TEXTO],
+      "sem-resposta": () => [icone("traco", 14, APAGADO), APAGADO],
+      aguardando: () => [ponto(LARANJA).mx(3).mt(3), LARANJA],
+    };
+    return v_flex()
+      .child(h_flex().flex_wrap().items_start().justify_end().gap_x(12).gap_y(8).pb(6)
+        .child(v_flex().flex_1().min_w(170).gap(4)
+          .child(div().text_size(14).font_semibold().child(g.pedido))
+          .child(h_flex().flex_wrap().gap_x(8).gap_y(4).text_size(12).text_color(APAGADO)
+            .child(pilula(g.estadoTexto, g.estado === "concluido" ? VERDE : LARANJA, g.estado === "concluido" && "check"))
+            .child(div().font_family(FONTE).child(g.tempo))
+            .child(div().child(`· ${g.respondidasTexto}`))))
+        .child(botoes))
+      .children(g.perguntas.map((p, i) => {
+        const [marca, naCor] = (resposta[p.estado] ?? resposta.respondida)();
+        return v_flex().id(`pm-pergunta-${i}`).gap(3).py(10).border_b(1).border_color(BORDA)
+          .child(tema(p.tema))
+          .child(div().font_semibold().child(p.pergunta))
+          .child(h_flex().gap(8).items_start().text_color(naCor).child(marca.mt(2)).child(div().flex_1().min_w(0).child(p.resposta ?? p.estadoTexto)));
+      }))
+      .when(Boolean(vazio), (el) => el.child(vazio.py(10)))
+      .when(Boolean(g.entendimento), (el) => el.child(v_flex().gap(3).py(10)
+        .child(tema("Entendimento"))
+        .child(h_flex().gap(8).items_start().child(icone("documento", 14, VERDE).mt(2)).child(div().flex_1().min_w(0).font_medium().child(g.entendimento)))));
+  }
+
+  // a Execução: os verdes com um segmento por ticket e a previsão; por onda, um bloco por ticket (o
+  // portão em pílula, o agente, o tempo contra o previsto, o custo e, aberto, as notas) e a
+  // conciliação; os agentes fora dos tickets; os itens de Revisão, Correções e Qualidade
+  abaExecucao(c) {
+    if (c.vazio) return div().text_color(APAGADO).child(c.vazio);
+    const naCor = (estado) => (estado === "pendente" ? APAGADO : DO_TICKET[estado]);
+    const portao = (texto, estado) => pilula(texto, naCor(estado), estado === "verde" && "check");
+    const semSaida = (a) => h_flex().flex_none().gap(5).text_size(12).font_medium().text_color(AMARELO).child(icone("alerta", 13, AMARELO)).child(a.semSaida);
+    const parar = (a) => this.botao(a.parar, { borda: CONTORNO, marca: div().size(8).flex_none().rounded(2).bg(TEXTO) });
+    // a linha que quebra: o que vem primeiro ocupa o que sobra e o resto desce, à direita, quando não cabe
+    const linha = () => h_flex().flex_wrap().justify_end().gap_x(8).gap_y(4);
+    // o ticket abre e fecha as notas pelo clique na linha do título; o em curso, e o que aguarda, tem
+    // a borda na cor do portão
+    const ticket = (t) => {
+      const a = t.agente, pendente = t.estado === "pendente";
+      // o agente que não concluiu (rodando, aguardando, falhou, parado) vai na frente do tempo
+      const andamento = [a && a.estado !== "concluido" && a.estadoTexto, t.contra?.texto ?? t.tempo].filter(Boolean).join(" · ");
+      return bloco(`pm-${t.key}`).px(14).py(10).gap(4)
+        .when(t.estado === "em-curso" || t.estado === "aguardando", (el) => el.border_1().border_color(`${naCor(t.estado)}80`))
+        .child(linha().id(t.key).cursor_pointer().on_click(this.clique(t.key))
+          .child(h_flex().flex_1().min_w(150).gap(8).items_start()
+            .child(icone(t.aberto ? "baixo" : "seta", 12, t.aberto ? TEXTO : APAGADO).mt(3))
+            .child(div().flex_none().font_family(FONTE).font_medium().text_color(APAGADO).child(t.id))
+            .child(div().flex_1().min_w(0).when(pendente, (el) => el.font_medium().text_color(APAGADO)).when(!pendente, (el) => el.font_semibold()).child(t.titulo)))
+          .child(h_flex().flex_none().gap(8)
+            .when(Boolean(t.previsto && !t.contra), (el) => el.child(div().text_size(12).text_color(APAGADO).child(t.previsto)))
+            .when(Boolean(t.reparos), (el) => el.child(pilula(t.reparos, AMARELO)))
+            .child(portao(t.testes ?? t.estadoTexto, t.estado))))
+        .when(Boolean(a || andamento || t.custo), (el) => el.child(linha().justify_start().pl(20).text_size(12).text_color(APAGADO)
+          .when(Boolean(a), (e) => e.child(chipDoModelo(a.modelo)))
+          .when(Boolean(andamento), (e) => e.child(div().when(Boolean(t.contra?.acima), (d) => d.text_color(AMARELO)).child(andamento)))
+          .when(Boolean(a?.semSaida), (e) => e.child(semSaida(a)))
+          .when(Boolean(t.custo || a?.parar), (e) => e.child(h_flex().flex_none().ml("auto").gap(8)
+            .when(Boolean(t.custo), (d) => d.child(mono(t.custo)))
+            .when(Boolean(a?.parar), (d) => d.child(parar(a)))))))
+        .when(t.aberto, (el) => el.child(div().ml(20).mt(4).pt(8).border_t(1).border_color(FIO).when(!t.notas, (d) => d.text_color(APAGADO)).child(t.notas ?? t.semNotas ?? "")));
+    };
+    // a conciliação da onda e os passos de Revisão, Correções e Qualidade: o título, o portão em
+    // pílula (o detalhe ou, sem ele, o texto do estado), o tempo e o custo
+    const item = (i) => [
+      div().flex_1().min_w(120).child(i.titulo),
+      h_flex().flex_none().gap(10).child(portao(i.detalhe ?? i.estadoTexto, i.estado))
+        .when(Boolean(i.tempo), (el) => el.child(mono(i.tempo).text_color(APAGADO)))
+        .when(Boolean(i.custo), (el) => el.child(mono(i.custo))),
+    ];
+    const fora = (a, i) => linha().id(`pm-fora-${i}`).px(14).py(10).rounded(10).bg(CARTAO)
+      .child(h_flex().flex_1().min_w(150).flex_wrap().gap_x(8).gap_y(2).child(div().font_semibold().child(a.nome)).child(chipDoModelo(a.modelo)))
+      .child(linha().min_w(0).gap_x(10)
+        .child(a.semSaida ? semSaida(a) : div().text_size(12).text_color(APAGADO).child(a.estadoTexto))
+        .child(mono(a.tempo))
+        .when(Boolean(a.parar), (el) => el.child(parar(a))));
+    return v_flex().gap(8)
+      .child(h_flex().flex_wrap().items_baseline().justify_between().gap_x(12)
+        .child(div().text_size(14).font_semibold().child(c.verdes))
+        .when(Boolean(c.previsao), (el) => el.child(div().text_size(12).text_color(c.previsao.acima ? AMARELO : APAGADO).child(c.previsao.texto))))
+      .when(Boolean(c.semTickets), (el) => el.child(div().text_size(12).text_color(APAGADO).child(c.semTickets)))
+      .child(h_flex().gap(4).children(c.ondas.flatMap((o) => o.tickets).map((t) => div().flex_1().h(6).rounded(3).bg(DO_TICKET[t.estado]))))
+      .children(c.ondas.flatMap((o) => [
+        rotulo(o.nome).mt(4),
+        ...o.tickets.map(ticket),
+        o.conciliacao && linha().min_h(32).px(14).py(5).rounded(10).border_1().border_dashed().border_color(TRILHO).text_color(APAGADO).children(item(o.conciliacao)),
+      ]).filter(Boolean))
+      .when(c.fora.length > 0, (el) => el.child(rotulo("Fora dos tickets").mt(4)).children(c.fora.map(fora)))
+      .children(c.fases.flatMap((f) => [
+        h_flex().justify_between().gap(8).mt(4).child(rotulo(f.nome)).when(Boolean(f.custo), (el) => el.child(mono(f.custo).text_color(APAGADO))),
+        bloco(`pm-itens-${f.fase}`).px(14).py(6).children(f.itens.map((i, j) => linha().id(`pm-item-${f.fase}-${j}`).min_h(30).py(4).children(item(i)))),
+      ]));
+  }
+
+  // a Código: o repositório, alterados de total e as linhas somadas e tiradas; o campo do filtro e o
+  // Só alterados; a árvore, com N e M e as linhas de cada arquivo, e o diff do arquivo aberto
+  // embaixo dele, em mono
+  abaCodigo(c) {
+    // fora de um repositório git, só o texto que o diz: o pane também não desenha o filtro nem o Só alterados
+    if (c.semGit) return div().text_color(APAGADO).child(c.vazio);
+    const f = c.filtro, ligado = c.soAlterados.ligado;
+    // o valor da visão entra no campo uma vez; daí em diante a digitação sai pela key dele
+    if (this.campoKey !== f.key) {
+      this.campoKey = f.key;
+      this.campo.set_value(f.valor);
+    }
+    const linha = (l) => {
+      const marca = { N: VERDE, M: AMARELO }[l.marca];
+      // estreito, as linhas somadas e a marca descem para baixo do nome, que quebra quando é longo
+      const el = h_flex().id(`pm-no-${l.caminho}`).flex_wrap().justify_end().min_h(28).py(3).pl(8 + l.nivel * 16).pr(8).gap_x(6).rounded(6)
+        .when(Boolean(l.key), (e) => e.cursor_pointer().hover((s) => s.bg(CHIP)).on_click(this.clique(l.key)))
+        // o arquivo fica alinhado com o ícone da pasta irmã: o lugar da seta fica vazio
+        .child(l.pasta ? icone(l.aberta ? "baixo" : "seta", 12, APAGADO) : div().w(12).flex_none())
+        .child(icone(l.pasta ? "pasta" : "documento", 14, l.pasta ? AZUL : l.aberto ? TEXTO : APAGADO))
+        .child(div().flex_1().min_w(70).when(Boolean(l.aberto), (e) => e.font_semibold()).child(l.nome))
+        .when(l.mais != null || Boolean(l.marca || l.mexida), (e) => e.child(h_flex().flex_none().gap(6)
+          .when(l.mais != null, (d) => d.child(maisMenos(l.mais, l.menos)))
+          // a pasta fechada com arquivo alterado dentro
+          .when(Boolean(l.mexida), (d) => d.child(ponto(AMARELO, 6)))
+          .when(Boolean(marca), (d) => d.child(div().size(16).flex().flex_none().items_center().justify_center().rounded(4).bg(`${marca}29`).text_color(marca)
+            .font_family(FONTE).text_size(11).font_semibold().child(l.marca)))));
+      if (!l.aberto) return el;
+      // o diff vem em pedaços de texto; sem nenhum (o binário), a visão diz o porquê; a linha longa quebra
+      const diff = (l.diff ?? []).flatMap((p) => p.replace(/\n$/, "").split("\n"));
+      return v_flex().id(`pm-aberto-${l.caminho}`).rounded(8).bg(CHIP).child(el)
+        .child(v_flex().mx(6).mt(2).mb(6).py(6).rounded(6).bg(POCO).font_family(FONTE).text_size(12).line_height("20px")
+          .when(Boolean(l.semDiff), (e) => e.child(div().px(10).text_color(APAGADO).child(l.semDiff)))
+          .children(diff.map((d, j) => {
+            const [fg, bg] = doDiff(d);
+            return div().id(`pm-diff-${j}`).px(10).text_color(fg).when(Boolean(bg), (e) => e.bg(bg)).child(d === "" ? " " : d);
+          })));
+    };
+    return v_flex().gap(10)
+      .child(h_flex().flex_wrap().justify_between().gap_x(12).gap_y(4)
+        .child(h_flex().flex_wrap().items_baseline().gap_x(8)
+          .child(div().text_size(14).font_semibold().child(c.repositorio))
+          .child(div().text_size(12).text_color(APAGADO).child(c.alteradosTexto)))
+        .when(c.mais + c.menos > 0, (el) => el.child(h_flex().flex_none().gap(8)
+          .child(maisMenos(c.mais, c.menos))
+          .child(proporcao(c.mais, c.menos).w(64).h(6)))))
+      .child(h_flex().flex_wrap().gap(8)
+        .child(h_flex().id("pm-filtro").flex_1().min_w(150).h(30).px(10).gap(8).rounded(8).bg(CARTAO).border_1().border_color(TRILHO)
+          .child(icone("lupa", 14, APAGADO))
+          // a dica do campo vazio vem da visão e a do InputState é fixa: ela é desenhada por baixo dele
+          .child(div().relative().flex_1().min_w(0).h_full()
+            .when(this.campo.value() === "", (el) => el.child(h_flex().absolute().inset_0().overflow_hidden().whitespace_nowrap().text_color(APAGADO).child(f.placeholder)))
+            .child(Input.new(this.campo).size_full().text_size(13).text_color(TEXTO))))
+        .child(this.botao(c.soAlterados, { h: 30, c: ligado ? TEXTO : APAGADO, borda: ligado ? AZUL : TRILHO, marca: ligado && icone("check", 12, AZUL) })
+          .when(ligado, (el) => el.bg(`${AZUL}24`).font_semibold())))
+      .when(Boolean(c.vazio), (el) => el.child(div().text_size(12).text_color(APAGADO).child(c.vazio)))
+      .when(c.linhas.length > 0, (el) => el.child(bloco("pm-arvore").p(6).children(c.linhas.map(linha))));
+  }
+
+  // a Uso: os tokens e o custo; os limites, com a barra da janela de 5 horas, o reinício e o
+  // contexto; a tabela por modelo (parte dos tokens, entrada, saída, cache); a lista por agente
+  abaUso(c) {
+    const numero = (id, nome, valor, texto) => bloco(id).flex_1().flex_basis("40%").min_w(0).gap(2)
+      .child(rotulo(nome)).child(div().text_size(22).font_semibold().line_height(1.25).child(valor)).child(div().text_size(12).text_color(APAGADO).child(texto));
+    const limite = (id, m) => v_flex().gap(6)
+      .child(h_flex().flex_wrap().items_baseline().justify_between().gap_x(8)
+        .child(div().child(m.nome))
+        .child(h_flex().items_baseline().gap(4)
+          .when(Boolean(m.reinicio), (el) => el.child(div().text_size(12).text_color(APAGADO).child(`${m.reinicio} ·`)))
+          .child(div().font_family(FONTE).font_medium().child(m.texto))))
+      .child(medidor(id, m.fracao, AZUL));
+    // uma linha da tabela por modelo: o nome, a parte dos tokens e, juntas, a entrada, a saída e o
+    // cache, que descem para a linha de baixo quando não cabem; o título tem as mesmas larguras
+    const coluna = (texto, w) => div().w(w).flex_none().text_right().child(texto);
+    const doModelo = (nome, parte, entrada, saida, cache) => h_flex().flex_wrap().justify_end().gap_x(8).gap_y(2).text_size(12)
+      .child(nome.flex_1().min_w(110)).child(parte.w(92).flex_none())
+      .child(h_flex().flex_none().gap(8).child(coluna(entrada, 48)).child(coluna(saida, 48)).child(coluna(cache, 56)));
+    return v_flex().gap(10)
+      .child(div().flex().flex_row().flex_wrap().gap(10)
+        .child(numero("pm-tokens", "Tokens", c.tokens, c.tokensDesde))
+        .when(Boolean(c.custo), (el) => el.child(numero("pm-custo", c.custo.titulo, c.custo.valor, c.custo.texto))))
+      .when(Boolean(c.janela || c.contexto), (el) => el.child(bloco("pm-limites").px(14).gap(12).child(rotulo("Limites"))
+        .when(Boolean(c.janela), (e) => e.child(limite("pm-janela", c.janela)))
+        .when(Boolean(c.contexto), (e) => e.child(limite("pm-contexto", c.contexto)))))
+      .when(Boolean(c.vazio), (el) => el.child(div().text_size(12).text_color(APAGADO).child(c.vazio)))
+      .when(c.modelos.length > 0, (el) => el.child(bloco("pm-por-modelo").px(14).pb(6)
+        .child(doModelo(rotulo("Por modelo"), div().child("dos tokens"), "entrada", "saída", "cache").pb(6).text_color(APAGADO))
+        .children(c.modelos.map((m, i) => doModelo(div().child(m.modelo),
+          h_flex().gap(6).child(medidor(`pm-parte-${i}`, m.parte.fracao, AZUL).flex_1()).child(div().w(30).flex_none().text_right().child(m.parte.texto)),
+          m.entrada, m.saida, m.cache).id(`pm-modelo-${i}`).min_h(34).py(6).border_t(1).border_color(FIO).font_family(FONTE)))))
+      .when(c.agentes.length > 0, (el) => el.child(bloco("pm-por-agente").px(14).pb(6).gap(2)
+        .child(h_flex().justify_between().pb(2).child(rotulo("Por agente")).child(div().text_size(12).text_color(APAGADO).child("tokens")))
+        .children(c.agentes.map((a, i) => h_flex().id(`pm-agente-${i}`).min_h(30).py(3).gap(12)
+          .child(h_flex().flex_1().min_w(0).flex_wrap().gap_x(8).gap_y(2).child(div().min_w(0).child(a.nome)).child(chipDoModelo(a.modelo)))
+          .child(mono(a.tokens))))));
+  }
+
+  // em verificação (herdr-app check) não há sessão: o desenho passa por todas as visões de exemplo, e
+  // o verificar.mjs confere este aviso contra a pasta exemplos
+  exemplos() {
+    const nomes = Object.keys(EXEMPLOS);
+    const el = v_flex().children(nomes.map((nome) => v_flex().id(`pm-exemplo-${nome}`).child(this.casca(EXEMPLOS[nome]))));
+    console.warn(`exemplos desenhados: ${nomes.join(" ")}`);
+    return el.child(this.quieto());
+  }
+
   render() {
     const t = theme();
+    const miolo = checking() ? this.exemplos()
+      : this.visao ? this.casca(this.visao)
+      : this.arvore ? v_flex().id("pm-corpo").flex_1().min_h(0).overflow_y_scrollbar()
+          .font_family(FONTE).text_size(TAM).line_height(`${LH}px`).text_color(TEXTO)
+          .child(div().flex_none().child(this.no(this.arvore, "r")))
+      : this.quieto();
     return v_flex()
       .id("painel-macrex")
       .size_full()
@@ -244,15 +709,6 @@ export default class PainelMacrex extends View {
           cx.spawn(async () => this.marcarVista());
         }
       })
-      .when(!this.arvore, (el) => el.child(
-        v_flex().id("pm-repouso").flex_1().min_h(0).justify_center().items_center()
-          .font_family(FONTE).text_size(TAM).line_height(`${LH}px`).text_color(TEXTO)
-          .child(this.repouso()),
-      ))
-      .when(Boolean(this.arvore), (el) => el.child(
-        v_flex().id("pm-corpo").flex_1().min_h(0).overflow_y_scrollbar()
-          .font_family(FONTE).text_size(TAM).line_height(`${LH}px`).text_color(TEXTO)
-          .child(div().flex_none().child(this.no(this.arvore, "r"))),
-      ));
+      .child(miolo);
   }
 }

@@ -1,0 +1,138 @@
+{
+  "v": 1,
+  "aba": "uso",
+  "cabecalho": {
+    "sobre": "Leva · sub-agents · leva/painel-herdr-app",
+    "titulo": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "tempo": "14m00s",
+    "fase": {
+      "texto": "implement · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao",
+      "selo": "3/5"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "alerta",
+    "texto": "Explore · API do herdr-app sem saída há 11 min",
+    "vermelho": false,
+    "mais": 0,
+    "parar": {
+      "key": "agente:parar:a5",
+      "rotulo": "Parar"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "uso",
+    "tokens": "1,9M",
+    "tokensDesde": "desde o início da leva",
+    "custo": {
+      "titulo": "Custo da leva",
+      "valor": "US$ 4,12",
+      "texto": "3 modelos · 6 agentes"
+    },
+    "janela": {
+      "nome": "Janela de 5 h",
+      "texto": "62%",
+      "fracao": 0.62,
+      "reinicio": "reseta em 2h14"
+    },
+    "contexto": {
+      "nome": "Contexto",
+      "texto": "41%",
+      "fracao": 0.41
+    },
+    "modelos": [
+      {
+        "modelo": "fable-5-2",
+        "parte": {
+          "texto": "58%",
+          "fracao": 0.5814726347491952
+        },
+        "entrada": "38,2k",
+        "saida": "21,6k",
+        "cache": "1,1M"
+      },
+      {
+        "modelo": "sonnet-5-5",
+        "parte": {
+          "texto": "37%",
+          "fracao": 0.36867795201993975
+        },
+        "entrada": "24,5k",
+        "saida": "18,3k",
+        "cache": "667,2k"
+      },
+      {
+        "modelo": "haiku-5-5",
+        "parte": {
+          "texto": "5%",
+          "fracao": 0.04984941323086509
+        },
+        "entrada": "6,1k",
+        "saida": "3,4k",
+        "cache": "86,5k"
+      }
+    ],
+    "agentes": [
+      {
+        "nome": "sessão principal",
+        "modelo": "fable-5-2",
+        "tokens": "1,1M"
+      },
+      {
+        "nome": "T1 · espelho da árvore",
+        "modelo": "sonnet-5-5",
+        "tokens": "204,0k"
+      },
+      {
+        "nome": "T2 · cliques pela key",
+        "modelo": "sonnet-5-5",
+        "tokens": "268,0k"
+      },
+      {
+        "nome": "T3 · layout.select",
+        "modelo": "sonnet-5-5",
+        "tokens": "142,0k"
+      },
+      {
+        "nome": "T4 · queda para o pane",
+        "modelo": "sonnet-5-5",
+        "tokens": "96,0k"
+      },
+      {
+        "nome": "Explore · API do herdr-app",
+        "modelo": "haiku-5-5",
+        "tokens": "96,0k"
+      }
+    ]
+  }
+}

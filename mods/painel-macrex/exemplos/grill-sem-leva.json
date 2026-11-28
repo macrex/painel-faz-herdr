@@ -1,0 +1,123 @@
+{
+  "v": 1,
+  "aba": "resumo",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "17m00s",
+    "fase": {
+      "texto": "grill · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "grill",
+    "texto": "o grill aguarda a sua resposta · Cliques",
+    "abrir": {
+      "key": "barra:grill",
+      "rotulo": "Abrir Grill"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "resumo",
+    "fases": {
+      "trilho": [
+        {
+          "id": "grill",
+          "nome": "grill",
+          "estado": "em-curso",
+          "tempo": "17m00s"
+        },
+        {
+          "id": "spec",
+          "nome": "spec",
+          "estado": "falta"
+        },
+        {
+          "id": "tickets",
+          "nome": "tickets",
+          "estado": "falta"
+        },
+        {
+          "id": "implement",
+          "nome": "implement",
+          "estado": "falta"
+        },
+        {
+          "id": "revisao",
+          "nome": "revisão",
+          "estado": "falta"
+        },
+        {
+          "id": "correcoes",
+          "nome": "correções",
+          "estado": "falta"
+        },
+        {
+          "id": "qualidade",
+          "nome": "qualidade",
+          "estado": "falta"
+        }
+      ],
+      "texto": "fase 1 de 7 · grill há 17m00s"
+    },
+    "grill": {
+      "key": "resumo:grill",
+      "vazio": false,
+      "numero": "2/3",
+      "rotulo": "respondidas",
+      "estado": "em-curso",
+      "texto": "em curso há 17m00s"
+    },
+    "execucao": {
+      "key": "resumo:execucao",
+      "vazio": true,
+      "rotulo": "sem leva",
+      "segmentos": []
+    },
+    "codigo": {
+      "key": "resumo:codigo",
+      "vazio": true,
+      "rotulo": "sem leva",
+      "mais": 0,
+      "menos": 0
+    },
+    "uso": {
+      "key": "resumo:uso",
+      "vazio": true,
+      "rotulo": "sem leva"
+    },
+    "limpar": {
+      "key": "painel:limpar",
+      "rotulo": "Limpar painel"
+    }
+  }
+}

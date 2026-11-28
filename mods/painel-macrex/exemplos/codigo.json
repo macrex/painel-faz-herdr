@@ -1,0 +1,182 @@
+{
+  "v": 1,
+  "aba": "codigo",
+  "cabecalho": {
+    "sobre": "Leva · sub-agents · leva/painel-herdr-app",
+    "titulo": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "tempo": "14m00s",
+    "fase": {
+      "texto": "implement · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao",
+      "selo": "3/5"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "diff",
+    "caminho": "hooks/painel/features/nucleo.ts",
+    "nome": "nucleo.ts",
+    "mais": 3,
+    "menos": 1,
+    "copiar": {
+      "key": "diff:copiar:hooks/painel/features/nucleo.ts",
+      "rotulo": "Copiar diff"
+    },
+    "descartar": {
+      "key": "diff:descartar:hooks/painel/features/nucleo.ts",
+      "rotulo": "Descartar"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "codigo",
+    "repositorio": "skills-publico",
+    "semGit": false,
+    "alteradosTexto": "6 alterados de 214 arquivos",
+    "mais": 184,
+    "menos": 34,
+    "filtro": {
+      "key": "arvore:filtro",
+      "valor": "",
+      "placeholder": "filtrar pelo caminho"
+    },
+    "soAlterados": {
+      "key": "arvore:alterados",
+      "rotulo": "Só alterados",
+      "ligado": true
+    },
+    "linhas": [
+      {
+        "caminho": ".claude-plugin/",
+        "nome": ".claude-plugin/",
+        "nivel": 0,
+        "pasta": true,
+        "aberta": true
+      },
+      {
+        "caminho": ".claude-plugin/plugin.json",
+        "nome": "plugin.json",
+        "nivel": 1,
+        "pasta": false,
+        "key": "no:.claude-plugin/plugin.json",
+        "marca": "M",
+        "mais": 1,
+        "menos": 1,
+        "aberto": false
+      },
+      {
+        "caminho": "hooks/",
+        "nome": "hooks/",
+        "nivel": 0,
+        "pasta": true,
+        "aberta": true
+      },
+      {
+        "caminho": "hooks/painel/",
+        "nome": "painel/",
+        "nivel": 1,
+        "pasta": true,
+        "aberta": true
+      },
+      {
+        "caminho": "hooks/painel/desenho/",
+        "nome": "desenho/",
+        "nivel": 2,
+        "pasta": true,
+        "aberta": true
+      },
+      {
+        "caminho": "hooks/painel/desenho/espelho.ts",
+        "nome": "espelho.ts",
+        "nivel": 3,
+        "pasta": false,
+        "key": "no:hooks/painel/desenho/espelho.ts",
+        "marca": "N",
+        "mais": 86,
+        "menos": 0,
+        "aberto": false
+      },
+      {
+        "caminho": "hooks/painel/features/",
+        "nome": "features/",
+        "nivel": 2,
+        "pasta": true,
+        "aberta": true
+      },
+      {
+        "caminho": "hooks/painel/features/fora-do-pane.ts",
+        "nome": "fora-do-pane.ts",
+        "nivel": 3,
+        "pasta": false,
+        "key": "no:hooks/painel/features/fora-do-pane.ts",
+        "marca": "M",
+        "mais": 41,
+        "menos": 12,
+        "aberto": false
+      },
+      {
+        "caminho": "hooks/painel/features/nucleo.ts",
+        "nome": "nucleo.ts",
+        "nivel": 3,
+        "pasta": false,
+        "key": "no:hooks/painel/features/nucleo.ts",
+        "marca": "M",
+        "mais": 3,
+        "menos": 1,
+        "aberto": true,
+        "diff": [
+          "@@ -112,5 +112,7 @@ registrarNucleo(on, ctx)\n   const desenhar = () => {\n-    $.ui.render(pane, desenharPane(estado))\n+    const arvore = desenharPane(estado)\n+    $.ui.render(pane, arvore)\n+    if (noHerdr) espelhar(arvore)\n   }"
+        ]
+      },
+      {
+        "caminho": "hooks/painel/estado.ts",
+        "nome": "estado.ts",
+        "nivel": 2,
+        "pasta": false,
+        "key": "no:hooks/painel/estado.ts",
+        "marca": "M",
+        "mais": 9,
+        "menos": 2,
+        "aberto": false
+      },
+      {
+        "caminho": "hooks/painel.test.ts",
+        "nome": "painel.test.ts",
+        "nivel": 1,
+        "pasta": false,
+        "key": "no:hooks/painel.test.ts",
+        "marca": "M",
+        "mais": 44,
+        "menos": 18,
+        "aberto": false
+      }
+    ]
+  }
+}

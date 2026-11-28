@@ -1,0 +1,131 @@
+{
+  "v": 1,
+  "aba": "resumo",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "3m00s",
+    "fase": {
+      "texto": "grill · concluído",
+      "estado": "fechada"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Código",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "prompt",
+    "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "clear": {
+      "key": "grill:clear",
+      "rotulo": "Clear"
+    },
+    "executar": {
+      "key": "grill:colar",
+      "rotulo": "Executar"
+    },
+    "tela": {
+      "key": "tela:abrir",
+      "rotulo": "Grill na tela"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "resumo",
+    "fases": {
+      "trilho": [
+        {
+          "id": "grill",
+          "nome": "grill",
+          "estado": "cumprida",
+          "tempo": "3m00s"
+        },
+        {
+          "id": "spec",
+          "nome": "spec",
+          "estado": "falta"
+        },
+        {
+          "id": "tickets",
+          "nome": "tickets",
+          "estado": "falta"
+        },
+        {
+          "id": "implement",
+          "nome": "implement",
+          "estado": "falta"
+        },
+        {
+          "id": "revisao",
+          "nome": "revisão",
+          "estado": "falta"
+        },
+        {
+          "id": "correcoes",
+          "nome": "correções",
+          "estado": "falta"
+        },
+        {
+          "id": "qualidade",
+          "nome": "qualidade",
+          "estado": "falta"
+        }
+      ],
+      "texto": "nenhuma fase em curso"
+    },
+    "grill": {
+      "key": "resumo:grill",
+      "vazio": false,
+      "numero": "5/5",
+      "rotulo": "respondidas",
+      "estado": "concluido",
+      "texto": "concluído em 3m00s"
+    },
+    "execucao": {
+      "key": "resumo:execucao",
+      "vazio": true,
+      "rotulo": "sem leva",
+      "segmentos": []
+    },
+    "codigo": {
+      "key": "resumo:codigo",
+      "vazio": true,
+      "rotulo": "sem leva",
+      "mais": 0,
+      "menos": 0
+    },
+    "uso": {
+      "key": "resumo:uso",
+      "vazio": true,
+      "rotulo": "sem leva"
+    },
+    "limpar": {
+      "key": "painel:limpar",
+      "rotulo": "Limpar painel"
+    }
+  }
+}
