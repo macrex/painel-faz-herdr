@@ -12,6 +12,8 @@ import { v_flex, h_flex, InputState, Input, Scrollbar, Progress, ProgressTrack, 
 import { readTextFile, writeTextFile, appHome, focused, panes, layout, window, theme, checking } from "herdr";
 // as visões de exemplo, uma por aba e por tipo de barra: o desenho de todas roda em verificação
 import EXEMPLOS from "./exemplos/indice.js";
+// a árvore do pane de exemplo, com um nó de cada tipo: em verificação, passa pelo desenho em células
+import ARVORE from "./arvore-de-exemplo.js";
 
 const ESTE = "painel-macrex";
 const BASE = () => `${appHome()}/painel-macrex`;
@@ -22,6 +24,10 @@ const CW = TAM * 0.6;
 const LH = 17;
 const LER_MS = 400;
 const VISTA_MS = 1000;
+// a marca da sessão (sessao.json), que o plugin 1.23.1 em diante renova a cada 10 s, vale por 45 s
+const SESSAO_MS = 45000;
+// a digitação no campo do filtro vale por 2 s contra o valor que a sessão manda
+const DIGITANDO_MS = 2000;
 // as cores do pane (hooks/painel/dominio/vocabulario.ts do macrex-skills)
 const FUNDO = "#24283b", TEXTO = "#c0caf5", APAGADO = "#8b93b8", VERDE = "#9ece6a", VERMELHO = "#f7768e", AZUL = "#7aa2f7";
 const NOMES = { gray: "#808080", grey: "#808080", green: VERDE, red: VERMELHO, blue: AZUL, yellow: "#e0af68", white: "#ffffff", black: "#000000", cyan: "#7dcfff", magenta: "#bb9af7" };
@@ -43,6 +49,9 @@ const apagar = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? `${c}99` : c);
 const CARTAO = "#1f2335", CHIP = "#292e42";
 const POCO = "#1a1d2c", BORDA = "#343a55", FIO = "#2b3047", TRILHO = "#3b4261", CONTORNO = "#4a5175", AMARELO = NOMES.yellow;
 const DO_TICKET = { verde: VERDE, vermelho: VERMELHO, "em-curso": LARANJA, aguardando: AMARELO, pendente: TRILHO };
+// a cor do estado de um ticket, de um item ou de um segmento: o estado que este desenho não conhece
+// vai como o pendente, em vez de derrubar o painel inteiro
+const doEstado = (estado) => DO_TICKET[estado] ?? DO_TICKET.pendente;
 // os ícones são máscaras tingidas pela cor: os do app (workspace-chrome) e os quatro que ele não tem
 const ICONES = { check: "workspace-chrome/check", seta: "workspace-chrome/chevron-right", baixo: "workspace-chrome/chevron-down", relogio: "workspace-chrome/clock",
   documento: "workspace-chrome/file-text", pasta: "workspace-chrome/folder", lupa: "workspace-chrome/search", traco: "workspace-chrome/minus",
@@ -107,8 +116,20 @@ export default class PainelMacrex extends View {
     // o único Input do pane é o filtro da aba Arquivos, e o da visão, o da aba Código
     this.campo = InputState.new({ placeholder: "" });
     this.campoKey = null;
+    // o último texto do campo que a sessão conhece (o que ela mandou ou o que o campo já pediu) e a
+    // hora da última digitação
+    this.avisado = "";
+    this.digitouEm = 0;
     // o redesenho a cada tecla tira a dica do campo vazio, que a aba Código desenha por baixo dele
-    this.campo.on("change", (_e, cx) => { if (this.campoKey) this.pedir({ key: this.campoKey, tipo: "input", texto: this.campo.value() }); cx.notify(); });
+    this.campo.on("change", (_e, cx) => {
+      const texto = this.campo.value();
+      // o set_value do campoCom() não é digitação: nada a pedir à sessão, nem a redesenhar
+      if (texto === this.avisado) return;
+      this.avisado = texto;
+      this.digitouEm = Date.now();
+      if (this.campoKey) this.pedir({ key: this.campoKey, tipo: "input", texto });
+      cx.notify();
+    });
     this.campo.on("submit", () => this.campoKey && this.pedir({ key: this.campoKey, tipo: "submit", texto: this.campo.value() }));
     if (checking()) return;
     cx.timer.every(LER_MS, (cx) => cx.spawn(async (cx) => { if (await this.ler()) cx.notify(); }));
@@ -121,14 +142,25 @@ export default class PainelMacrex extends View {
     return `${BASE()}/${terminal}`;
   }
 
-  // o terminal seguido: o focado, quando tem a sessão do painel; senão o de antes, enquanto vive;
-  // senão o primeiro da aba à mostra que a tem
+  // o terminal seguido: o focado, quando tem a sessão do painel; senão o de antes, enquanto vive e
+  // a tem; senão o primeiro da aba à mostra que a tem
   async escolher() {
     const vivos = panes().filter((p) => p.terminal);
-    const tem = async (t) => Boolean(t) && (await readTextFile(`${this.dir(t)}/sessao.json`).catch(() => null)) != null;
+    // a sessão que renova a marca ({ em, renova: true }) e parou de renovar já saiu; a marca sem o
+    // renova (um plugin anterior à 1.23.1) ou que não fecha (a meio da gravação) vale por existir
+    const tem = async (t) => {
+      const marca = t ? await readTextFile(`${this.dir(t)}/sessao.json`).catch(() => null) : null;
+      if (marca == null) return false;
+      try {
+        const { em, renova } = JSON.parse(marca);
+        return renova !== true || Date.now() - em < SESSAO_MS;
+      } catch {
+        return true;
+      }
+    };
     const foco = focused()?.terminal;
     if (foco && foco !== this.terminal && (await tem(foco))) return foco;
-    if (this.terminal && vivos.some((p) => p.terminal === this.terminal)) return this.terminal;
+    if (this.terminal && vivos.some((p) => p.terminal === this.terminal) && (await tem(this.terminal))) return this.terminal;
     const aba = focused()?.tab;
     for (const p of vivos.filter((p) => p.tab === aba)) if (await tem(p.terminal)) return p.terminal;
     return null;
@@ -139,25 +171,28 @@ export default class PainelMacrex extends View {
     const terminal = await this.escolher();
     const mudou = terminal !== this.terminal;
     this.terminal = terminal;
-    // a visão é do terminal seguido: outro terminal começa sem ela
-    if (mudou) this.dados = this.visao = null;
+    // a visão é do terminal seguido: outro terminal começa sem ela, e o campo recebe o valor dele
+    if (mudou) this.dados = this.visao = this.campoKey = null;
     if (!terminal) {
       this.texto = this.arvore = null;
       return mudou;
     }
-    const dados = await readTextFile(`${this.dir()}/dados.json`).catch(() => null);
-    const texto = await readTextFile(`${this.dir()}/arvore.json`).catch(() => null);
+    // a leitura que falha (o dados.json acima do limite de leitura do app) vale como a de antes: a
+    // visão que estava na tela fica, como no JSON que não fecha, em vez de o painel cair no repouso
+    const dados = (await readTextFile(`${this.dir()}/dados.json`).catch(() => null)) ?? this.dados;
     let novo = mudou;
     // a sessão grava por cima: a meio da gravação o JSON não fecha, e fica o de antes
     if (dados !== this.dados) {
       try {
-        // sem o arquivo ou com uma versão do contrato que este desenho não conhece, fica a árvore
-        const v = dados == null ? null : JSON.parse(dados);
+        // com uma versão do contrato que este desenho não conhece, como sem o arquivo, fica a árvore
+        const v = JSON.parse(dados);
         this.visao = v?.v === 1 ? v : null;
         this.dados = dados;
         novo = true;
       } catch {}
     }
+    // com a visão em uso a árvore não é desenhada: só a queda para as células a lê e interpreta
+    const texto = this.visao ? null : await readTextFile(`${this.dir()}/arvore.json`).catch(() => null);
     if (texto !== this.texto || mudou) {
       try {
         this.arvore = texto ? JSON.parse(texto).arvore : null;
@@ -194,6 +229,19 @@ export default class PainelMacrex extends View {
 
   texto_(t, i) {
     return String(t).split("\n").map((linha, j) => div().id(`l-${i}-${j}`).whitespace_nowrap().child(linha === "" ? " " : linha));
+  }
+
+  // o campo do filtro é um só nos dois desenhos, e a key dele é constante: ele recebe o valor da
+  // sessão quando o terminal seguido muda (o ler() zera a campoKey) e quando o valor difere do campo
+  // sem digitação recente, para a leitura de 400 ms não desfazer o que acabou de ser digitado
+  // shortcut: os 2 s cobrem o eco da sessão (400 a 800 ms) e, com a sessão mais lenta que isso, o
+  // campo volta ao valor de antes até o eco chegar; trocar quando a visão disser qual pedido já aplicou
+  campoCom(key, valor) {
+    if (this.campoKey !== key || (valor !== this.campo.value() && Date.now() - this.digitouEm > DIGITANDO_MS)) {
+      this.avisado = valor;
+      this.campo.set_value(valor);
+    }
+    this.campoKey = key;
   }
 
   // um nó da árvore do pane: Box, Text, Button, Code ou Input, com as props do Ink em células
@@ -258,10 +306,7 @@ export default class PainelMacrex extends View {
       }));
     }
     if (n.type === "Input") {
-      if (this.campoKey !== p.key) {
-        this.campoKey = p.key;
-        this.campo.set_value(p.value ?? "");
-      }
+      this.campoCom(p.key, p.value ?? "");
       return div().id(`in-${p.key}`).flex_1().min_w(0)
         .child(Input.new(this.campo).h(LH + 6).px(CW).bg("#292e42").text_color(TEXTO).text_size(TAM).font_family(FONTE));
     }
@@ -418,7 +463,7 @@ export default class PainelMacrex extends View {
             .child(div().flex_1().min_w(0).child(c.grill.texto)),
         ]))
         .child(this.cartao(c.execucao, "Execução", [
-          c.execucao.segmentos.length > 0 && h_flex().gap(3).my(3).children(c.execucao.segmentos.map((s) => div().flex_1().h(5).rounded(3).bg(DO_TICKET[s]))),
+          c.execucao.segmentos.length > 0 && h_flex().gap(3).my(3).children(c.execucao.segmentos.map((s) => div().flex_1().h(5).rounded(3).bg(doEstado(s)))),
           c.execucao.texto && linha(c.execucao.texto),
         ]))
         .child(this.cartao(c.codigo, "Código", [
@@ -514,7 +559,8 @@ export default class PainelMacrex extends View {
   // conciliação; os agentes fora dos tickets; os itens de Revisão, Correções e Qualidade
   abaExecucao(c) {
     if (c.vazio) return div().text_color(APAGADO).child(c.vazio);
-    const naCor = (estado) => (estado === "pendente" ? APAGADO : DO_TICKET[estado]);
+    // na pílula e na borda, o pendente vai apagado: a cor do trilho some sobre o fundo
+    const naCor = (estado) => (doEstado(estado) === DO_TICKET.pendente ? APAGADO : doEstado(estado));
     const portao = (texto, estado) => pilula(texto, naCor(estado), estado === "verde" && "check");
     const semSaida = (a) => h_flex().flex_none().gap(5).text_size(12).font_medium().text_color(AMARELO).child(icone("alerta", 13, AMARELO)).child(a.semSaida);
     const parar = (a) => this.botao(a.parar, { borda: CONTORNO, marca: div().size(8).flex_none().rounded(2).bg(TEXTO) });
@@ -537,8 +583,8 @@ export default class PainelMacrex extends View {
             .when(Boolean(t.previsto && !t.contra), (el) => el.child(div().text_size(12).text_color(APAGADO).child(t.previsto)))
             .when(Boolean(t.reparos), (el) => el.child(pilula(t.reparos, AMARELO)))
             .child(portao(t.testes ?? t.estadoTexto, t.estado))))
-        .when(Boolean(a || andamento || t.custo), (el) => el.child(linha().justify_start().pl(20).text_size(12).text_color(APAGADO)
-          .when(Boolean(a), (e) => e.child(chipDoModelo(a.modelo)))
+        .when(Boolean(a?.modelo || andamento || t.custo || a?.semSaida || a?.parar), (el) => el.child(linha().justify_start().pl(20).text_size(12).text_color(APAGADO)
+          .when(Boolean(a?.modelo), (e) => e.child(chipDoModelo(a.modelo)))
           .when(Boolean(andamento), (e) => e.child(div().when(Boolean(t.contra?.acima), (d) => d.text_color(AMARELO)).child(andamento)))
           .when(Boolean(a?.semSaida), (e) => e.child(semSaida(a)))
           .when(Boolean(t.custo || a?.parar), (e) => e.child(h_flex().flex_none().ml("auto").gap(8)
@@ -555,7 +601,7 @@ export default class PainelMacrex extends View {
         .when(Boolean(i.custo), (el) => el.child(mono(i.custo))),
     ];
     const fora = (a, i) => linha().id(`pm-fora-${i}`).px(14).py(10).rounded(10).bg(CARTAO)
-      .child(h_flex().flex_1().min_w(150).flex_wrap().gap_x(8).gap_y(2).child(div().font_semibold().child(a.nome)).child(chipDoModelo(a.modelo)))
+      .child(h_flex().flex_1().min_w(150).flex_wrap().gap_x(8).gap_y(2).child(div().font_semibold().child(a.nome)).when(Boolean(a.modelo), (el) => el.child(chipDoModelo(a.modelo))))
       .child(linha().min_w(0).gap_x(10)
         .child(a.semSaida ? semSaida(a) : div().text_size(12).text_color(APAGADO).child(a.estadoTexto))
         .child(mono(a.tempo))
@@ -565,7 +611,7 @@ export default class PainelMacrex extends View {
         .child(div().text_size(14).font_semibold().child(c.verdes))
         .when(Boolean(c.previsao), (el) => el.child(div().text_size(12).text_color(c.previsao.acima ? AMARELO : APAGADO).child(c.previsao.texto))))
       .when(Boolean(c.semTickets), (el) => el.child(div().text_size(12).text_color(APAGADO).child(c.semTickets)))
-      .child(h_flex().gap(4).children(c.ondas.flatMap((o) => o.tickets).map((t) => div().flex_1().h(6).rounded(3).bg(DO_TICKET[t.estado]))))
+      .child(h_flex().gap(4).children(c.ondas.flatMap((o) => o.tickets).map((t) => div().flex_1().h(6).rounded(3).bg(doEstado(t.estado)))))
       .children(c.ondas.flatMap((o) => [
         rotulo(o.nome).mt(4),
         ...o.tickets.map(ticket),
@@ -585,11 +631,7 @@ export default class PainelMacrex extends View {
     // fora de um repositório git, só o texto que o diz: o pane também não desenha o filtro nem o Só alterados
     if (c.semGit) return div().text_color(APAGADO).child(c.vazio);
     const f = c.filtro, ligado = c.soAlterados.ligado;
-    // o valor da visão entra no campo uma vez; daí em diante a digitação sai pela key dele
-    if (this.campoKey !== f.key) {
-      this.campoKey = f.key;
-      this.campo.set_value(f.valor);
-    }
+    this.campoCom(f.key, f.valor);
     const linha = (l) => {
       const marca = { N: VERDE, M: AMARELO }[l.marca];
       // estreito, as linhas somadas e a marca descem para baixo do nome, que quebra quando é longo
@@ -614,7 +656,9 @@ export default class PainelMacrex extends View {
           .children(diff.map((d, j) => {
             const [fg, bg] = doDiff(d);
             return div().id(`pm-diff-${j}`).px(10).text_color(fg).when(Boolean(bg), (e) => e.bg(bg)).child(d === "" ? " " : d);
-          })));
+          }))
+          // o diff acima do teto da visão vem cortado, e ela diz quanto ficou de fora
+          .when(Boolean(l.diffCortado), (e) => e.child(div().px(10).text_color(APAGADO).child(l.diffCortado))));
     };
     return v_flex().gap(10)
       .child(h_flex().flex_wrap().justify_between().gap_x(12).gap_y(4)
@@ -671,17 +715,19 @@ export default class PainelMacrex extends View {
       .when(c.agentes.length > 0, (el) => el.child(bloco("pm-por-agente").px(14).pb(6).gap(2)
         .child(h_flex().justify_between().pb(2).child(rotulo("Por agente")).child(div().text_size(12).text_color(APAGADO).child("tokens")))
         .children(c.agentes.map((a, i) => h_flex().id(`pm-agente-${i}`).min_h(30).py(3).gap(12)
-          .child(h_flex().flex_1().min_w(0).flex_wrap().gap_x(8).gap_y(2).child(div().min_w(0).child(a.nome)).child(chipDoModelo(a.modelo)))
+          .child(h_flex().flex_1().min_w(0).flex_wrap().gap_x(8).gap_y(2).child(div().min_w(0).child(a.nome)).when(Boolean(a.modelo), (el) => el.child(chipDoModelo(a.modelo))))
           .child(mono(a.tokens))))));
   }
 
-  // em verificação (herdr-app check) não há sessão: o desenho passa por todas as visões de exemplo, e
-  // o verificar.mjs confere este aviso contra a pasta exemplos
+  // em verificação (herdr-app check) não há sessão: o desenho passa por todas as visões de exemplo e,
+  // em células, pela árvore de exemplo; o verificar.mjs confere os dois avisos
   exemplos() {
     const nomes = Object.keys(EXEMPLOS);
     const el = v_flex().children(nomes.map((nome) => v_flex().id(`pm-exemplo-${nome}`).child(this.casca(EXEMPLOS[nome]))));
     console.warn(`exemplos desenhados: ${nomes.join(" ")}`);
-    return el.child(this.quieto());
+    const arvore = this.no(ARVORE, "r");
+    console.warn("árvore de exemplo desenhada");
+    return el.child(arvore).child(this.quieto());
   }
 
   render() {

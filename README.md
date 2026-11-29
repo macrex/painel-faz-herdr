@@ -4,7 +4,9 @@ Painel **Faz** para o herdr-app, o app desktop do [Herdr](https://herdr.dev): o 
 [macrex-skills](https://github.com/macrex/skills) (o `/painel-macrex` do Claude Code) na coluna da
 direita, junto de Files e Changes, com as abas e as ações do pane do terminal e desenho de aplicativo.
 
-- Segue o terminal focado que tem uma sessão do Claude Code com o plugin macrex-skills.
+- Segue o terminal focado que tem uma sessão do Claude Code com o plugin macrex-skills. O terminal
+  tem sessão enquanto a marca dela (o `sessao.json`, em [Como funciona](#como-funciona)) é recente;
+  com um plugin anterior à 1.23.1, que não renova a marca, ele segue valendo depois que a sessão sai.
 - O `/painel-macrex` digitado numa sessão do herdr-app abre este painel no lugar do pane, e fecha
   quando ele já mostra a sessão.
 - Sem sessão, mostra o repouso do pane: "T U D O   Q U I E T O   P O R   A Q U I", o Claude
@@ -79,7 +81,14 @@ A sessão do Claude Code num terminal do app grava dois arquivos em
 `<appHome>/painel-macrex/<terminal>/`: o `dados.json`, com a visão pronta do painel (o cabeçalho, as
 abas com os selos, a barra de ação e o corpo da aba aberta, com os textos já formatados, na versão
 `v: 1` do contrato), e o `arvore.json`, com a árvore do pane (Box, Text, Button, Code e Input do Ink,
-em JSON). O `sessao.json` ao lado é a marca que o mod procura para seguir o terminal focado.
+em JSON).
+
+O `sessao.json` ao lado é a marca de que o terminal tem uma sessão. A partir do plugin 1.23.1, a
+sessão grava nele `{em, renova: true}` e o regrava a cada 10 segundos enquanto vive, e o mod só conta
+o terminal enquanto o `em` tem menos de 45 segundos: depois que a sessão sai, o painel deixa o
+terminal e passa a outro da aba que tenha sessão, ou ao repouso. A marca de um plugin anterior
+(`{em}`, gravada uma vez) não diz se a sessão ainda vive: vale por existir, e o painel segue
+mostrando o último estado dela.
 
 Com o `dados.json` numa versão que conhece, o mod desenha a visão. Sem o arquivo (a sessão de um
 plugin anterior à 1.23.0) ou com uma versão que não conhece, ele desenha a árvore em células de
@@ -103,10 +112,19 @@ node verificar.mjs
 
 O `verificar.mjs` roda o `herdr-app check mods/painel-macrex`, que carrega o mod sem janela. Em
 verificação, o mod desenha cada visão de `mods/painel-macrex/exemplos` (cada aba, cada tipo de barra de
-ação, o repouso, o grill sem leva e a leva fechada), e o script confere que todas foram desenhadas. Ele
-sai com 0 e a contagem (`14/14 exemplos`), ou com 1 e a saída do check quando o desenho quebra ou
-algum exemplo fica sem desenho. Os exemplos saem da própria visão, pelo `scripts/exemplos-da-visao.ts`
-do macrex-skills, que os regrava quando o contrato muda: não os edite à mão.
+ação, o repouso, o grill sem leva e a leva fechada) e, em células, a árvore de
+`mods/painel-macrex/arvore-de-exemplo.js`, que tem um nó de cada tipo do pane (a queda de quem roda um
+plugin anterior à 1.23.0). O script confere que a pasta `exemplos` e o `indice.js` dela, que é o que o
+mod desenha, trazem os mesmos exemplos, e que todos eles e a árvore foram desenhados. Ele sai com 0 e
+a contagem (`N/N exemplos e a árvore de exemplo`), ou com 1 e a saída do check quando o desenho
+quebra, quando a pasta e o `indice.js` não batem ou quando algo fica sem desenho. A leitura dos
+arquivos da sessão, a escolha do terminal, a fila de pedidos e a gravação da vista (o `ler()`, o
+`escolher()`, o `pedir()` e o `marcarVista()` do `main.js`) não rodam em verificação: o check não
+cobre nenhum dos quatro.
+
+Os exemplos saem da própria visão, pelo `scripts/exemplos-da-visao.ts` do macrex-skills, que os
+regrava quando o contrato muda: não os edite à mão. A árvore de exemplo é escrita à mão, e ganha um
+nó quando o desenho em células passa a tratar um tipo ou uma prop nova.
 
 Para conferir a cópia instalada: `herdr-app check ~/.config/herdr-app/mods/painel-macrex`.
 
