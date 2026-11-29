@@ -29,7 +29,7 @@
     },
     {
       "id": "codigo",
-      "nome": "Código",
+      "nome": "Changes",
       "key": "aba:codigo",
       "selo": "6"
     },
@@ -177,6 +177,7 @@
         "menos": 18,
         "aberto": false
       }
-    ]
+    ],
+    "travada": "a leva em curso comita sozinha no fechamento: escolher, commitar e trocar de branch voltam quando ela fechar"
   }
 }

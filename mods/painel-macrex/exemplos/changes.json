@@ -1,0 +1,252 @@
+{
+  "v": 1,
+  "aba": "codigo",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "3m00s",
+    "fase": {
+      "texto": "grill · concluído",
+      "estado": "fechada"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Changes",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "commit",
+    "mensagem": {
+      "key": "changes:mensagem",
+      "valor": "Calcula a visão da aba Changes num lugar só, com o que vai no commit separado do que fica de fora",
+      "placeholder": "mensagem do commit: o que muda e por quê"
+    },
+    "ia": {
+      "key": "changes:ia",
+      "rotulo": "Refazer"
+    },
+    "curta": {
+      "key": "changes:ia:curta",
+      "rotulo": "Mais curta"
+    },
+    "iaTexto": "escrita pela IA a partir do diff do que vai no commit, no padrão dos últimos commits",
+    "emendar": {
+      "key": "changes:emendar",
+      "rotulo": "Emendar o último commit",
+      "ligado": false
+    },
+    "commit": {
+      "key": "changes:commit",
+      "rotulo": "Commit de 2 arquivos em main"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "changes",
+    "vista": "alteracoes",
+    "vistas": [
+      {
+        "key": "changes:vista:alteracoes",
+        "rotulo": "Alterações",
+        "ligada": true,
+        "selo": "6"
+      },
+      {
+        "key": "changes:vista:historico",
+        "rotulo": "Histórico",
+        "ligada": false,
+        "selo": "↑2"
+      },
+      {
+        "key": "changes:vista:arvore",
+        "rotulo": "Árvore",
+        "ligada": false
+      }
+    ],
+    "secoes": [
+      {
+        "titulo": "Vão no commit",
+        "lado": "dentro",
+        "n": 2,
+        "mais": 85,
+        "menos": 30,
+        "todos": {
+          "key": "changes:tirar-todos",
+          "rotulo": "Tirar todos"
+        },
+        "arquivos": [
+          {
+            "caminho": "hooks/painel/dominio/visao.ts",
+            "lado": "dentro",
+            "dir": "hooks/painel/dominio/",
+            "nome": "visao.ts",
+            "marca": "M",
+            "mais": 41,
+            "menos": 12,
+            "caixa": {
+              "key": "changes:tirar:hooks/painel/dominio/visao.ts",
+              "rotulo": "Tirar"
+            },
+            "key": "changes:abrir:dentro:hooks/painel/dominio/visao.ts",
+            "aberto": false
+          },
+          {
+            "caminho": "hooks/visao.test.ts",
+            "lado": "dentro",
+            "dir": "hooks/",
+            "nome": "visao.test.ts",
+            "marca": "M",
+            "mais": 44,
+            "menos": 18,
+            "caixa": {
+              "key": "changes:tirar:hooks/visao.test.ts",
+              "rotulo": "Tirar"
+            },
+            "key": "changes:abrir:dentro:hooks/visao.test.ts",
+            "aberto": false
+          }
+        ]
+      },
+      {
+        "titulo": "Fora do commit",
+        "lado": "fora",
+        "n": 4,
+        "mais": 93,
+        "menos": 3,
+        "todos": {
+          "key": "changes:por-todos",
+          "rotulo": "Pôr todos"
+        },
+        "arquivos": [
+          {
+            "caminho": "hooks/painel/desenho/aba-changes.ts",
+            "lado": "fora",
+            "dir": "hooks/painel/desenho/",
+            "nome": "aba-changes.ts",
+            "marca": "N",
+            "mais": 86,
+            "menos": 0,
+            "caixa": {
+              "key": "changes:por:hooks/painel/desenho/aba-changes.ts",
+              "rotulo": "Pôr"
+            },
+            "key": "changes:abrir:fora:hooks/painel/desenho/aba-changes.ts",
+            "aberto": false
+          },
+          {
+            "caminho": "hooks/painel/features/nucleo.ts",
+            "lado": "fora",
+            "dir": "hooks/painel/features/",
+            "nome": "nucleo.ts",
+            "marca": "M",
+            "mais": 3,
+            "menos": 1,
+            "caixa": {
+              "key": "changes:por:hooks/painel/features/nucleo.ts",
+              "rotulo": "Pôr"
+            },
+            "key": "changes:abrir:fora:hooks/painel/features/nucleo.ts",
+            "aberto": true,
+            "diff": [
+              "@@ -112,5 +112,7 @@ registrarNucleo(on, ctx)\n   const desenhar = () => {\n-    $.ui.render(pane, desenharPane(estado))\n+    const arvore = desenharPane(estado)\n+    $.ui.render(pane, arvore)\n+    if (noHerdr) espelhar(arvore)\n   }"
+            ],
+            "copiar": {
+              "key": "changes:copiar:fora:hooks/painel/features/nucleo.ts",
+              "rotulo": "Copiar diff"
+            },
+            "descartar": {
+              "key": "changes:descartar:hooks/painel/features/nucleo.ts",
+              "rotulo": "Descartar"
+            }
+          },
+          {
+            "caminho": ".claude-plugin/plugin.json",
+            "lado": "fora",
+            "dir": ".claude-plugin/",
+            "nome": "plugin.json",
+            "marca": "M",
+            "mais": 1,
+            "menos": 1,
+            "caixa": {
+              "key": "changes:por:.claude-plugin/plugin.json",
+              "rotulo": "Pôr"
+            },
+            "key": "changes:abrir:fora:.claude-plugin/plugin.json",
+            "aberto": false
+          },
+          {
+            "caminho": "GLOSSARY.md",
+            "lado": "fora",
+            "dir": "",
+            "nome": "GLOSSARY.md",
+            "marca": "M",
+            "mais": 3,
+            "menos": 1,
+            "caixa": {
+              "key": "changes:por:GLOSSARY.md",
+              "rotulo": "Pôr"
+            },
+            "key": "changes:abrir:fora:GLOSSARY.md",
+            "antes": true,
+            "aberto": false
+          }
+        ]
+      }
+    ],
+    "porEnviar": [],
+    "enviados": [],
+    "repositorio": "skills-publico",
+    "branch": {
+      "nome": "main",
+      "upstream": "origin/main",
+      "frenteAtras": "↑2 ↓0",
+      "alternar": {
+        "key": "changes:branches",
+        "rotulo": "main"
+      },
+      "aberta": false,
+      "acoes": [
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch"
+        },
+        {
+          "key": "changes:pull",
+          "rotulo": "Pull"
+        },
+        {
+          "key": "changes:push",
+          "rotulo": "Push 2"
+        },
+        {
+          "key": "changes:nova",
+          "rotulo": "Nova branch"
+        }
+      ]
+    }
+  }
+}

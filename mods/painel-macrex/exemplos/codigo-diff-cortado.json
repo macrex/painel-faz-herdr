@@ -29,7 +29,7 @@
     },
     {
       "id": "codigo",
-      "nome": "Código",
+      "nome": "Changes",
       "key": "aba:codigo",
       "selo": "6"
     },
@@ -182,6 +182,7 @@
         ],
         "diffCortado": "diff cortado em 1000 linhas, 246 linhas ficaram de fora: o Copiar diff leva o patch inteiro"
       }
-    ]
+    ],
+    "travada": "a leva em curso comita sozinha no fechamento: escolher, commitar e trocar de branch voltam quando ela fechar"
   }
 }

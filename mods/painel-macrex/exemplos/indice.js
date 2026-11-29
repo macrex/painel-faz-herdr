@@ -31,7 +31,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -188,7 +188,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -294,7 +294,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo"
       },
       {
@@ -377,7 +377,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -583,7 +583,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -840,7 +840,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -988,7 +988,8 @@ export default {
           "menos": 18,
           "aberto": false
         }
-      ]
+      ],
+      "travada": "a leva em curso comita sozinha no fechamento: escolher, commitar e trocar de branch voltam quando ela fechar"
     }
   },
   "codigo-diff-cortado": {
@@ -1022,7 +1023,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -1175,7 +1176,8 @@ export default {
           ],
           "diffCortado": "diff cortado em 1000 linhas, 246 linhas ficaram de fora: o Copiar diff leva o patch inteiro"
         }
-      ]
+      ],
+      "travada": "a leva em curso comita sozinha no fechamento: escolher, commitar e trocar de branch voltam quando ela fechar"
     }
   },
   "codigo-sem-git": {
@@ -1209,7 +1211,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo"
       },
       {
@@ -1238,7 +1240,656 @@ export default {
         "ligado": false
       },
       "linhas": [],
-      "vazio": "a sessão não está num repositório git, ou o git não rodou: não há com o que comparar"
+      "vazio": "a sessão não está num repositório git, ou o git não rodou: não há com o que comparar",
+      "travada": "a leva em curso comita sozinha no fechamento: escolher, commitar e trocar de branch voltam quando ela fechar"
+    }
+  },
+  "changes": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Changes",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": {
+      "tipo": "commit",
+      "mensagem": {
+        "key": "changes:mensagem",
+        "valor": "Calcula a visão da aba Changes num lugar só, com o que vai no commit separado do que fica de fora",
+        "placeholder": "mensagem do commit: o que muda e por quê"
+      },
+      "ia": {
+        "key": "changes:ia",
+        "rotulo": "Refazer"
+      },
+      "curta": {
+        "key": "changes:ia:curta",
+        "rotulo": "Mais curta"
+      },
+      "iaTexto": "escrita pela IA a partir do diff do que vai no commit, no padrão dos últimos commits",
+      "emendar": {
+        "key": "changes:emendar",
+        "rotulo": "Emendar o último commit",
+        "ligado": false
+      },
+      "commit": {
+        "key": "changes:commit",
+        "rotulo": "Commit de 2 arquivos em main"
+      }
+    },
+    "repouso": false,
+    "corpo": {
+      "tipo": "changes",
+      "vista": "alteracoes",
+      "vistas": [
+        {
+          "key": "changes:vista:alteracoes",
+          "rotulo": "Alterações",
+          "ligada": true,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": false,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Árvore",
+          "ligada": false
+        }
+      ],
+      "secoes": [
+        {
+          "titulo": "Vão no commit",
+          "lado": "dentro",
+          "n": 2,
+          "mais": 85,
+          "menos": 30,
+          "todos": {
+            "key": "changes:tirar-todos",
+            "rotulo": "Tirar todos"
+          },
+          "arquivos": [
+            {
+              "caminho": "hooks/painel/dominio/visao.ts",
+              "lado": "dentro",
+              "dir": "hooks/painel/dominio/",
+              "nome": "visao.ts",
+              "marca": "M",
+              "mais": 41,
+              "menos": 12,
+              "caixa": {
+                "key": "changes:tirar:hooks/painel/dominio/visao.ts",
+                "rotulo": "Tirar"
+              },
+              "key": "changes:abrir:dentro:hooks/painel/dominio/visao.ts",
+              "aberto": false
+            },
+            {
+              "caminho": "hooks/visao.test.ts",
+              "lado": "dentro",
+              "dir": "hooks/",
+              "nome": "visao.test.ts",
+              "marca": "M",
+              "mais": 44,
+              "menos": 18,
+              "caixa": {
+                "key": "changes:tirar:hooks/visao.test.ts",
+                "rotulo": "Tirar"
+              },
+              "key": "changes:abrir:dentro:hooks/visao.test.ts",
+              "aberto": false
+            }
+          ]
+        },
+        {
+          "titulo": "Fora do commit",
+          "lado": "fora",
+          "n": 4,
+          "mais": 93,
+          "menos": 3,
+          "todos": {
+            "key": "changes:por-todos",
+            "rotulo": "Pôr todos"
+          },
+          "arquivos": [
+            {
+              "caminho": "hooks/painel/desenho/aba-changes.ts",
+              "lado": "fora",
+              "dir": "hooks/painel/desenho/",
+              "nome": "aba-changes.ts",
+              "marca": "N",
+              "mais": 86,
+              "menos": 0,
+              "caixa": {
+                "key": "changes:por:hooks/painel/desenho/aba-changes.ts",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:hooks/painel/desenho/aba-changes.ts",
+              "aberto": false
+            },
+            {
+              "caminho": "hooks/painel/features/nucleo.ts",
+              "lado": "fora",
+              "dir": "hooks/painel/features/",
+              "nome": "nucleo.ts",
+              "marca": "M",
+              "mais": 3,
+              "menos": 1,
+              "caixa": {
+                "key": "changes:por:hooks/painel/features/nucleo.ts",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:hooks/painel/features/nucleo.ts",
+              "aberto": true,
+              "diff": [
+                "@@ -112,5 +112,7 @@ registrarNucleo(on, ctx)\n   const desenhar = () => {\n-    $.ui.render(pane, desenharPane(estado))\n+    const arvore = desenharPane(estado)\n+    $.ui.render(pane, arvore)\n+    if (noHerdr) espelhar(arvore)\n   }"
+              ],
+              "copiar": {
+                "key": "changes:copiar:fora:hooks/painel/features/nucleo.ts",
+                "rotulo": "Copiar diff"
+              },
+              "descartar": {
+                "key": "changes:descartar:hooks/painel/features/nucleo.ts",
+                "rotulo": "Descartar"
+              }
+            },
+            {
+              "caminho": ".claude-plugin/plugin.json",
+              "lado": "fora",
+              "dir": ".claude-plugin/",
+              "nome": "plugin.json",
+              "marca": "M",
+              "mais": 1,
+              "menos": 1,
+              "caixa": {
+                "key": "changes:por:.claude-plugin/plugin.json",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:.claude-plugin/plugin.json",
+              "aberto": false
+            },
+            {
+              "caminho": "GLOSSARY.md",
+              "lado": "fora",
+              "dir": "",
+              "nome": "GLOSSARY.md",
+              "marca": "M",
+              "mais": 3,
+              "menos": 1,
+              "caixa": {
+                "key": "changes:por:GLOSSARY.md",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:GLOSSARY.md",
+              "antes": true,
+              "aberto": false
+            }
+          ]
+        }
+      ],
+      "porEnviar": [],
+      "enviados": [],
+      "repositorio": "skills-publico",
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓0",
+        "alternar": {
+          "key": "changes:branches",
+          "rotulo": "main"
+        },
+        "aberta": false,
+        "acoes": [
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull"
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push 2"
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Nova branch"
+          }
+        ]
+      }
+    }
+  },
+  "changes-branches": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Changes",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": {
+      "tipo": "commit",
+      "mensagem": {
+        "key": "changes:mensagem",
+        "valor": "",
+        "placeholder": "mensagem do commit: o que muda e por quê"
+      },
+      "ia": {
+        "key": "changes:ia",
+        "rotulo": "Escrever com IA"
+      },
+      "emendar": {
+        "key": "changes:emendar",
+        "rotulo": "Emendar o último commit",
+        "ligado": false
+      },
+      "falta": "escreva a mensagem do commit"
+    },
+    "repouso": false,
+    "corpo": {
+      "tipo": "changes",
+      "vista": "alteracoes",
+      "vistas": [
+        {
+          "key": "changes:vista:alteracoes",
+          "rotulo": "Alterações",
+          "ligada": true,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": false,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Árvore",
+          "ligada": false
+        }
+      ],
+      "secoes": [
+        {
+          "titulo": "Vão no commit",
+          "lado": "dentro",
+          "n": 2,
+          "mais": 85,
+          "menos": 30,
+          "todos": {
+            "key": "changes:tirar-todos",
+            "rotulo": "Tirar todos"
+          },
+          "arquivos": [
+            {
+              "caminho": "hooks/painel/dominio/visao.ts",
+              "lado": "dentro",
+              "dir": "hooks/painel/dominio/",
+              "nome": "visao.ts",
+              "marca": "M",
+              "mais": 41,
+              "menos": 12,
+              "caixa": {
+                "key": "changes:tirar:hooks/painel/dominio/visao.ts",
+                "rotulo": "Tirar"
+              },
+              "key": "changes:abrir:dentro:hooks/painel/dominio/visao.ts",
+              "aberto": false
+            },
+            {
+              "caminho": "hooks/visao.test.ts",
+              "lado": "dentro",
+              "dir": "hooks/",
+              "nome": "visao.test.ts",
+              "marca": "M",
+              "mais": 44,
+              "menos": 18,
+              "caixa": {
+                "key": "changes:tirar:hooks/visao.test.ts",
+                "rotulo": "Tirar"
+              },
+              "key": "changes:abrir:dentro:hooks/visao.test.ts",
+              "aberto": false
+            }
+          ]
+        },
+        {
+          "titulo": "Fora do commit",
+          "lado": "fora",
+          "n": 4,
+          "mais": 93,
+          "menos": 3,
+          "todos": {
+            "key": "changes:por-todos",
+            "rotulo": "Pôr todos"
+          },
+          "arquivos": [
+            {
+              "caminho": "hooks/painel/desenho/aba-changes.ts",
+              "lado": "fora",
+              "dir": "hooks/painel/desenho/",
+              "nome": "aba-changes.ts",
+              "marca": "N",
+              "mais": 86,
+              "menos": 0,
+              "caixa": {
+                "key": "changes:por:hooks/painel/desenho/aba-changes.ts",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:hooks/painel/desenho/aba-changes.ts",
+              "aberto": false
+            },
+            {
+              "caminho": "hooks/painel/features/nucleo.ts",
+              "lado": "fora",
+              "dir": "hooks/painel/features/",
+              "nome": "nucleo.ts",
+              "marca": "M",
+              "mais": 3,
+              "menos": 1,
+              "caixa": {
+                "key": "changes:por:hooks/painel/features/nucleo.ts",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:hooks/painel/features/nucleo.ts",
+              "aberto": false
+            },
+            {
+              "caminho": ".claude-plugin/plugin.json",
+              "lado": "fora",
+              "dir": ".claude-plugin/",
+              "nome": "plugin.json",
+              "marca": "M",
+              "mais": 1,
+              "menos": 1,
+              "caixa": {
+                "key": "changes:por:.claude-plugin/plugin.json",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:.claude-plugin/plugin.json",
+              "aberto": false
+            },
+            {
+              "caminho": "GLOSSARY.md",
+              "lado": "fora",
+              "dir": "",
+              "nome": "GLOSSARY.md",
+              "marca": "M",
+              "mais": 3,
+              "menos": 1,
+              "caixa": {
+                "key": "changes:por:GLOSSARY.md",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:GLOSSARY.md",
+              "antes": true,
+              "aberto": false
+            }
+          ]
+        }
+      ],
+      "porEnviar": [],
+      "enviados": [],
+      "repositorio": "skills-publico",
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓0",
+        "alternar": {
+          "key": "changes:branches",
+          "rotulo": "main"
+        },
+        "aberta": true,
+        "acoes": [
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull"
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push 2"
+          }
+        ],
+        "nova": {
+          "campo": {
+            "key": "changes:nova:nome",
+            "valor": "changes-completo",
+            "placeholder": "nome da branch nova"
+          },
+          "criar": {
+            "key": "changes:criar",
+            "rotulo": "Criar branch"
+          },
+          "cancelar": {
+            "key": "changes:nova",
+            "rotulo": "Cancelar"
+          }
+        },
+        "lista": [
+          {
+            "nome": "main",
+            "atual": true,
+            "texto": "↑2 · há 6 min"
+          },
+          {
+            "nome": "grill-tela-historico",
+            "atual": false,
+            "texto": "↑1 · ↓4 · há 3 dias",
+            "trocar": {
+              "key": "changes:trocar:grill-tela-historico",
+              "rotulo": "Trocar"
+            }
+          },
+          {
+            "nome": "image-preview-linux",
+            "atual": false,
+            "texto": "↓12 · há 2 sem",
+            "trocar": {
+              "key": "changes:trocar:image-preview-linux",
+              "rotulo": "Trocar"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "changes-historico": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Changes",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": {
+      "tipo": "push",
+      "texto": "2 commits por enviar para origin/main",
+      "push": {
+        "key": "changes:push",
+        "rotulo": "Push 2"
+      }
+    },
+    "repouso": false,
+    "corpo": {
+      "tipo": "changes",
+      "vista": "historico",
+      "vistas": [
+        {
+          "key": "changes:vista:alteracoes",
+          "rotulo": "Alterações",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": true,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Árvore",
+          "ligada": false
+        }
+      ],
+      "secoes": [],
+      "porEnviar": [
+        {
+          "hash": "7c1e9d4",
+          "assunto": "Calcula a visão da aba Changes num lugar só",
+          "quando": "há 4 min",
+          "desfazer": {
+            "key": "changes:desfazer",
+            "rotulo": "Desfazer o commit"
+          }
+        },
+        {
+          "hash": "2b80f6a",
+          "assunto": "Troca a aba Código pela Changes no painel da leva",
+          "quando": "há 30 min"
+        }
+      ],
+      "enviados": [
+        {
+          "hash": "f21f43e",
+          "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+          "quando": "há 20 h"
+        },
+        {
+          "hash": "d5b3517",
+          "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
+          "quando": "há 22 h"
+        }
+      ],
+      "repositorio": "skills-publico",
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓0",
+        "alternar": {
+          "key": "changes:branches",
+          "rotulo": "main"
+        },
+        "aberta": false,
+        "acoes": [
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull"
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Nova branch"
+          }
+        ]
+      }
     }
   },
   "uso": {
@@ -1272,7 +1923,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -1409,7 +2060,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo"
       },
       {
@@ -1541,7 +2192,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -1694,7 +2345,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -1841,7 +2492,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo"
       },
       {
@@ -1965,7 +2616,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -2116,7 +2767,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Código",
+        "nome": "Changes",
         "key": "aba:codigo"
       },
       {

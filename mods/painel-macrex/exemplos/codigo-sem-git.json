@@ -29,7 +29,7 @@
     },
     {
       "id": "codigo",
-      "nome": "Código",
+      "nome": "Changes",
       "key": "aba:codigo"
     },
     {
@@ -58,6 +58,7 @@
       "ligado": false
     },
     "linhas": [],
-    "vazio": "a sessão não está num repositório git, ou o git não rodou: não há com o que comparar"
+    "vazio": "a sessão não está num repositório git, ou o git não rodou: não há com o que comparar",
+    "travada": "a leva em curso comita sozinha no fechamento: escolher, commitar e trocar de branch voltam quando ela fechar"
   }
 }

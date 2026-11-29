@@ -55,6 +55,7 @@ const doEstado = (estado) => DO_TICKET[estado] ?? DO_TICKET.pendente;
 // os ícones são máscaras tingidas pela cor: os do app (workspace-chrome) e os quatro que ele não tem
 const ICONES = { check: "workspace-chrome/check", seta: "workspace-chrome/chevron-right", baixo: "workspace-chrome/chevron-down", relogio: "workspace-chrome/clock",
   documento: "workspace-chrome/file-text", pasta: "workspace-chrome/folder", lupa: "workspace-chrome/search", traco: "workspace-chrome/minus",
+  branch: "workspace-chrome/git-branch", mais: "workspace-chrome/plus",
   alerta: `${ESTE}/alerta`, fora: `${ESTE}/fora`, copiar: `${ESTE}/copiar`, desfazer: `${ESTE}/desfazer` };
 const icone = (nome, tam, c) => svg(`mods/${ICONES[nome]}.svg`).size(tam).flex_none().text_color(c);
 // a marca redonda do que está em curso
@@ -131,6 +132,22 @@ export default class PainelMacrex extends View {
       cx.notify();
     });
     this.campo.on("submit", () => this.campoKey && this.pedir({ key: this.campoKey, tipo: "submit", texto: this.campo.value() }));
+    // os campos da aba Changes, um por key (a mensagem do commit e o nome da branch nova): os dois
+    // podem estar na tela juntos, e o InputState so nasce no init
+    this.campos = new Map(["changes:mensagem", "changes:nova:nome"].map((key) => {
+      const estado = InputState.new({ placeholder: "" });
+      const c = { estado, avisado: null, digitouEm: 0 };
+      estado.on("change", (_e, cx) => {
+        const texto = estado.value();
+        if (texto === c.avisado) return;
+        c.avisado = texto;
+        c.digitouEm = Date.now();
+        this.pedir({ key, tipo: "input", texto });
+        cx.notify();
+      });
+      estado.on("submit", () => this.pedir({ key, tipo: "submit", texto: estado.value() }));
+      return [key, c];
+    }));
     if (checking()) return;
     cx.timer.every(LER_MS, (cx) => cx.spawn(async (cx) => { if (await this.ler()) cx.notify(); }));
     cx.timer.every(VISTA_MS, (cx) => cx.spawn(async () => this.marcarVista()));
@@ -172,7 +189,10 @@ export default class PainelMacrex extends View {
     const mudou = terminal !== this.terminal;
     this.terminal = terminal;
     // a visão é do terminal seguido: outro terminal começa sem ela, e o campo recebe o valor dele
-    if (mudou) this.dados = this.visao = this.campoKey = null;
+    if (mudou) {
+      this.dados = this.visao = this.campoKey = null;
+      for (const c of this.campos.values()) c.avisado = null;
+    }
     if (!terminal) {
       this.texto = this.arvore = null;
       return mudou;
@@ -242,6 +262,38 @@ export default class PainelMacrex extends View {
       this.campo.set_value(valor);
     }
     this.campoKey = key;
+  }
+
+  // um campo da aba Changes pela key, com a regra do campoCom: o valor da sessão entra na primeira vez
+  // e quando difere do campo sem digitação recente (a IA que escreveu a mensagem, o commit que a limpou)
+  campoDe(key, valor) {
+    const c = this.campos.get(key);
+    if (c.avisado === null || (valor !== c.estado.value() && Date.now() - c.digitouEm > DIGITANDO_MS)) {
+      c.avisado = valor;
+      c.estado.set_value(valor);
+    }
+    return c.estado;
+  }
+
+  // a caixa de um campo da visão ({ key, valor, placeholder }), com a dica desenhada por baixo dele
+  // enquanto vazio, como a do filtro; mono, o texto em mono
+  caixa(campo, { mono = false, borda = TRILHO } = {}) {
+    const estado = this.campoDe(campo.key, campo.valor);
+    return h_flex().id(`pm-campo-${campo.key}`).flex_1().min_w(150).h(32).px(10).rounded(8).bg(POCO).border_1().border_color(borda)
+      .child(div().relative().flex_1().min_w(0).h_full()
+        .when(estado.value() === "", (el) => el.child(h_flex().absolute().inset_0().overflow_hidden().whitespace_nowrap().text_color(APAGADO).text_size(12).child(campo.placeholder)))
+        .child(Input.new(estado).size_full().text_size(12).text_color(TEXTO).when(mono, (el) => el.font_family(FONTE))));
+  }
+
+  // a troca de vista da aba Changes: um controle segmentado, a ligada mais clara, com o selo ao lado
+  vistas(vs) {
+    return h_flex().id("pm-vistas").gap(2).p(2).rounded(8).bg(CARTAO)
+      .children(vs.map((v) => h_flex().id(v.key).flex_1().h(28).gap(6).justify_center().rounded(6).cursor_pointer()
+        .when(v.ligada, (el) => el.bg(CHIP).font_semibold())
+        .when(!v.ligada, (el) => el.text_color(APAGADO).font_medium().hover((s) => s.text_color(TEXTO)))
+        .on_click(this.clique(v.key))
+        .child(v.rotulo)
+        .when(Boolean(v.selo), (el) => el.child(div().font_family(FONTE).text_size(11).child(v.selo)))));
   }
 
   // um nó da árvore do pane: Box, Text, Button, Code ou Input, com as props do Ink em células
@@ -359,7 +411,7 @@ export default class PainelMacrex extends View {
   // a casca: o cabeçalho e a barra de abas parados, o corpo da aba rolando e a barra de ação parada no
   // rodapé, irmã da área que rola (o layout do mod changes do app); em repouso, o Claude dormindo no corpo
   casca(v) {
-    const desenho = { resumo: this.abaResumo, grill: this.abaGrill, execucao: this.abaExecucao, codigo: this.abaCodigo, uso: this.abaUso }[v.corpo?.tipo];
+    const desenho = { resumo: this.abaResumo, grill: this.abaGrill, execucao: this.abaExecucao, codigo: this.abaCodigo, changes: this.abaChanges, uso: this.abaUso }[v.corpo?.tipo];
     const rola = `pm-rola-${v.aba}`;
     return v_flex().size_full().min_h(0).text_size(13).line_height(1.45).text_color(TEXTO)
       .child(this.cabecalho(v.cabecalho))
@@ -428,6 +480,22 @@ export default class PainelMacrex extends View {
         b.mais > 0 && pilula(`+${b.mais}`, APAGADO),
         b.parar && this.botao(b.parar, { h: 30, c, borda: c, marca: div().size(8).flex_none().rounded(2).bg(c) })),
       cpv: () => comMarca(icone("alerta", 16, AMARELO).mt(1)),
+      // a mensagem do commit: o campo, a IA (Refazer e Mais curta depois dela), o Emendar e o Commit cheio
+      commit: () => [
+        h_flex().flex_wrap().items_center().gap(8)
+          .child(rotulo("Mensagem do commit").flex_1())
+          .when(Boolean(b.ia), (el) => el.child(this.botao(b.ia, { c: LARANJA, borda: LARANJA })))
+          .when(Boolean(b.curta), (el) => el.child(this.botao(b.curta, { borda: CONTORNO }))),
+        this.caixa(b.mensagem, { mono: true, borda: b.iaTexto ? LARANJA : TRILHO }),
+        ...(b.iaTexto ? [div().text_size(12).text_color(APAGADO).child(b.iaTexto)] : []),
+        h_flex().flex_wrap().items_center().gap(8)
+          .when(Boolean(b.emendar), (el) => el.child(this.botao(b.emendar, { c: b.emendar.ligado ? TEXTO : APAGADO, borda: b.emendar.ligado ? AZUL : TRILHO, marca: b.emendar.ligado && icone("check", 12, AZUL) })
+            .when(b.emendar.ligado, (e) => e.bg(`${AZUL}24`).font_semibold())))
+          .when(Boolean(b.commit), (el) => el.child(this.botao(b.commit, { h: 36, cheio: true }).flex_1()))
+          .when(Boolean(b.falta), (el) => el.child(div().flex_1().h(36).flex().items_center().justify_center().rounded(8).border_1().border_color(TRILHO).text_color(APAGADO).text_size(12).child(b.falta))),
+      ],
+      // o Historico com o que enviar: o texto e o Push cheio
+      push: () => comMarca(icone("seta", 14, LARANJA).mt(2), this.botao(b.push, { h: 32, cheio: true })),
     }[b.tipo];
     return v_flex().id("pm-barra").flex_none().gap(8).px(14).py(10).border_t(1).border_color(b.tipo === "prompt" ? `${LARANJA}8c` : BORDA).bg(CARTAO)
       .children(linhas ? linhas() : [div().child(b.texto ?? "")]);
@@ -628,6 +696,16 @@ export default class PainelMacrex extends View {
   // Só alterados; a árvore, com N e M e as linhas de cada arquivo, e o diff do arquivo aberto
   // embaixo dele, em mono
   abaCodigo(c) {
+    // a Árvore da aba Changes, com a troca de vista em cima; na leva em curso, o porquê do Changes travado
+    const topo = c.vistas ? this.vistas(c.vistas)
+      : c.travada ? h_flex().id("pm-travada").gap(8).items_start().p(10).rounded(8).border_1().border_color(`${AMARELO}73`).bg(`${AMARELO}14`)
+        .child(icone("alerta", 14, AMARELO).mt(2)).child(div().flex_1().min_w(0).text_size(12).child(c.travada))
+      : null;
+    const corpo = this.arvoreDoCodigo(c);
+    return topo ? v_flex().gap(10).child(topo).child(corpo) : corpo;
+  }
+
+  arvoreDoCodigo(c) {
     // fora de um repositório git, só o texto que o diz: o pane também não desenha o filtro nem o Só alterados
     if (c.semGit) return div().text_color(APAGADO).child(c.vazio);
     const f = c.filtro, ligado = c.soAlterados.ligado;
@@ -679,6 +757,81 @@ export default class PainelMacrex extends View {
           .when(ligado, (el) => el.bg(`${AZUL}24`).font_semibold())))
       .when(Boolean(c.vazio), (el) => el.child(div().text_size(12).text_color(APAGADO).child(c.vazio)))
       .when(c.linhas.length > 0, (el) => el.child(bloco("pm-arvore").p(6).children(c.linhas.map(linha))));
+  }
+
+  // a Changes nas Alterações e no Histórico: a troca de vista; o bloco do branch, com a lista dos
+  // locais, as ações e o Nova branch; um bloco por lado do commit, cada arquivo com a caixa, o nome que
+  // abre o diff embaixo dele, as linhas e a marca; no Histórico, os por enviar e os já na origem
+  abaChanges(c) {
+    const b = c.branch;
+    const marcaDe = { N: VERDE, M: AMARELO, D: VERMELHO, U: VERMELHO };
+    const marca = (m) => div().size(16).flex().flex_none().items_center().justify_center().rounded(4).bg(`${marcaDe[m]}29`).text_color(marcaDe[m]).font_family(FONTE).text_size(11).font_semibold().child(m);
+    const vazio = (t) => div().text_size(12).text_color(APAGADO).child(t);
+    const raiz = v_flex().gap(10).child(this.vistas(c.vistas));
+    if (!b) return raiz.child(vazio(c.vazio ?? ""));
+    const doBranch = bloco("pm-branch").px(12).py(10).gap(8)
+      .child(h_flex().flex_wrap().items_center().gap_x(8).gap_y(4)
+        .child(icone("branch", 14, AZUL))
+        .child(h_flex().id(b.alternar.key).h(28).px(6).gap(4).rounded(6).cursor_pointer().hover((s) => s.bg(CHIP)).on_click(this.clique(b.alternar.key))
+          .child(div().font_family(FONTE).font_semibold().child(b.alternar.rotulo)).child(icone(b.aberta ? "baixo" : "seta", 12, APAGADO)))
+        .when(Boolean(b.upstream), (el) => el.child(div().font_family(FONTE).text_size(11).text_color(APAGADO).child(b.upstream)))
+        .when(Boolean(b.frenteAtras), (el) => el.child(div().ml("auto").font_family(FONTE).text_size(12).child(b.frenteAtras))))
+      .child(h_flex().flex_wrap().gap(6).children(b.acoes.map((a) => this.botao(a, { h: 30, marca: a.key === "changes:nova" && icone("mais", 12, TEXTO) }).flex_1())))
+      .when(Boolean(b.nova), (el) => el.child(v_flex().gap(8).p(10).rounded(8).bg(POCO)
+        .child(rotulo("Nova branch"))
+        .child(this.caixa(b.nova.campo, { mono: true, borda: LARANJA }))
+        .child(h_flex().gap(8).child(this.botao(b.nova.cancelar, { h: 32, borda: CONTORNO })).child(this.botao(b.nova.criar, { h: 32, cheio: true }).flex_1()))))
+      .when(Boolean(b.lista), (el) => el.children(b.lista.map((l) => h_flex().id(`pm-branch-${l.nome}`).flex_wrap().items_center().min_h(30).px(6).gap_x(8).rounded(6)
+        .child(l.atual ? icone("check", 14, VERDE) : div().w(14).flex_none())
+        .child(div().flex_1().min_w(0).truncate().font_family(FONTE).text_size(12).when(l.atual, (e) => e.font_semibold()).child(l.nome))
+        .when(Boolean(l.texto), (e) => e.child(div().font_family(FONTE).text_size(11).text_color(APAGADO).child(l.texto)))
+        .when(Boolean(l.trocar), (e) => e.child(this.botao(l.trocar, { h: 26, borda: CONTORNO }))))));
+    const arquivo = (a) => {
+      const dentro = a.lado === "dentro";
+      const el = h_flex().id(`pm-mudanca-${a.lado}-${a.caminho}`).flex_wrap().items_center().min_h(30).pr(8).gap_x(8)
+        // a caixa: cheia no de dentro, vazia no de fora; o clique põe ou tira do commit
+        .child(h_flex().id(a.caixa.key).w(28).h(30).flex_none().items_center().justify_center().cursor_pointer().tooltip(a.caixa.rotulo).on_click(this.clique(a.caixa.key))
+          .child(div().size(16).flex().items_center().justify_center().rounded(4).border_1().border_color(dentro ? LARANJA : APAGADO).when(dentro, (e) => e.bg(LARANJA).child(icone("check", 11, CARTAO)))))
+        .child(h_flex().id(a.key).flex_1().min_w(120).h(30).items_center().cursor_pointer().on_click(this.clique(a.key)).tooltip(a.caminho)
+          .child(div().min_w(0).truncate().text_color(APAGADO).child(a.dir))
+          .child(div().flex_none().when(a.aberto, (e) => e.font_semibold()).child(a.nome)))
+        .when(Boolean(a.antes), (e) => e.child(div().flex_none().px(6).rounded_full().border_1().border_color(CONTORNO).text_size(11).text_color(APAGADO).child("antes da sessão")))
+        .child(maisMenos(a.mais, a.menos))
+        .child(marca(a.marca));
+      if (!a.aberto) return el;
+      const diff = (a.diff ?? []).flatMap((p) => p.replace(/\n$/, "").split("\n"));
+      return v_flex().id(`pm-aberta-${a.lado}-${a.caminho}`).rounded(8).bg(CHIP).child(el)
+        .child(h_flex().flex_wrap().gap(6).pl(36).pr(8).pb(6)
+          .when(Boolean(a.copiar), (e) => e.child(this.botao(a.copiar, { h: 26, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) })))
+          .when(Boolean(a.descartar), (e) => e.child(this.botao(a.descartar, { h: 26, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) }))))
+        .child(v_flex().mx(6).mb(6).py(6).rounded(6).bg(POCO).font_family(FONTE).text_size(12).line_height("20px")
+          .when(Boolean(a.semDiff), (e) => e.child(div().px(10).text_color(APAGADO).child(a.semDiff)))
+          .children(diff.map((d, j) => {
+            const [fg, bg] = doDiff(d);
+            return div().id(`pm-diff-${j}`).px(10).text_color(fg).when(Boolean(bg), (e) => e.bg(bg)).child(d === "" ? " " : d);
+          }))
+          .when(Boolean(a.diffCortado), (e) => e.child(div().px(10).text_color(APAGADO).child(a.diffCortado))));
+    };
+    const secao = (s) => bloco(`pm-lado-${s.lado}`).p(6).gap(2)
+      .child(h_flex().items_center().gap(8).min_h(30).px(8)
+        .child(rotulo(s.titulo))
+        .child(div().px(6).py(1).rounded_full().bg(CHIP).font_family(FONTE).text_size(11).font_medium().child(String(s.n)))
+        .child(div().flex_1())
+        .when(s.n > 0, (el) => el.child(maisMenos(s.mais, s.menos)))
+        .when(Boolean(s.todos), (el) => el.child(this.botao(s.todos, { h: 24 }))))
+      .when(Boolean(s.vazio), (el) => el.child(div().px(8).pb(6).text_size(12).text_color(APAGADO).child(s.vazio)))
+      .children(s.arquivos.map(arquivo));
+    const commit = (k, enviado) => h_flex().id(`pm-commit-${k.hash}`).gap(10).px(8).py(6).rounded(8)
+      .child(div().size(10).mt(5).flex_none().rounded_full().when(enviado, (e) => e.border_2().border_color(APAGADO)).when(!enviado, (e) => e.bg(LARANJA)))
+      .child(v_flex().flex_1().min_w(0).gap(4)
+        .child(div().font_medium().child(k.assunto))
+        .child(h_flex().gap(8).font_family(FONTE).text_size(11).text_color(APAGADO).child(div().text_color(TEXTO).child(k.hash)).child(div().child(k.quando)))
+        .when(Boolean(k.desfazer), (e) => e.child(h_flex().child(this.botao(k.desfazer, { h: 26, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) })))));
+    return raiz.child(doBranch)
+      .children(c.secoes.map(secao))
+      .when(c.porEnviar.length > 0, (el) => el.child(bloco("pm-por-enviar").p(6).gap(2).child(rotulo(c.semUpstream ?? "Por enviar").px(8).py(4)).children(c.porEnviar.map((k) => commit(k, false)))))
+      .when(c.enviados.length > 0, (el) => el.child(bloco("pm-enviados").p(6).gap(2).child(rotulo("Já na origem").px(8).py(4)).children(c.enviados.map((k) => commit(k, true)))))
+      .when(Boolean(c.vazio), (el) => el.child(vazio(c.vazio)));
   }
 
   // a Uso: os tokens e o custo; os limites, com a barra da janela de 5 horas, o reinício e o
