@@ -95,8 +95,10 @@ plugin anterior à 1.23.0) ou com uma versão que não conhece, ele desenha a á
 JetBrains Mono 12.5px, de 7.5px por 17px (`line_height("17px")`, já que um número puro é
 multiplicador), com min-width 0 em cada Box e Text, como o Yoga faz.
 
-O mod grava a `vista.json` (`{em, colunas, linhas}`) a cada segundo em que aparece, e a sessão só
-desenha enquanto a vista é recente. Cliques e digitação vão como `{id, key, tipo, texto}` na
+O mod grava a `vista.json` (`{em, colunas, linhas}`) assim que aparece e a cada segundo depois. Com a
+vista recente, a sessão desenha a árvore e roda os cliques; sem ela, grava só o `dados.json`, sem rodar o
+git, para o painel abrir já com a visão. O mod lê a pasta do terminal quando ela muda (`watchFolder`),
+e fica em branco até a primeira leitura, em vez de mostrar o repouso. Cliques e digitação vão como `{id, key, tipo, texto}` na
 `pedidos.json`: cada ação da visão traz a key do botão ou do campo que o pane desenha para o mesmo
 estado, e o plugin roda o `onPress`/`onInput` dele, como no próprio pane.
 

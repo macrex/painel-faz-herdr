@@ -260,7 +260,132 @@ export default {
             "resposta": "Sub-agents, uma onda por dependência"
           }
         ],
-        "entendimento": "2026-11-26 Painel da leva no herdr-app - entendimento do grill"
+        "entendimento": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+        "resumo": {
+          "daLeva": false,
+          "texto": "O painel da leva vai para a coluna da direita do herdr-app, no lugar do pane, e cai no pane quando o layout não tem o bloco Faz. Os cliques voltam pela key de cada botão. Roda em sub-agents, uma onda por dependência.",
+          "expandido": false,
+          "alternar": {
+            "key": "grill:resumo",
+            "rotulo": "Expandir"
+          }
+        }
+      }
+    }
+  },
+  "grill-expandido": {
+    "v": 1,
+    "aba": "grill",
+    "cabecalho": {
+      "sobre": "Leva · sub-agents · leva/painel-herdr-app",
+      "titulo": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+      "tempo": "14m00s",
+      "fase": {
+        "texto": "implement · em curso",
+        "estado": "em-curso"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao",
+        "selo": "3/5"
+      },
+      {
+        "id": "codigo",
+        "nome": "Changes",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": {
+      "tipo": "prompt",
+      "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+      "clear": {
+        "key": "grill:clear",
+        "rotulo": "Clear"
+      },
+      "executar": {
+        "key": "grill:colar",
+        "rotulo": "Executar"
+      }
+    },
+    "repouso": false,
+    "corpo": {
+      "tipo": "grill",
+      "historico": {
+        "key": "grill:historico",
+        "rotulo": "Histórico"
+      },
+      "grill": {
+        "pedido": "Levar o painel da leva ao herdr-app",
+        "estado": "concluido",
+        "estadoTexto": "concluído",
+        "tempo": "3m00s",
+        "respondidasTexto": "5 de 5 respondidas",
+        "perguntas": [
+          {
+            "tema": "Canal",
+            "pergunta": "O painel aparece no lugar do pane ou ao lado dele?",
+            "estado": "respondida",
+            "estadoTexto": "respondida",
+            "resposta": "No lugar do pane, na coluna da direita"
+          },
+          {
+            "tema": "Sem o bloco",
+            "pergunta": "E quando o layout do herdr-app não tem o bloco Faz?",
+            "estado": "respondida",
+            "estadoTexto": "respondida",
+            "resposta": "Cai no pane de sempre"
+          },
+          {
+            "tema": "Cliques",
+            "pergunta": "Como os cliques do painel voltam para a sessão?",
+            "estado": "respondida",
+            "estadoTexto": "respondida",
+            "resposta": "Pela mesma tabela de elementos, com o efeito de cada botão guardado pela key"
+          },
+          {
+            "tema": "Máquina remota",
+            "pergunta": "Terminais de uma máquina remota entram nesta leva?",
+            "estado": "sem-resposta",
+            "estadoTexto": "sem resposta",
+            "resposta": "sem resposta"
+          },
+          {
+            "tema": "Modo",
+            "pergunta": "Inline, sub-agents ou workflow?",
+            "estado": "respondida",
+            "estadoTexto": "respondida",
+            "resposta": "Sub-agents, uma onda por dependência"
+          }
+        ],
+        "entendimento": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+        "resumo": {
+          "daLeva": false,
+          "texto": "O painel da leva vai para a coluna da direita do herdr-app, no lugar do pane do Claude Code, como o mod painel-macrex do painel-faz-herdr.\n\nDecisões: o layout sem o bloco Faz cai no pane de sempre; os cliques do painel voltam para a sessão pela mesma tabela de elementos, com o efeito de cada botão guardado pela key; a sessão e o mod conversam por arquivos na pasta do terminal.\n\nFora desta leva: os terminais de uma máquina remota, que ficaram sem resposta.\n\nExecução: sub-agents, uma onda por dependência.",
+          "expandido": true,
+          "alternar": {
+            "key": "grill:resumo",
+            "rotulo": "Recolher"
+          }
+        }
       }
     }
   },

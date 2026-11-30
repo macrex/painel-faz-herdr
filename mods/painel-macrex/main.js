@@ -9,7 +9,7 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, Progress, ProgressTrack, ProgressIndicator } from "gpui-base";
-import { readTextFile, writeTextFile, appHome, focused, panes, layout, window, theme, checking } from "herdr";
+import { readTextFile, writeTextFile, watchFolder, appHome, focused, panes, layout, window, theme, checking } from "herdr";
 // as visões de exemplo, uma por aba e por tipo de barra: o desenho de todas roda em verificação
 import EXEMPLOS from "./exemplos/indice.js";
 // a árvore do pane de exemplo, com um nó de cada tipo: em verificação, passa pelo desenho em células
@@ -104,7 +104,10 @@ function aVista() {
 
 export default class PainelMacrex extends View {
   init(_props, cx) {
-    this.terminal = null;
+    // undefined até a primeira leitura: o painel fica em branco, sem o repouso piscar antes da visão
+    this.terminal = undefined;
+    this.visto = false;
+    this.vigia = null;
     this.texto = null;
     this.arvore = null;
     // a visão pronta do painel (o dados.json na versão 1 do contrato) e o texto de onde ela saiu
@@ -150,6 +153,17 @@ export default class PainelMacrex extends View {
     }));
     if (checking()) return;
     cx.timer.every(LER_MS, (cx) => cx.spawn(async (cx) => { if (await this.ler()) cx.notify(); }));
+    // a pasta do terminal seguido acorda a leitura assim que a sessão grava; o tique de LER_MS fica
+    // para a troca de terminal e de foco, e no lugar da vigia que o app recusar
+    cx.spawn(async (cx) => {
+      for (;;) {
+        this.vigia = this.terminal ? watchFolder(this.dir()) : null;
+        const acordou = this.vigia ? await this.vigia.catch(() => null) : null;
+        // a vigia cancelada (o terminal mudou) ou recolhida pelo app volta vazia: espera um tique antes da próxima
+        if (!acordou?.length) await cx.sleep(LER_MS);
+        if (await this.ler()) cx.notify();
+      }
+    });
     cx.timer.every(VISTA_MS, (cx) => cx.spawn(async () => this.marcarVista()));
     // no repouso, o ronco: só os z mudam
     cx.timer.every(RONCO, (cx) => { if ((this.visao ? this.visao.repouso : !this.arvore) && aVista()) cx.notify(); });
@@ -184,10 +198,17 @@ export default class PainelMacrex extends View {
   }
 
   async ler() {
-    if (!aVista()) return false;
+    const abriu = aVista() && !this.visto;
+    this.visto = aVista();
+    if (!this.visto) return false;
     const terminal = await this.escolher();
     const mudou = terminal !== this.terminal;
     this.terminal = terminal;
+    // a sessão do terminal novo, ou do painel que passa a aparecer, sabe da vista já, sem esperar o tique de VISTA_MS
+    if (abriu || mudou) {
+      if (mudou) this.vigia?.cancel();
+      this.marcarVista();
+    }
     // a visão é do terminal seguido: outro terminal começa sem ela, e o campo recebe o valor dele
     if (mudou) {
       this.dados = this.visao = this.campoKey = null;
@@ -583,7 +604,7 @@ export default class PainelMacrex extends View {
   }
 
   // a Grill: o pedido, a pílula do estado, o tempo e as respondidas, o Grill na tela e o Histórico,
-  // cada pergunta com o tema e a resposta, e o entendimento
+  // o resumo do agente com o Expandir, cada pergunta com o tema e a resposta, e o entendimento
   abaGrill(c) {
     const g = c.grill;
     // o Histórico e, antes dele, o Grill na tela, que só vem com a página aberta e sem o Prompt ainda
@@ -609,6 +630,13 @@ export default class PainelMacrex extends View {
             .child(div().font_family(FONTE).child(g.tempo))
             .child(div().child(`· ${g.respondidasTexto}`))))
         .child(botoes))
+      // o resumo do agente: o curto ou, expandido, o completo, com o Expandir só quando há o completo;
+      // a linha em branco do texto vira o respiro entre os parágrafos
+      .when(Boolean(g.resumo), (el) => el.child(bloco("pm-resumo").gap(4).mb(6)
+        .child(h_flex().justify_between().items_center().gap(8)
+          .child(rotulo(g.resumo.daLeva ? "Resumo do grill e da leva" : "Resumo do grill"))
+          .when(Boolean(g.resumo.alternar), (cab) => cab.child(this.botao(g.resumo.alternar, { marca: icone(g.resumo.expandido ? "baixo" : "seta", 12, TEXTO) }))))
+        .children(g.resumo.texto.split("\n").map((l, i) => (l.trim() === "" ? div().id(`pm-resumo-${i}`).h(6) : div().id(`pm-resumo-${i}`).child(l))))))
       .children(g.perguntas.map((p, i) => {
         const [marca, naCor] = (resposta[p.estado] ?? resposta.respondida)();
         return v_flex().id(`pm-pergunta-${i}`).gap(3).py(10).border_b(1).border_color(BORDA)
@@ -890,7 +918,8 @@ export default class PainelMacrex extends View {
       : this.arvore ? v_flex().id("pm-corpo").flex_1().min_h(0).overflow_y_scrollbar()
           .font_family(FONTE).text_size(TAM).line_height(`${LH}px`).text_color(TEXTO)
           .child(div().flex_none().child(this.no(this.arvore, "r")))
-      : this.quieto();
+      : this.terminal === null ? this.quieto()
+      : div().flex_1();
     return v_flex()
       .id("painel-macrex")
       .size_full()

@@ -101,7 +101,16 @@
           "resposta": "Sub-agents, uma onda por dependência"
         }
       ],
-      "entendimento": "2026-11-26 Painel da leva no herdr-app - entendimento do grill"
+      "entendimento": "2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+      "resumo": {
+        "daLeva": false,
+        "texto": "O painel da leva vai para a coluna da direita do herdr-app, no lugar do pane, e cai no pane quando o layout não tem o bloco Faz. Os cliques voltam pela key de cada botão. Roda em sub-agents, uma onda por dependência.",
+        "expandido": false,
+        "alternar": {
+          "key": "grill:resumo",
+          "rotulo": "Expandir"
+        }
+      }
     }
   }
 }
