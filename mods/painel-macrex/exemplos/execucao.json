@@ -78,6 +78,7 @@
               "acima": false
             },
             "custo": "US$ 0,38",
+            "tokens": "412,0k tokens",
             "agente": {
               "nome": "T1 · espelho da árvore",
               "modelo": "sonnet-5-5",
@@ -103,6 +104,7 @@
               "acima": true
             },
             "custo": "US$ 0,71",
+            "tokens": "1,3M tokens",
             "agente": {
               "nome": "T2 · cliques pela key",
               "modelo": "sonnet-5-5",
@@ -128,6 +130,7 @@
               "acima": false
             },
             "custo": "US$ 0,29",
+            "tokens": "298,6k tokens",
             "agente": {
               "nome": "T3 · layout.select",
               "modelo": "sonnet-5-5",
@@ -142,7 +145,8 @@
           "estado": "verde",
           "estadoTexto": "verde",
           "detalhe": "3/3",
-          "tempo": "48s"
+          "tempo": "48s",
+          "tokens": "84,3k tokens"
         }
       },
       {

@@ -23,15 +23,23 @@ topo, só o conteúdo da aba rola, e a barra de ação fica parada no rodapé.
   fase em curso.
 - **Resumo**: o trilho das sete fases com a previsão da leva e quatro blocos, que levam cada um à
   aba dele (grill, execução, código e uso); fechada a leva, o histórico das últimas levas.
-- **Grill**: o pedido, o estado, cada pergunta com o tema e a resposta, e o entendimento.
+- **Grill**: o pedido, o estado, cada pergunta com o tema e a resposta, e o entendimento. Com o
+  plugin a partir da 1.25.0 e a opção Canal do grill dele em `painel`, o grill da `/faz` é respondido
+  aqui (o grill no painel): a rodada aberta, uma questão por vez, com as opções, a resposta própria,
+  a nota, o Decida você, o Não entendi, o Adiar e a mensagem à parte; e a tela final, uma decisão por
+  bloco, com a caixa Registrar como ADR.
 - **Execução**: os tickets por onda, com o portão, o agente, o tempo contra o previsto, o custo e,
   no clique, as notas; a conciliação de cada onda; os agentes fora dos tickets; e os passos da
   revisão, das correções e da qualidade.
 - **Código**: a árvore do projeto com o que a sessão criou (`N`) e alterou (`M`), o filtro, o Só
   alterados e o diff do arquivo aberto, embaixo dele.
-- **Uso**: os tokens e o custo, a janela de 5 horas e o contexto, por modelo e por agente.
+- **Uso**: os tokens e o custo, com os tokens de saída e os em cache embaixo do custo (sem custo
+  medido, embaixo do total), a janela de 5 horas e o contexto, por modelo e por agente.
 - **Barra de ação**: o prompt da leva com o Clear e o Executar, o arquivo aberto com o Copiar diff e
   o Descartar, o grill que aguarda resposta, o alerta da vez com o Parar, ou o lembrete do `/cpv`;
+  no grill no painel, o Seguir no terminal, o Anterior e o Próxima (na última questão, o Enviar
+  rodada) e, na tela final, o Confirmo o entendimento e o Ajustar, com o campo do ajuste e a recusa
+  do envio;
   some quando não há nada a pedir.
 
 Com um plugin anterior à 1.23.0, a sessão não manda os dados desse desenho, e o painel aparece como
@@ -95,7 +103,9 @@ plugin anterior à 1.23.0) ou com uma versão que não conhece, ele desenha a á
 JetBrains Mono 12.5px, de 7.5px por 17px (`line_height("17px")`, já que um número puro é
 multiplicador), com min-width 0 em cada Box e Text, como o Yoga faz.
 
-O mod grava a `vista.json` (`{em, colunas, linhas}`) assim que aparece e a cada segundo depois. Com a
+O mod grava a `vista.json` (`{em, colunas, linhas, grill: 1}`) assim que aparece e a cada segundo depois. O
+`grill: 1` anuncia que este mod desenha a rodada e a tela final do grill no painel: sem ele (um mod
+anterior), o plugin leva a rodada à página da grill-tela. Com a
 vista recente, a sessão desenha a árvore e roda os cliques; sem ela, grava só o `dados.json`, sem rodar o
 git, para o painel abrir já com a visão. O mod lê a pasta do terminal quando ela muda (`watchFolder`),
 e fica em branco até a primeira leitura, em vez de mostrar o repouso. Cliques e digitação vão como `{id, key, tipo, texto}` na

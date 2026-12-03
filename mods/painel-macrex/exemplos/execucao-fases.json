@@ -69,6 +69,7 @@
               "acima": false
             },
             "custo": "US$ 0,38",
+            "tokens": "412,0k tokens",
             "agente": {
               "nome": "T1 · espelho da árvore",
               "modelo": "sonnet-5-5",
@@ -94,6 +95,7 @@
               "acima": true
             },
             "custo": "US$ 0,71",
+            "tokens": "1,3M tokens",
             "agente": {
               "nome": "T2 · cliques pela key",
               "modelo": "sonnet-5-5",
@@ -118,6 +120,7 @@
               "acima": false
             },
             "custo": "US$ 0,29",
+            "tokens": "298,6k tokens",
             "agente": {
               "nome": "T3 · layout.select",
               "modelo": "sonnet-5-5",
@@ -132,7 +135,8 @@
           "estado": "verde",
           "estadoTexto": "verde",
           "detalhe": "3/3",
-          "tempo": "48s"
+          "tempo": "48s",
+          "tokens": "84,3k tokens"
         }
       },
       {
@@ -197,6 +201,7 @@
         "fase": "revisao",
         "nome": "Revisão",
         "custo": "US$ 0,35",
+        "tokens": "460,5k tokens",
         "itens": [
           {
             "titulo": "Standards",
@@ -217,26 +222,30 @@
       {
         "fase": "correcoes",
         "nome": "Correções",
+        "tokens": "96,0k tokens",
         "itens": [
           {
             "titulo": "Ajustes",
             "estado": "vermelho",
             "estadoTexto": "vermelho",
             "detalhe": "1 de 2",
-            "tempo": "1m00s"
+            "tempo": "1m00s",
+            "tokens": "96,0k tokens"
           }
         ]
       },
       {
         "fase": "qualidade",
         "nome": "Qualidade",
+        "tokens": "940 tokens",
         "itens": [
           {
             "titulo": "Testes",
             "estado": "verde",
             "estadoTexto": "verde",
             "detalhe": "135/135",
-            "tempo": "1m00s"
+            "tempo": "1m00s",
+            "tokens": "940 tokens"
           },
           {
             "titulo": "Build",

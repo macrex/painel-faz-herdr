@@ -1,0 +1,188 @@
+{
+  "v": 1,
+  "aba": "grill",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "17m00s",
+    "fase": {
+      "texto": "grill · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Changes",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "final",
+    "texto": "tela final · 5 decisões · 3 como ADR",
+    "ajuste": {
+      "key": "final:ajuste",
+      "valor": "A máquina remota entra, sim: é o meu caso de todo dia.",
+      "placeholder": "o que precisa mudar?",
+      "dono": "9:0"
+    },
+    "enviar": {
+      "key": "final:enviar-ajuste",
+      "rotulo": "Enviar ajuste"
+    },
+    "cancelar": {
+      "key": "final:cancelar",
+      "rotulo": "Cancelar"
+    },
+    "erro": "a grill-tela não respondeu"
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "grill",
+    "historico": {
+      "key": "grill:historico",
+      "rotulo": "Histórico"
+    },
+    "grill": {
+      "pedido": "Levar o painel da leva ao herdr-app",
+      "estado": "em-curso",
+      "estadoTexto": "em curso",
+      "tempo": "17m00s",
+      "respondidasTexto": "5 de 5 respondidas",
+      "perguntas": [
+        {
+          "tema": "Canal",
+          "pergunta": "O painel aparece no lugar do pane ou ao lado dele?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "No lugar do pane, na coluna da direita"
+        },
+        {
+          "tema": "Sem o bloco",
+          "pergunta": "E quando o layout do herdr-app não tem o bloco Faz?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "Cai no pane de sempre"
+        },
+        {
+          "tema": "Cliques",
+          "pergunta": "Como os cliques do painel voltam para a sessão?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "Pela mesma tabela de elementos, com o efeito de cada botão guardado pela key"
+        },
+        {
+          "tema": "Máquina remota",
+          "pergunta": "Terminais de uma máquina remota entram nesta leva?",
+          "estado": "sem-resposta",
+          "estadoTexto": "sem resposta",
+          "resposta": "sem resposta"
+        },
+        {
+          "tema": "Modo",
+          "pergunta": "Inline, sub-agents ou workflow?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "Sub-agents, uma onda por dependência"
+        }
+      ],
+      "final": {
+        "texto": "5 decisões. Confirme o entendimento, ou diga o que mudar: o agente reabre uma rodada só com isso.",
+        "linhas": [
+          {
+            "n": 1,
+            "decisao": "Canal",
+            "escolha": "No lugar do pane, na coluna da direita",
+            "origem": "recomendada aceita",
+            "motivo": "O herdr-app já tem a coluna, com Files e Changes.",
+            "alternativas": [
+              "Ao lado do pane"
+            ],
+            "adr": {
+              "key": "final:adr:0",
+              "rotulo": "Registrar como ADR",
+              "ligado": true
+            }
+          },
+          {
+            "n": 2,
+            "decisao": "Sem o bloco",
+            "escolha": "Cai no pane de sempre",
+            "origem": "recomendada aceita",
+            "motivo": "O layout é do usuário, e outro instalador pode tirar o bloco.",
+            "alternativas": [
+              "Recusar o comando",
+              "Instalar o bloco sozinho"
+            ],
+            "adr": {
+              "key": "final:adr:1",
+              "rotulo": "Registrar como ADR",
+              "ligado": false
+            }
+          },
+          {
+            "n": 3,
+            "decisao": "Cliques",
+            "escolha": "Pela key de cada botão, na pedidos.json",
+            "origem": "ditada por você",
+            "motivo": "A sessão acha o efeito na árvore do pane.",
+            "alternativas": [
+              "Por um servidor local"
+            ],
+            "adr": {
+              "key": "final:adr:2",
+              "rotulo": "Registrar como ADR",
+              "ligado": true
+            }
+          },
+          {
+            "n": 4,
+            "decisao": "Máquina remota",
+            "escolha": "Fica fora desta leva",
+            "origem": "delegada ao agente",
+            "adr": {
+              "key": "final:adr:3",
+              "rotulo": "Registrar como ADR",
+              "ligado": true
+            }
+          },
+          {
+            "n": 5,
+            "decisao": "Modo",
+            "escolha": "Sub-agents, uma onda por dependência",
+            "origem": "recomendada aceita",
+            "adr": {
+              "key": "final:adr:4",
+              "rotulo": "Registrar como ADR",
+              "ligado": false
+            }
+          }
+        ]
+      },
+      "tela": {
+        "key": "tela:abrir",
+        "rotulo": "Grill na tela"
+      }
+    }
+  }
+}

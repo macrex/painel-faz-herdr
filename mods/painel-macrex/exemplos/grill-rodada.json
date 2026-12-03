@@ -1,0 +1,173 @@
+{
+  "v": 1,
+  "aba": "grill",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "17m00s",
+    "fase": {
+      "texto": "grill · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Changes",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "rodada",
+    "texto": "rodada 2 · questão 1 de 3",
+    "terminal": {
+      "key": "rodada:terminal",
+      "rotulo": "Seguir no terminal"
+    },
+    "proxima": {
+      "key": "rodada:proxima",
+      "rotulo": "Próxima"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "grill",
+    "historico": {
+      "key": "grill:historico",
+      "rotulo": "Histórico"
+    },
+    "grill": {
+      "pedido": "Levar o painel da leva ao herdr-app",
+      "estado": "em-curso",
+      "estadoTexto": "em curso",
+      "tempo": "17m00s",
+      "respondidasTexto": "2 de 5 respondidas",
+      "perguntas": [
+        {
+          "tema": "Canal",
+          "pergunta": "O painel aparece no lugar do pane ou ao lado dele?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "No lugar do pane, na coluna da direita"
+        },
+        {
+          "tema": "Sem o bloco",
+          "pergunta": "E quando o layout do herdr-app não tem o bloco Faz?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "Cai no pane de sempre"
+        },
+        {
+          "tema": "Cliques",
+          "pergunta": "Como os cliques do painel voltam para a sessão?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        },
+        {
+          "tema": "Máquina remota",
+          "pergunta": "Terminais de uma máquina remota entram nesta leva?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        },
+        {
+          "tema": "Modo",
+          "pergunta": "Inline, sub-agents ou workflow?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        }
+      ],
+      "rodada": {
+        "n": 2,
+        "progresso": "questão 1 de 3",
+        "tema": "Cliques",
+        "pergunta": "Como os cliques do painel voltam para a sessão?",
+        "contexto": "O mod do herdr-app não fala com a sessão: os dois dividem uma pasta por terminal.",
+        "opcoes": [
+          {
+            "key": "rodada:opcao:0",
+            "rotulo": "Pela key de cada botão",
+            "descricao": "O mod grava a key na pedidos.json, e a sessão acha o efeito na árvore do pane.",
+            "previa": "{ \"fila\": [\n  { \"id\": 7, \"key\": \"aba:grill\", \"tipo\": \"press\" }\n] }",
+            "recomendada": true,
+            "marcada": false
+          },
+          {
+            "key": "rodada:opcao:1",
+            "rotulo": "Por um servidor local",
+            "descricao": "A sessão sobe uma porta e o mod chama por HTTP.",
+            "recomendada": false,
+            "marcada": true
+          },
+          {
+            "key": "rodada:opcao:2",
+            "rotulo": "Pelo terminal",
+            "descricao": "O mod digita um comando no terminal da sessão.",
+            "recomendada": false,
+            "marcada": false
+          }
+        ],
+        "propria": {
+          "key": "rodada:propria",
+          "valor": "",
+          "placeholder": "ou escreva a sua resposta",
+          "dono": "2:Q1:0"
+        },
+        "nota": {
+          "key": "rodada:nota",
+          "valor": "a porta já existe, a da grill-tela",
+          "placeholder": "o porquê, uma ressalva, um detalhe",
+          "dono": "2:Q1"
+        },
+        "nao": [
+          {
+            "key": "rodada:nao:delegado",
+            "rotulo": "Decida você",
+            "ligada": false
+          },
+          {
+            "key": "rodada:nao:esclarecer",
+            "rotulo": "Não entendi",
+            "ligada": false
+          },
+          {
+            "key": "rodada:nao:adiado",
+            "rotulo": "Adiar",
+            "ligada": false
+          }
+        ],
+        "aParte": {
+          "campo": {
+            "key": "rodada:texto",
+            "valor": "",
+            "placeholder": "uma dúvida ou um recado ao agente",
+            "dono": "0"
+          }
+        }
+      },
+      "tela": {
+        "key": "tela:abrir",
+        "rotulo": "Grill na tela"
+      }
+    }
+  }
+}

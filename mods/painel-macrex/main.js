@@ -136,10 +136,12 @@ export default class PainelMacrex extends View {
     });
     this.campo.on("submit", () => this.campoKey && this.pedir({ key: this.campoKey, tipo: "submit", texto: this.campo.value() }));
     // os campos da aba Changes, um por key (a mensagem do commit e o nome da branch nova): os dois
-    // podem estar na tela juntos, e o InputState so nasce no init
-    this.campos = new Map(["changes:mensagem", "changes:nova:nome"].map((key) => {
+    // podem estar na tela juntos, e o InputState so nasce no init. Os do grill no painel (a resposta
+    // própria, a nota e a mensagem à parte da rodada, e o ajuste da tela final) são fixos: a questão é
+    // uma por vez, e o valor deles troca com o dono que a visão manda
+    this.campos = new Map(["changes:mensagem", "changes:nova:nome", "rodada:propria", "rodada:nota", "rodada:texto", "final:ajuste"].map((key) => {
       const estado = InputState.new({ placeholder: "" });
-      const c = { estado, avisado: null, digitouEm: 0 };
+      const c = { estado, avisado: null, dono: undefined, digitouEm: 0 };
       estado.on("change", (_e, cx) => {
         const texto = estado.value();
         if (texto === c.avisado) return;
@@ -250,7 +252,8 @@ export default class PainelMacrex extends View {
     const colunas = Math.max(20, Math.floor((this.largura - 2) / CW));
     const linhas = Math.max(10, Math.floor(this.altura / LH));
     const antes = await readTextFile(caminho).catch(() => null);
-    await writeTextFile(caminho, JSON.stringify({ em: Date.now(), colunas, linhas }), antes).catch(() => null);
+    // grill: este mod desenha a rodada e a tela final do grill no painel; sem o anúncio, a sessão as leva à página
+    await writeTextFile(caminho, JSON.stringify({ em: Date.now(), colunas, linhas, grill: 1 }), antes).catch(() => null);
   }
 
   // os pedidos em fila, um de cada vez: cada gravação confere o arquivo que leu
@@ -286,11 +289,14 @@ export default class PainelMacrex extends View {
   }
 
   // um campo da aba Changes pela key, com a regra do campoCom: o valor da sessão entra na primeira vez
-  // e quando difere do campo sem digitação recente (a IA que escreveu a mensagem, o commit que a limpou)
-  campoDe(key, valor) {
+  // e quando difere do campo sem digitação recente (a IA que escreveu a mensagem, o commit que a limpou).
+  // O dono é o do campo do grill no painel: quando muda (outra questão, depois de um envio, ou a regra
+  // da sessão que trocou o texto sem digitação), o valor entra na hora, mesmo com digitação recente
+  campoDe(key, valor, dono) {
     const c = this.campos.get(key);
-    if (c.avisado === null || (valor !== c.estado.value() && Date.now() - c.digitouEm > DIGITANDO_MS)) {
+    if (c.avisado === null || c.dono !== dono || (valor !== c.estado.value() && Date.now() - c.digitouEm > DIGITANDO_MS)) {
       c.avisado = valor;
+      c.dono = dono;
       c.estado.set_value(valor);
     }
     return c.estado;
@@ -299,7 +305,7 @@ export default class PainelMacrex extends View {
   // a caixa de um campo da visão ({ key, valor, placeholder }), com a dica desenhada por baixo dele
   // enquanto vazio, como a do filtro; mono, o texto em mono
   caixa(campo, { mono = false, borda = TRILHO } = {}) {
-    const estado = this.campoDe(campo.key, campo.valor);
+    const estado = this.campoDe(campo.key, campo.valor, campo.dono);
     return h_flex().id(`pm-campo-${campo.key}`).flex_1().min_w(150).h(32).px(10).rounded(8).bg(POCO).border_1().border_color(borda)
       .child(div().relative().flex_1().min_w(0).h_full()
         .when(estado.value() === "", (el) => el.child(h_flex().absolute().inset_0().overflow_hidden().whitespace_nowrap().text_color(APAGADO).text_size(12).child(campo.placeholder)))
@@ -471,8 +477,9 @@ export default class PainelMacrex extends View {
       }));
   }
 
-  // a barra de ação, nos cinco tipos da visão: o Prompt com o Clear (passo 1), o Executar (passo 2) e
-  // o Grill na tela; o diff aberto; o grill aguardando; o alerta; o aviso do /cpv
+  // a barra de ação, nos tipos da visão: o Prompt com o Clear (passo 1), o Executar (passo 2) e
+  // o Grill na tela; o diff aberto; o grill aguardando; a rodada e a tela final do grill no painel; o
+  // alerta; o aviso do /cpv; o commit e o push
   barra(b) {
     const c = b.tipo === "alerta" ? (b.vermelho ? VERMELHO : AMARELO) : LARANJA;
     // a marca e o texto, que quebra de linha; os botões descem para a linha de baixo quando não cabem
@@ -497,6 +504,30 @@ export default class PainelMacrex extends View {
         .child(this.botao(b.copiar, { h: 30, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) }))
         .child(this.botao(b.descartar, { h: 30, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) }))],
       grill: () => comMarca(ponto(c).mt(5), this.botao(b.abrir, { h: 30, c, borda: c })),
+      // a rodada do grill no painel: o progresso e o Seguir no terminal; embaixo, o Anterior e, cheio, o
+      // Próxima ou, na última questão, o Enviar
+      rodada: () => [
+        h_flex().flex_wrap().items_center().justify_end().gap(8)
+          .child(h_flex().flex_1().min_w(120).gap(8).child(ponto(LARANJA)).child(div().flex_1().min_w(0).text_size(12).text_color(APAGADO).child(b.texto)))
+          .child(this.botao(b.terminal, { c: APAGADO })),
+        h_flex().flex_wrap().gap(8)
+          .when(Boolean(b.anterior), (el) => el.child(this.botao(b.anterior, { h: 36, borda: CONTORNO })))
+          .when(Boolean(b.proxima), (el) => el.child(this.botao(b.proxima, { h: 36, cheio: true }).flex_1()))
+          .when(Boolean(b.enviar), (el) => el.child(this.botao(b.enviar, { h: 36, cheio: true }).flex_1())),
+      ],
+      // a tela final do grill no painel: o Ajustar e, cheio, o Confirmo o entendimento; com o ajuste
+      // aberto, o campo dele, o Cancelar e, cheio, o Enviar ajuste; a recusa do envio fica aqui no
+      // rodapé, à vista, e não no corpo que rola
+      final: () => [
+        h_flex().gap(8).items_start().child(icone("documento", 14, LARANJA).mt(2)).child(div().flex_1().min_w(0).text_size(12).text_color(APAGADO).child(b.texto)),
+        ...(b.ajuste ? [rotulo("O que precisa mudar?"), h_flex().child(this.caixa(b.ajuste, { borda: LARANJA }))] : []),
+        ...(b.erro ? [div().text_size(12).text_color(VERMELHO).child(b.erro)] : []),
+        h_flex().flex_wrap().gap(8)
+          .when(Boolean(b.cancelar), (el) => el.child(this.botao(b.cancelar, { h: 36, borda: CONTORNO })))
+          .when(Boolean(b.ajustar), (el) => el.child(this.botao(b.ajustar, { h: 36, borda: CONTORNO })))
+          .when(Boolean(b.enviar), (el) => el.child(this.botao(b.enviar, { h: 36, cheio: true }).flex_1()))
+          .when(Boolean(b.confirmar), (el) => el.child(this.botao(b.confirmar, { h: 36, cheio: true }).flex_1())),
+      ],
       alerta: () => comMarca(icone("alerta", 16, c).mt(1),
         b.mais > 0 && pilula(`+${b.mais}`, APAGADO),
         b.parar && this.botao(b.parar, { h: 30, c, borda: c, marca: div().size(8).flex_none().rounded(2).bg(c) })),
@@ -561,7 +592,8 @@ export default class PainelMacrex extends View {
             .child(maisMenos(c.codigo.mais, c.codigo.menos)),
           c.codigo.texto && linha(c.codigo.texto),
         ]))
-        .child(this.cartao(c.uso, "Uso", [c.uso.janela && limite("pm-janela", c.uso.janela), c.uso.contexto && limite("pm-contexto", c.uso.contexto)])))
+        // depois do custo, os tokens de saída e os em cache, que a visão do plugin anterior não traz
+        .child(this.cartao(c.uso, "Uso", [c.uso.saidaECache && linha(c.uso.saidaECache), c.uso.janela && limite("pm-janela", c.uso.janela), c.uso.contexto && limite("pm-contexto", c.uso.contexto)])))
       .child(h_flex().justify_end().child(this.botao(c.limpar, { c: APAGADO })))
       .when(Boolean(c.historico), (el) => el.child(bloco("pm-historico").gap(6).child(rotulo("Histórico"))
         .children(c.historico.map((l, i) => div().id(`pm-passada-${i}`).text_size(12).child(l)))));
@@ -603,8 +635,74 @@ export default class PainelMacrex extends View {
       .children(filhos.filter(Boolean));
   }
 
+  // a rodada aberta do grill no painel, uma questão por vez: o tema e o progresso, a pergunta, as
+  // opções (o clique só marca; quem avança é o Próxima da barra de ação), a resposta própria, a nota,
+  // as três não-respostas e a mensagem à parte, que vai ao agente sem fechar a rodada
+  rodada(r) {
+    const opcao = (o) => v_flex().id(o.key).gap(4).px(10).py(8).rounded(8).border_1().cursor_pointer()
+      .border_color(o.marcada ? LARANJA : TRILHO)
+      .when(o.marcada, (el) => el.bg(`${LARANJA}1f`))
+      .when(!o.marcada, (el) => el.hover((s) => s.bg(CHIP)))
+      .on_click(this.clique(o.key))
+      .child(h_flex().gap(8).items_start()
+        .child(div().size(14).mt(3).flex().flex_none().items_center().justify_center().rounded_full().border_2().border_color(o.marcada ? LARANJA : CONTORNO)
+          .when(o.marcada, (el) => el.child(ponto(LARANJA, 6))))
+        .child(div().flex_1().min_w(0).font_medium().child(o.rotulo))
+        .when(o.recomendada, (el) => el.child(div().id(`${o.key}-rec`).flex_none().text_color(AMARELO).tooltip("recomendada").child("★"))))
+      .when(Boolean(o.descricao), (el) => el.child(div().text_size(12).text_color(APAGADO).child(o.descricao)))
+      // a prévia como veio, em mono; a linha larga rola de lado em vez de quebrar o desenho
+      .when(Boolean(o.previa), (el) => el.child(v_flex().id(`${o.key}-previa`).p(8).rounded(6).bg(POCO).overflow_x_scroll().font_family(FONTE).text_size(11)
+        .children(String(o.previa).split("\n").map((l) => div().whitespace_nowrap().child(l === "" ? " " : l)))));
+    const campo = (nome, c) => v_flex().gap(4).child(rotulo(nome)).child(h_flex().child(this.caixa(c)));
+    const nao = (n) => this.botao(n, { c: n.ligada ? TEXTO : APAGADO, borda: n.ligada ? LARANJA : TRILHO, marca: n.ligada && icone("check", 12, LARANJA) })
+      .when(n.ligada, (el) => el.bg(`${LARANJA}1f`).font_semibold());
+    return bloco("pm-rodada").gap(10).mb(6)
+      .child(h_flex().justify_between().gap(8)
+        .child(div().text_size(11).font_semibold().text_color(APAGADO).child(r.tema.toUpperCase()))
+        .child(div().flex_none().font_family(FONTE).text_size(11).text_color(APAGADO).child(r.progresso)))
+      .child(div().text_size(14).font_semibold().child(r.pergunta))
+      .when(Boolean(r.contexto), (el) => el.child(div().text_size(12).text_color(APAGADO).child(r.contexto)))
+      .child(v_flex().gap(6).children(r.opcoes.map(opcao)))
+      .child(campo("Sua resposta", r.propria))
+      .child(campo("Nota para o agente", r.nota))
+      .child(h_flex().flex_wrap().gap(6).children(r.nao.map(nao)))
+      .when(Boolean(r.erro), (el) => el.child(div().text_size(12).text_color(VERMELHO).child(r.erro)))
+      .child(v_flex().gap(4).pt(8).border_t(1).border_color(FIO)
+        .child(rotulo("Mensagem à parte, sem fechar a rodada"))
+        .child(h_flex().flex_wrap().gap(8).child(this.caixa(r.aParte.campo))
+          .when(Boolean(r.aParte.enviar), (el) => el.child(this.botao(r.aParte.enviar, { h: 32, borda: CONTORNO }))))
+        .when(Boolean(r.aParte.enviada), (el) => el.child(div().text_size(12).text_color(APAGADO).child(r.aParte.enviada))));
+  }
+
+  // a tela final do grill no painel: uma decisão por bloco, sem tabela, que não cabe na coluna (a
+  // escolha, de onde ela veio, o motivo, as alternativas e a caixa Registrar como ADR), a decisão em
+  // destaque e a escolha em peso normal; o campo do ajuste e a recusa do envio ficam na barra de ação
+  final(f) {
+    const caixaDeAdr = (a) => h_flex().id(a.key).flex_none().gap(6).items_center().cursor_pointer().text_size(12)
+      .text_color(a.ligado ? TEXTO : APAGADO).hover((s) => s.text_color(TEXTO)).on_click(this.clique(a.key))
+      .child(div().size(14).flex().flex_none().items_center().justify_center().rounded(3).border_1().border_color(a.ligado ? AZUL : CONTORNO)
+        .when(a.ligado, (el) => el.bg(`${AZUL}38`).child(icone("check", 10, AZUL))))
+      .child(a.rotulo);
+    const linha = (l) => v_flex().id(`pm-decisao-${l.n}`).gap(3).py(10).border_b(1).border_color(BORDA)
+      .child(h_flex().gap(8).items_start()
+        .child(div().flex_none().mt(2).font_family(FONTE).text_size(11).text_color(APAGADO).child(String(l.n)))
+        .child(div().flex_1().min_w(0).font_semibold().child(l.decisao)))
+      .child(div().child(l.escolha))
+      .when(Boolean(l.origem), (el) => el.child(h_flex().child(pilula(l.origem, APAGADO))))
+      .when(Boolean(l.motivo), (el) => el.child(div().text_size(12).text_color(APAGADO).child(l.motivo)))
+      .when(Boolean(l.alternativas), (el) => el.child(div().text_size(12).text_color(APAGADO).child(`Alternativas: ${(l.alternativas ?? []).join(" · ")}`)))
+      .child(h_flex().pt(2).child(caixaDeAdr(l.adr)));
+    return v_flex().mb(6)
+      .child(bloco("pm-final").gap(4)
+        .child(rotulo("Tela final"))
+        .child(div().text_size(14).font_semibold().child("O entendimento, fechado"))
+        .child(div().text_size(12).text_color(APAGADO).child(f.texto)))
+      .children(f.linhas.map(linha));
+  }
+
   // a Grill: o pedido, a pílula do estado, o tempo e as respondidas, o Grill na tela e o Histórico,
-  // o resumo do agente com o Expandir, cada pergunta com o tema e a resposta, e o entendimento
+  // o resumo do agente com o Expandir, a rodada aberta do grill no painel ou a tela final dele, cada
+  // pergunta com o tema e a resposta, e o entendimento
   abaGrill(c) {
     const g = c.grill;
     // o Histórico e, antes dele, o Grill na tela, que só vem com a página aberta e sem o Prompt ainda
@@ -637,6 +735,8 @@ export default class PainelMacrex extends View {
           .child(rotulo(g.resumo.daLeva ? "Resumo do grill e da leva" : "Resumo do grill"))
           .when(Boolean(g.resumo.alternar), (cab) => cab.child(this.botao(g.resumo.alternar, { marca: icone(g.resumo.expandido ? "baixo" : "seta", 12, TEXTO) }))))
         .children(g.resumo.texto.split("\n").map((l, i) => (l.trim() === "" ? div().id(`pm-resumo-${i}`).h(6) : div().id(`pm-resumo-${i}`).child(l))))))
+      .when(Boolean(g.rodada), (el) => el.child(this.rodada(g.rodada)))
+      .when(Boolean(g.final), (el) => el.child(this.final(g.final)))
       .children(g.perguntas.map((p, i) => {
         const [marca, naCor] = (resposta[p.estado] ?? resposta.respondida)();
         return v_flex().id(`pm-pergunta-${i}`).gap(3).py(10).border_b(1).border_color(BORDA)
@@ -651,7 +751,7 @@ export default class PainelMacrex extends View {
   }
 
   // a Execução: os verdes com um segmento por ticket e a previsão; por onda, um bloco por ticket (o
-  // portão em pílula, o agente, o tempo contra o previsto, o custo e, aberto, as notas) e a
+  // portão em pílula, o agente, o tempo contra o previsto, o custo, os tokens e, aberto, as notas) e a
   // conciliação; os agentes fora dos tickets; os itens de Revisão, Correções e Qualidade
   abaExecucao(c) {
     if (c.vazio) return div().text_color(APAGADO).child(c.vazio);
@@ -679,22 +779,24 @@ export default class PainelMacrex extends View {
             .when(Boolean(t.previsto && !t.contra), (el) => el.child(div().text_size(12).text_color(APAGADO).child(t.previsto)))
             .when(Boolean(t.reparos), (el) => el.child(pilula(t.reparos, AMARELO)))
             .child(portao(t.testes ?? t.estadoTexto, t.estado))))
-        .when(Boolean(a?.modelo || andamento || t.custo || a?.semSaida || a?.parar), (el) => el.child(linha().justify_start().pl(20).text_size(12).text_color(APAGADO)
+        .when(Boolean(a?.modelo || andamento || t.custo || t.tokens || a?.semSaida || a?.parar), (el) => el.child(linha().justify_start().pl(20).text_size(12).text_color(APAGADO)
           .when(Boolean(a?.modelo), (e) => e.child(chipDoModelo(a.modelo)))
           .when(Boolean(andamento), (e) => e.child(div().when(Boolean(t.contra?.acima), (d) => d.text_color(AMARELO)).child(andamento)))
           .when(Boolean(a?.semSaida), (e) => e.child(semSaida(a)))
-          .when(Boolean(t.custo || a?.parar), (e) => e.child(h_flex().flex_none().ml("auto").gap(8)
+          .when(Boolean(t.custo || t.tokens || a?.parar), (e) => e.child(h_flex().flex_none().ml("auto").gap(8)
             .when(Boolean(t.custo), (d) => d.child(mono(t.custo)))
+            .when(Boolean(t.tokens), (d) => d.child(mono(t.tokens)))
             .when(Boolean(a?.parar), (d) => d.child(parar(a)))))))
         .when(t.aberto, (el) => el.child(div().ml(20).mt(4).pt(8).border_t(1).border_color(FIO).when(!t.notas, (d) => d.text_color(APAGADO)).child(t.notas ?? t.semNotas ?? "")));
     };
     // a conciliação da onda e os passos de Revisão, Correções e Qualidade: o título, o portão em
-    // pílula (o detalhe ou, sem ele, o texto do estado), o tempo e o custo
+    // pílula (o detalhe ou, sem ele, o texto do estado), o tempo, o custo e os tokens
     const item = (i) => [
       div().flex_1().min_w(120).child(i.titulo),
       h_flex().flex_none().gap(10).child(portao(i.detalhe ?? i.estadoTexto, i.estado))
         .when(Boolean(i.tempo), (el) => el.child(mono(i.tempo).text_color(APAGADO)))
-        .when(Boolean(i.custo), (el) => el.child(mono(i.custo))),
+        .when(Boolean(i.custo), (el) => el.child(mono(i.custo)))
+        .when(Boolean(i.tokens), (el) => el.child(mono(i.tokens).text_color(APAGADO))),
     ];
     const fora = (a, i) => linha().id(`pm-fora-${i}`).px(14).py(10).rounded(10).bg(CARTAO)
       .child(h_flex().flex_1().min_w(150).flex_wrap().gap_x(8).gap_y(2).child(div().font_semibold().child(a.nome)).when(Boolean(a.modelo), (el) => el.child(chipDoModelo(a.modelo))))
@@ -715,7 +817,10 @@ export default class PainelMacrex extends View {
       ]).filter(Boolean))
       .when(c.fora.length > 0, (el) => el.child(rotulo("Fora dos tickets").mt(4)).children(c.fora.map(fora)))
       .children(c.fases.flatMap((f) => [
-        h_flex().justify_between().gap(8).mt(4).child(rotulo(f.nome)).when(Boolean(f.custo), (el) => el.child(mono(f.custo).text_color(APAGADO))),
+        // o custo e o total de tokens da fase, juntos à direita do nome
+        h_flex().justify_between().gap(8).mt(4).child(rotulo(f.nome)).when(Boolean(f.custo || f.tokens), (el) => el.child(h_flex().flex_none().gap(10).text_color(APAGADO)
+          .when(Boolean(f.custo), (d) => d.child(mono(f.custo)))
+          .when(Boolean(f.tokens), (d) => d.child(mono(f.tokens))))),
         bloco(`pm-itens-${f.fase}`).px(14).py(6).children(f.itens.map((i, j) => linha().id(`pm-item-${f.fase}-${j}`).min_h(30).py(4).children(item(i)))),
       ]));
   }
@@ -865,8 +970,12 @@ export default class PainelMacrex extends View {
   // a Uso: os tokens e o custo; os limites, com a barra da janela de 5 horas, o reinício e o
   // contexto; a tabela por modelo (parte dos tokens, entrada, saída, cache); a lista por agente
   abaUso(c) {
-    const numero = (id, nome, valor, texto) => bloco(id).flex_1().flex_basis("40%").min_w(0).gap(2)
-      .child(rotulo(nome)).child(div().text_size(22).font_semibold().line_height(1.25).child(valor)).child(div().text_size(12).text_color(APAGADO).child(texto));
+    // discreto: os tokens de saída e os em cache, logo depois do custo ou, sem custo medido, do total
+    // de tokens; a visão do plugin anterior não os traz
+    const numero = (id, nome, valor, texto, discreto) => bloco(id).flex_1().flex_basis("40%").min_w(0).gap(2)
+      .child(rotulo(nome)).child(div().text_size(22).font_semibold().line_height(1.25).child(valor))
+      .when(Boolean(discreto), (el) => el.child(div().text_size(12).text_color(APAGADO).child(discreto)))
+      .child(div().text_size(12).text_color(APAGADO).child(texto));
     const limite = (id, m) => v_flex().gap(6)
       .child(h_flex().flex_wrap().items_baseline().justify_between().gap_x(8)
         .child(div().child(m.nome))
@@ -882,8 +991,8 @@ export default class PainelMacrex extends View {
       .child(h_flex().flex_none().gap(8).child(coluna(entrada, 48)).child(coluna(saida, 48)).child(coluna(cache, 56)));
     return v_flex().gap(10)
       .child(div().flex().flex_row().flex_wrap().gap(10)
-        .child(numero("pm-tokens", "Tokens", c.tokens, c.tokensDesde))
-        .when(Boolean(c.custo), (el) => el.child(numero("pm-custo", c.custo.titulo, c.custo.valor, c.custo.texto))))
+        .child(numero("pm-tokens", "Tokens", c.tokens, c.tokensDesde, !c.custo && c.saidaECache))
+        .when(Boolean(c.custo), (el) => el.child(numero("pm-custo", c.custo.titulo, c.custo.valor, c.custo.texto, c.saidaECache))))
       .when(Boolean(c.janela || c.contexto), (el) => el.child(bloco("pm-limites").px(14).gap(12).child(rotulo("Limites"))
         .when(Boolean(c.janela), (e) => e.child(limite("pm-janela", c.janela)))
         .when(Boolean(c.contexto), (e) => e.child(limite("pm-contexto", c.contexto)))))

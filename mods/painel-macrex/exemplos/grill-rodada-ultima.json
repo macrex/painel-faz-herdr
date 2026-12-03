@@ -1,0 +1,174 @@
+{
+  "v": 1,
+  "aba": "grill",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "17m00s",
+    "fase": {
+      "texto": "grill · em curso",
+      "estado": "em-curso"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Changes",
+      "key": "aba:codigo"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "rodada",
+    "texto": "rodada 2 · questão 3 de 3",
+    "terminal": {
+      "key": "rodada:terminal",
+      "rotulo": "Seguir no terminal"
+    },
+    "anterior": {
+      "key": "rodada:anterior",
+      "rotulo": "Anterior"
+    },
+    "enviar": {
+      "key": "rodada:enviar",
+      "rotulo": "Enviar rodada 2"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "grill",
+    "historico": {
+      "key": "grill:historico",
+      "rotulo": "Histórico"
+    },
+    "grill": {
+      "pedido": "Levar o painel da leva ao herdr-app",
+      "estado": "em-curso",
+      "estadoTexto": "em curso",
+      "tempo": "17m00s",
+      "respondidasTexto": "2 de 5 respondidas",
+      "perguntas": [
+        {
+          "tema": "Canal",
+          "pergunta": "O painel aparece no lugar do pane ou ao lado dele?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "No lugar do pane, na coluna da direita"
+        },
+        {
+          "tema": "Sem o bloco",
+          "pergunta": "E quando o layout do herdr-app não tem o bloco Faz?",
+          "estado": "respondida",
+          "estadoTexto": "respondida",
+          "resposta": "Cai no pane de sempre"
+        },
+        {
+          "tema": "Cliques",
+          "pergunta": "Como os cliques do painel voltam para a sessão?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        },
+        {
+          "tema": "Máquina remota",
+          "pergunta": "Terminais de uma máquina remota entram nesta leva?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        },
+        {
+          "tema": "Modo",
+          "pergunta": "Inline, sub-agents ou workflow?",
+          "estado": "aguardando",
+          "estadoTexto": "aguardando"
+        }
+      ],
+      "rodada": {
+        "n": 2,
+        "progresso": "questão 3 de 3",
+        "tema": "Modo",
+        "pergunta": "Inline, sub-agents ou workflow?",
+        "opcoes": [
+          {
+            "key": "rodada:opcao:0",
+            "rotulo": "Sub-agents",
+            "descricao": "Uma onda por dependência.",
+            "recomendada": true,
+            "marcada": false
+          },
+          {
+            "key": "rodada:opcao:1",
+            "rotulo": "Inline",
+            "descricao": "Um ticket por vez, na sessão.",
+            "recomendada": false,
+            "marcada": false
+          }
+        ],
+        "propria": {
+          "key": "rodada:propria",
+          "valor": "",
+          "placeholder": "ou escreva a sua resposta",
+          "dono": "2:Q3:0"
+        },
+        "nota": {
+          "key": "rodada:nota",
+          "valor": "",
+          "placeholder": "o porquê, uma ressalva, um detalhe",
+          "dono": "2:Q3"
+        },
+        "nao": [
+          {
+            "key": "rodada:nao:delegado",
+            "rotulo": "Decida você",
+            "ligada": true
+          },
+          {
+            "key": "rodada:nao:esclarecer",
+            "rotulo": "Não entendi",
+            "ligada": false
+          },
+          {
+            "key": "rodada:nao:adiado",
+            "rotulo": "Adiar",
+            "ligada": false
+          }
+        ],
+        "aParte": {
+          "campo": {
+            "key": "rodada:texto",
+            "valor": "e os terminais remotos?",
+            "placeholder": "uma dúvida ou um recado ao agente",
+            "dono": "1"
+          },
+          "enviar": {
+            "key": "rodada:enviar-texto",
+            "rotulo": "Enviar mensagem"
+          },
+          "enviada": "mensagem guardada: vai ao agente com as respostas desta rodada"
+        },
+        "erro": "a grill-tela não respondeu"
+      },
+      "tela": {
+        "key": "tela:abrir",
+        "rotulo": "Grill na tela"
+      }
+    }
+  }
+}

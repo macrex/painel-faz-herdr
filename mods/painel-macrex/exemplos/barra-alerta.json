@@ -134,6 +134,7 @@
       "key": "resumo:uso",
       "vazio": false,
       "numero": "US$ 4,12",
+      "saidaECache": "saída 43,3k · cache 1,8M",
       "janela": {
         "nome": "5 h",
         "texto": "62%",
