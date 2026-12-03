@@ -140,7 +140,11 @@ export default {
         "key": "resumo:uso",
         "vazio": false,
         "numero": "US$ 4,12",
-        "saidaECache": "saída 43,3k · cache 1,8M",
+        "tokens": {
+          "total": "1,9M",
+          "cache": "1,8M",
+          "parteCache": "94%"
+        },
         "janela": {
           "nome": "5 h",
           "texto": "62%",
@@ -2808,7 +2812,7 @@ export default {
         "valor": "US$ 4,12",
         "texto": "3 modelos · 6 agentes"
       },
-      "saidaECache": "saída 43,3k · cache 1,8M",
+      "cache": "1,8M em cache · 94%",
       "janela": {
         "nome": "Janela de 5 h",
         "texto": "62%",
@@ -3153,7 +3157,11 @@ export default {
         "key": "resumo:uso",
         "vazio": false,
         "numero": "US$ 4,12",
-        "saidaECache": "saída 43,3k · cache 1,8M",
+        "tokens": {
+          "total": "1,9M",
+          "cache": "1,8M",
+          "parteCache": "94%"
+        },
         "janela": {
           "nome": "5 h",
           "texto": "62%",
@@ -3302,7 +3310,11 @@ export default {
         "key": "resumo:uso",
         "vazio": false,
         "numero": "US$ 4,12",
-        "saidaECache": "saída 43,3k · cache 1,8M",
+        "tokens": {
+          "total": "1,9M",
+          "cache": "1,8M",
+          "parteCache": "94%"
+        },
         "janela": {
           "nome": "5 h",
           "texto": "62%",
@@ -3580,7 +3592,11 @@ export default {
         "key": "resumo:uso",
         "vazio": false,
         "numero": "US$ 4,12",
-        "saidaECache": "saída 43,3k · cache 1,8M",
+        "tokens": {
+          "total": "1,9M",
+          "cache": "1,8M",
+          "parteCache": "94%"
+        },
         "janela": {
           "nome": "5 h",
           "texto": "62%",

@@ -138,7 +138,11 @@
       "key": "resumo:uso",
       "vazio": false,
       "numero": "US$ 4,12",
-      "saidaECache": "saída 43,3k · cache 1,8M",
+      "tokens": {
+        "total": "1,9M",
+        "cache": "1,8M",
+        "parteCache": "94%"
+      },
       "janela": {
         "nome": "5 h",
         "texto": "62%",

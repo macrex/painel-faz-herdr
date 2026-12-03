@@ -47,6 +47,8 @@ const apagar = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? `${c}99` : c);
 
 // ---- o desenho da visão (dados.json): mais duas cores do pane, as que faltavam a ele e os ajudantes ----
 const CARTAO = "#1f2335", CHIP = "#292e42";
+// o valor em dólar e o quantitativo de tokens, cada um com a sua cor (vocabulario.ts do macrex-skills)
+const COR_DOLAR = "#73daca", COR_TOKENS = "#bb9af7";
 const POCO = "#1a1d2c", BORDA = "#343a55", FIO = "#2b3047", TRILHO = "#3b4261", CONTORNO = "#4a5175", AMARELO = NOMES.yellow;
 const DO_TICKET = { verde: VERDE, vermelho: VERMELHO, "em-curso": LARANJA, aguardando: AMARELO, pendente: TRILHO };
 // a cor do estado de um ticket, de um item ou de um segmento: o estado que este desenho não conhece
@@ -592,11 +594,25 @@ export default class PainelMacrex extends View {
             .child(maisMenos(c.codigo.mais, c.codigo.menos)),
           c.codigo.texto && linha(c.codigo.texto),
         ]))
-        // depois do custo, os tokens de saída e os em cache, que a visão do plugin anterior não traz
-        .child(this.cartao(c.uso, "Uso", [c.uso.saidaECache && linha(c.uso.saidaECache), c.uso.janela && limite("pm-janela", c.uso.janela), c.uso.contexto && limite("pm-contexto", c.uso.contexto)])))
+        // depois do custo, o total de tokens e os em cache; a sessão do plugin 1.25.1 manda só o texto de saída e cache
+        .child(this.cartao(c.uso, "Uso", [c.uso.tokens ? this.tokensDoUso(c.uso.tokens) : c.uso.saidaECache && linha(c.uso.saidaECache), c.uso.janela && limite("pm-janela", c.uso.janela), c.uso.contexto && limite("pm-contexto", c.uso.contexto)], COR_DOLAR)))
       .child(h_flex().justify_end().child(this.botao(c.limpar, { c: APAGADO })))
       .when(Boolean(c.historico), (el) => el.child(bloco("pm-historico").gap(6).child(rotulo("Histórico"))
         .children(c.historico.map((l, i) => div().id(`pm-passada-${i}`).text_size(12).child(l)))));
+  }
+
+  // os tokens do bloco Uso do Resumo: o total e os em cache, cada um com o rótulo pequeno em cima, e
+  // a parte do cache numa barra fina embaixo dos dois
+  tokensDoUso(t) {
+    const par = (nome, valor) => v_flex().gap(1).min_w(0)
+      .child(div().text_size(11).text_color(APAGADO).child(nome))
+      .child(div().font_family(FONTE).text_size(14).font_medium().text_color(COR_TOKENS).child(valor));
+    return v_flex().id("pm-uso-tokens").gap(5).pt(2).pb(4)
+      .child(h_flex().gap(18).items_end()
+        .child(par("tokens", t.total))
+        .child(par("em cache", t.cache))
+        .child(div().ml("auto").font_family(FONTE).text_size(12).text_color(APAGADO).child(t.parteCache)))
+      .child(medidor("pm-uso-cache", (parseInt(t.parteCache, 10) || 0) / 100, `${COR_TOKENS}80`));
   }
 
   // o trilho das fases: a marca de cada uma sobre a linha, verde até a fase em curso, e o nome
@@ -624,13 +640,13 @@ export default class PainelMacrex extends View {
 
   // um dos quatro blocos do Resumo, que leva à aba dele: o número grande (b.numero) e o que ele conta
   // (b.rotulo), que a visão traz em campos separados
-  cartao(b, nome, filhos) {
+  cartao(b, nome, filhos, cor = TEXTO) {
     return bloco(b.key).flex_1().flex_basis("40%").min_w(0).gap(6).cursor_pointer().hover((s) => s.bg(CHIP)).on_click(this.clique(b.key))
       .child(h_flex().justify_between().child(rotulo(nome)).child(icone("seta", 12, APAGADO)))
       // sem número (sem leva, sem grill, sem custo medido), o rótulo vai apagado
       .when(!b.numero, (el) => el.child(div().text_size(12).text_color(APAGADO).child(b.rotulo ?? "")))
       .when(Boolean(b.numero), (el) => el.child(h_flex().flex_wrap().items_baseline().gap_x(6)
-        .child(div().text_size(22).font_semibold().line_height(1.2).whitespace_nowrap().child(b.numero))
+        .child(div().text_size(22).font_semibold().line_height(1.2).whitespace_nowrap().text_color(cor).child(b.numero))
         .when(Boolean(b.rotulo), (e) => e.child(div().text_size(12).text_color(APAGADO).child(b.rotulo)))))
       .children(filhos.filter(Boolean));
   }
@@ -784,8 +800,8 @@ export default class PainelMacrex extends View {
           .when(Boolean(andamento), (e) => e.child(div().when(Boolean(t.contra?.acima), (d) => d.text_color(AMARELO)).child(andamento)))
           .when(Boolean(a?.semSaida), (e) => e.child(semSaida(a)))
           .when(Boolean(t.custo || t.tokens || a?.parar), (e) => e.child(h_flex().flex_none().ml("auto").gap(8)
-            .when(Boolean(t.custo), (d) => d.child(mono(t.custo)))
-            .when(Boolean(t.tokens), (d) => d.child(mono(t.tokens)))
+            .when(Boolean(t.custo), (d) => d.child(mono(t.custo).text_color(COR_DOLAR)))
+            .when(Boolean(t.tokens), (d) => d.child(mono(t.tokens).text_color(COR_TOKENS)))
             .when(Boolean(a?.parar), (d) => d.child(parar(a)))))))
         .when(t.aberto, (el) => el.child(div().ml(20).mt(4).pt(8).border_t(1).border_color(FIO).when(!t.notas, (d) => d.text_color(APAGADO)).child(t.notas ?? t.semNotas ?? "")));
     };
@@ -795,8 +811,8 @@ export default class PainelMacrex extends View {
       div().flex_1().min_w(120).child(i.titulo),
       h_flex().flex_none().gap(10).child(portao(i.detalhe ?? i.estadoTexto, i.estado))
         .when(Boolean(i.tempo), (el) => el.child(mono(i.tempo).text_color(APAGADO)))
-        .when(Boolean(i.custo), (el) => el.child(mono(i.custo)))
-        .when(Boolean(i.tokens), (el) => el.child(mono(i.tokens).text_color(APAGADO))),
+        .when(Boolean(i.custo), (el) => el.child(mono(i.custo).text_color(COR_DOLAR)))
+        .when(Boolean(i.tokens), (el) => el.child(mono(i.tokens).text_color(COR_TOKENS))),
     ];
     const fora = (a, i) => linha().id(`pm-fora-${i}`).px(14).py(10).rounded(10).bg(CARTAO)
       .child(h_flex().flex_1().min_w(150).flex_wrap().gap_x(8).gap_y(2).child(div().font_semibold().child(a.nome)).when(Boolean(a.modelo), (el) => el.child(chipDoModelo(a.modelo))))
@@ -819,8 +835,8 @@ export default class PainelMacrex extends View {
       .children(c.fases.flatMap((f) => [
         // o custo e o total de tokens da fase, juntos à direita do nome
         h_flex().justify_between().gap(8).mt(4).child(rotulo(f.nome)).when(Boolean(f.custo || f.tokens), (el) => el.child(h_flex().flex_none().gap(10).text_color(APAGADO)
-          .when(Boolean(f.custo), (d) => d.child(mono(f.custo)))
-          .when(Boolean(f.tokens), (d) => d.child(mono(f.tokens))))),
+          .when(Boolean(f.custo), (d) => d.child(mono(f.custo).text_color(COR_DOLAR)))
+          .when(Boolean(f.tokens), (d) => d.child(mono(f.tokens).text_color(COR_TOKENS))))),
         bloco(`pm-itens-${f.fase}`).px(14).py(6).children(f.itens.map((i, j) => linha().id(`pm-item-${f.fase}-${j}`).min_h(30).py(4).children(item(i)))),
       ]));
   }
@@ -972,8 +988,8 @@ export default class PainelMacrex extends View {
   abaUso(c) {
     // discreto: os tokens de saída e os em cache, logo depois do custo ou, sem custo medido, do total
     // de tokens; a visão do plugin anterior não os traz
-    const numero = (id, nome, valor, texto, discreto) => bloco(id).flex_1().flex_basis("40%").min_w(0).gap(2)
-      .child(rotulo(nome)).child(div().text_size(22).font_semibold().line_height(1.25).child(valor))
+    const numero = (id, nome, valor, texto, discreto, cor = TEXTO) => bloco(id).flex_1().flex_basis("40%").min_w(0).gap(2)
+      .child(rotulo(nome)).child(div().text_size(22).font_semibold().line_height(1.25).text_color(cor).child(valor))
       .when(Boolean(discreto), (el) => el.child(div().text_size(12).text_color(APAGADO).child(discreto)))
       .child(div().text_size(12).text_color(APAGADO).child(texto));
     const limite = (id, m) => v_flex().gap(6)
@@ -991,8 +1007,8 @@ export default class PainelMacrex extends View {
       .child(h_flex().flex_none().gap(8).child(coluna(entrada, 48)).child(coluna(saida, 48)).child(coluna(cache, 56)));
     return v_flex().gap(10)
       .child(div().flex().flex_row().flex_wrap().gap(10)
-        .child(numero("pm-tokens", "Tokens", c.tokens, c.tokensDesde, !c.custo && c.saidaECache))
-        .when(Boolean(c.custo), (el) => el.child(numero("pm-custo", c.custo.titulo, c.custo.valor, c.custo.texto, c.saidaECache))))
+        .child(numero("pm-tokens", "Tokens", c.tokens, c.tokensDesde, c.cache ?? c.saidaECache, COR_TOKENS))
+        .when(Boolean(c.custo), (el) => el.child(numero("pm-custo", c.custo.titulo, c.custo.valor, c.custo.texto, undefined, COR_DOLAR))))
       .when(Boolean(c.janela || c.contexto), (el) => el.child(bloco("pm-limites").px(14).gap(12).child(rotulo("Limites"))
         .when(Boolean(c.janela), (e) => e.child(limite("pm-janela", c.janela)))
         .when(Boolean(c.contexto), (e) => e.child(limite("pm-contexto", c.contexto)))))

@@ -33,8 +33,9 @@ topo, só o conteúdo da aba rola, e a barra de ação fica parada no rodapé.
   revisão, das correções e da qualidade.
 - **Código**: a árvore do projeto com o que a sessão criou (`N`) e alterou (`M`), o filtro, o Só
   alterados e o diff do arquivo aberto, embaixo dele.
-- **Uso**: os tokens e o custo, com os tokens de saída e os em cache embaixo do custo (sem custo
-  medido, embaixo do total), a janela de 5 horas e o contexto, por modelo e por agente.
+- **Uso**: os tokens, com os em cache e a parte deles embaixo do total, e o custo; a janela de 5
+  horas e o contexto, por modelo e por agente. No Resumo, o bloco Uso mostra o total de tokens e os
+  em cache lado a lado, com a parte do cache numa barra.
 - **Barra de ação**: o prompt da leva com o Clear e o Executar, o arquivo aberto com o Copiar diff e
   o Descartar, o grill que aguarda resposta, o alerta da vez com o Parar, ou o lembrete do `/cpv`;
   no grill no painel, o Seguir no terminal, o Anterior e o Próxima (na última questão, o Enviar
