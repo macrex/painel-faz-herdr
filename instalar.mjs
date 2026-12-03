@@ -5,7 +5,8 @@
 // (~/.config/herdr-app, ou $HERDR_APP_HOME) e deixa uma cópia de si em
 // <app>/painel-macrex/reparar.mjs. Depois, e sempre que essa cópia roda, repara:
 // - o bloco painel-macrex no fim da pilha panel-body de cada layout seu (os do Herdr são só leitura);
-// - o botão Faz depois do botão Conversas na barra de abas desses layouts (a cópia instalada no app).
+// - o botão Faz depois do botão Conversas na barra de abas desses layouts (a cópia instalada no app);
+// - o derivado <layout>-faz de cada layout do Herdr com a pilha panel-body, com o bloco e o botão Faz.
 // O plugin macrex-skills roda o reparar.mjs no início de cada sessão do Claude Code no herdr-app e no
 // /painel-macrex: outro instalador que sobrescreva o layout ou a barra (o do herdr-mods) não tira o Faz.
 // Sai com 3 quando mudou algo (o app aplica em até um segundo), 0 quando já estava tudo no lugar.
@@ -21,6 +22,7 @@ const BLOCO = { id: MOD, type: "block", content: { mod: MOD } };
 // a linha do botão Conversas na barra de abas e a lista dos painéis que ela lembra por espaço
 const CONVERSAS = /^([ \t]*)\.child\(panelButton\("conversas",.*\)\)[ \t]*(\r?)$/gm;
 const LEMBRADOS = '"conversas"];';
+const SUFIXO = "-faz";
 
 function achar(no, id) {
   if (no?.id === id) return no;
@@ -48,6 +50,27 @@ function porBotao(codigo) {
     .replace(LEMBRADOS, `"conversas", "${MOD}"];`);
 }
 
+// cada troca casa uma vez só, ou a barra não é reconhecida
+const TROCAS_DA_BARRA = [
+  // o botão Faz depois do Changes
+  [/^([ \t]*)(\.when\(panelIcons && enabled\.includes\("changes"\)[^\r\n]*)(\r?)$/gm,
+    (_linha, recuo, resto, cr) => `${recuo}${resto}${cr}\n${recuo}.when(panelIcons, el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))${cr}`],
+  // a barra lembra o Faz por espaço como lembra os painéis disponíveis
+  [/(const enabled = )(shared\("workspace\.panels"\)[^;\r\n]*);/g, (_l, ini, valor) => `${ini}[...(${valor}), "${MOD}"];`],
+  // a largura do botão, com rótulo e só com ícone, sai do espaço das abas
+  [/const panelWidths = /g, "const panelWidths = 56 + "],
+  [/(const iconWidths = [^;\r\n]*\.length \* 32);/g, "$1 + 32;"],
+];
+
+// o código da barra do Herdr com o botão Faz; null se alguma troca não casa uma vez só
+function barraComFaz(codigo) {
+  for (const [re, por] of TROCAS_DA_BARRA) {
+    if ((codigo.match(re) ?? []).length !== 1) return null;
+    codigo = codigo.replace(re, por);
+  }
+  return codigo;
+}
+
 // grava num temporário e troca, para o app nunca ler o arquivo pela metade
 function gravar(caminho, texto) {
   fs.writeFileSync(`${caminho}.tmp`, texto);
@@ -62,9 +85,60 @@ function lerJson(caminho) {
   }
 }
 
-function reparar() {
+function lerBytes(caminho) {
+  try {
+    return fs.readFileSync(caminho);
+  } catch {
+    return null;
+  }
+}
+
+// O Herdr regrava os layouts e mods dele a cada início e recusa mudar a estrutura deles: cada layout
+// do Herdr com a pilha panel-body ganha um derivado pessoal <nome>-faz, com o bloco Faz e a barra
+// <barra>-faz (a dele com o botão Faz), refeito do original sempre que o Herdr o atualiza.
+function derivar(doHerdr) {
   let mudou = false;
+  // arquivos que o app escreve na pasta do mod ficam de fora da cópia e da comparação
+  const copiavel = nome => !nome.endsWith(".d.ts") && nome !== "jsconfig.json";
+  for (const chave of doHerdr) {
+    if (!chave.startsWith("layout:")) continue;
+    const nome = chave.slice("layout:".length);
+    const layout = lerJson(path.join(APP, "layouts", `${nome}.json`));
+    const barra = achar(layout, "tabs")?.content?.mod;
+    if (!layout || !achar(layout, "panel-body") || !barra) continue;
+    const origem = path.join(APP, "mods", barra);
+    const codigo = barraComFaz(lerBytes(path.join(origem, "main.js"))?.toString("utf8") ?? "");
+    if (codigo == null) {
+      console.log(`barra ${barra} do layout ${nome} sem o botão Changes reconhecível: ${nome}${SUFIXO} não gerado`);
+      continue;
+    }
+    const destino = path.join(APP, "mods", `${barra}${SUFIXO}`);
+    const desejado = nomeArq => (nomeArq === "main.js" ? Buffer.from(codigo) : fs.readFileSync(path.join(origem, nomeArq)));
+    // shortcut: compara só a raiz da pasta da barra (a do Herdr não tem subpastas); uma subpasta a recopia sempre
+    if (!fs.readdirSync(origem).filter(copiavel).every(a => lerBytes(path.join(destino, a))?.equals(desejado(a)))) {
+      fs.cpSync(origem, destino, { recursive: true, filter: f => f === origem || (copiavel(path.basename(f)) && path.basename(f) !== "main.js") });
+      gravar(path.join(destino, "main.js"), codigo);
+      console.log(`barra ${barra}${SUFIXO} gerada da ${barra}`);
+      mudou = true;
+    }
+    const derivado = structuredClone(layout);
+    achar(derivado, "tabs").content.mod = `${barra}${SUFIXO}`;
+    porBloco(derivado);
+    derivado.title = `${layout.title ?? (nome === "main" ? "Herdr" : nome)} + Faz`;
+    const texto = `${JSON.stringify(derivado, null, 2)}\n`;
+    const caminho = path.join(APP, "layouts", `${nome}${SUFIXO}.json`);
+    if (lerBytes(caminho)?.toString("utf8") !== texto) {
+      gravar(caminho, texto);
+      console.log(`layout ${nome}${SUFIXO} ("${derivado.title}") gerado do ${nome}: escolha-o em Settings > Look`);
+      mudou = true;
+    }
+  }
+  return mudou;
+}
+
+function reparar() {
   const doHerdr = new Set(Object.keys(lerJson(path.join(APP, "installed.json")) ?? { "layout:main": 1, "layout:terminals": 1, "layout:win98": 1, tabs: 1 }));
+  let mudou = derivar(doHerdr);
   const pasta = path.join(APP, "layouts");
   const barras = new Set();
   for (const nome of fs.readdirSync(pasta).sort()) {
@@ -116,6 +190,19 @@ assert(comFaz.includes(`"c.svg"))\n    .child(panelButton("${MOD}", "Faz",`));
 assert.equal(porBotao(comFaz), comFaz);
 assert.equal(porBotao("sem barra"), null);
 assert(porBotao(barra.replaceAll("\n", "\r\n")).includes(`"c.svg"))\r\n    .child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg"))\r\n`));
+const doHerdrBarra = [
+  'const enabled = shared("workspace.panels") ?? ["files", "changes"];',
+  'const panelWidths = (enabled.includes("files") ? 64 : 0);',
+  'const iconWidths = enabled.filter(p => p === "files").length * 32;',
+  '      .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "c.svg")))',
+  '      .when(w?.buttons, el => el)',
+].join("\r\n");
+const barraFaz = barraComFaz(doHerdrBarra);
+assert(barraFaz.includes(`const enabled = [...(shared("workspace.panels") ?? ["files", "changes"]), "${MOD}"];`));
+assert(barraFaz.includes("const panelWidths = 56 + (") && barraFaz.includes(".length * 32 + 32;"));
+assert(barraFaz.includes(`"c.svg")))\r\n      .when(panelIcons, el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))\r\n      .when(w?.buttons`));
+assert.equal(porBotao(barraFaz), barraFaz);
+assert.equal(barraComFaz(doHerdrBarra.replace('"changes", "Changes"', '"x", "X"').replace("includes(\"changes\")", "includes(\"x\")")), null);
 assert(porBloco({ id: "r", children: [{ id: "panel-body", type: "stack", children: [] }] }));
 assert(!porBloco({ id: "panel-body", children: [{ id: MOD }] }));
 assert(!porBloco({ id: "r", children: [] }));

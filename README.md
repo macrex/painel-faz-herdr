@@ -67,8 +67,16 @@ Em seguida repara, só nas cópias instaladas no app, cada layout seu que tem a 
 - põe o botão **Faz** logo depois do botão Conversas na barra de abas desse layout (a
   `tabs-conversas`), e o `painel-macrex` na lista de painéis que a barra lembra por espaço.
 
-Os layouts e mods do Herdr (`main`, `tabs`) são só leitura e ficam de fora: neles o painel abre
-pelo `/painel-macrex`. Uma barra sem o botão Conversas reconhecível também fica de fora, com aviso.
+Os layouts e mods do Herdr são só leitura: o app os regrava a cada início e recusa mudar a estrutura
+deles, e a barra do `main` (a `sheet-tabs`) desenha só Files e Changes, fixos no código. Por isso,
+para cada layout do Herdr com a pilha `panel-body` (hoje o `main`), o reparo gera um derivado
+pessoal, `<layout>-faz` (o `main-faz`, "Herdr + Faz" em Settings > Look), com o bloco
+`painel-macrex` na pilha e a barra `<barra>-faz`, a do Herdr com o botão **Faz** depois do Changes.
+O derivado sai do original atual e é refeito sempre que o Herdr o atualiza, no próximo reparo; o
+reparo nunca troca o seu layout: escolha o derivado uma vez em Settings > Look. As opções do layout
+(Pane gaps e as outras) começam no padrão no derivado. No `main` do Herdr, o painel abre pelo
+`/painel-macrex`. Uma barra sem o botão Conversas (num layout seu) ou sem o Changes (num do Herdr)
+reconhecível fica de fora, com aviso.
 
 ### Outros instaladores por cima
 
