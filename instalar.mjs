@@ -6,7 +6,8 @@
 // <app>/painel-macrex/reparar.mjs. Depois, e sempre que essa cópia roda, repara:
 // - o bloco painel-macrex no fim da pilha panel-body de cada layout seu (os do Herdr são só leitura);
 // - o botão Faz depois do botão Conversas na barra de abas desses layouts (a cópia instalada no app);
-// - o derivado <layout>-faz de cada layout do Herdr com a pilha panel-body, com o bloco e o botão Faz.
+// - o derivado <layout>-faz de cada layout do Herdr com a pilha panel-body, com o bloco e o botão Faz,
+//   e na barra dele o colar do Ctrl+V.
 // O plugin macrex-skills roda o reparar.mjs no início de cada sessão do Claude Code no herdr-app e no
 // /painel-macrex: outro instalador que sobrescreva o layout ou a barra (o do herdr-mods) não tira o Faz.
 // Sai com 3 quando mudou algo (o app aplica em até um segundo), 0 quando já estava tudo no lugar.
@@ -71,6 +72,31 @@ function barraComFaz(codigo) {
   return codigo;
 }
 
+// Ctrl+V do terminal no layout derivado (keys.json: "layout:<layout>-faz" > "ctrl-v": "<barra>-faz.colar").
+// Um <mod>.<comando> só chega a mods na tela, e a barra derivada é o único código pessoal sempre na tela
+// desse layout; como o reparo a refaz da do Herdr, o colar entra aqui, nunca à mão no main.js dela.
+// Com texto no clipboard, ou num terminal de outra máquina, faz o mesmo que o terminal.paste_image; num
+// terminal local com só uma imagem, o do Windows não faz nada: manda Alt+V, com que o Claude Code lê a imagem.
+const COLAR = [
+  'import { checking as colarChecking, focused as colarFocused, hc as colarHc, nextCommand as colarNextCommand, run as colarRun } from "herdr";',
+  "async function colar(cx) {",
+  "  const t = colarFocused()?.terminal;",
+  '  if (!t || t.includes("/") || cx.read_from_clipboard() !== undefined) return colarRun("terminal.paste_image");',
+  '  await colarHc(["keys", t, "alt+v"]);',
+  "}",
+];
+const ESCUTA = 'if (!colarChecking()) cx.spawn(async (cx) => { for (;;) { if ((await colarNextCommand()) === "colar") await colar(cx); } });';
+const IMPORT_HERDR = /^import \{[^}\r\n]*\} from "herdr";(\r?)$/gm;
+const INIT = /^([ \t]*)init\(\) \{(\r?)$/gm;
+
+// o código da barra com o colar depois do import do herdr e a escuta no init; null se não reconhece os dois
+function barraComColar(codigo) {
+  if ((codigo.match(IMPORT_HERDR) ?? []).length !== 1 || (codigo.match(INIT) ?? []).length !== 1) return null;
+  return codigo
+    .replace(IMPORT_HERDR, (linha, cr) => `${linha}\n${COLAR.join(`${cr}\n`)}${cr}`)
+    .replace(INIT, (_linha, recuo, cr) => `${recuo}init(_props, cx) {${cr}\n${recuo}  ${ESCUTA}${cr}`);
+}
+
 // grava num temporário e troca, para o app nunca ler o arquivo pela metade
 function gravar(caminho, texto) {
   fs.writeFileSync(`${caminho}.tmp`, texto);
@@ -107,11 +133,13 @@ function derivar(doHerdr) {
     const barra = achar(layout, "tabs")?.content?.mod;
     if (!layout || !achar(layout, "panel-body") || !barra) continue;
     const origem = path.join(APP, "mods", barra);
-    const codigo = barraComFaz(lerBytes(path.join(origem, "main.js"))?.toString("utf8") ?? "");
-    if (codigo == null) {
+    const comFaz = barraComFaz(lerBytes(path.join(origem, "main.js"))?.toString("utf8") ?? "");
+    if (comFaz == null) {
       console.log(`barra ${barra} do layout ${nome} sem o botão Changes reconhecível: ${nome}${SUFIXO} não gerado`);
       continue;
     }
+    const codigo = barraComColar(comFaz) ?? comFaz;
+    if (codigo === comFaz) console.log(`barra ${barra} sem o init() ou o import do herdr reconhecível: o Ctrl+V do ${nome}${SUFIXO} fica sem o colar`);
     const destino = path.join(APP, "mods", `${barra}${SUFIXO}`);
     const desejado = nomeArq => (nomeArq === "main.js" ? Buffer.from(codigo) : fs.readFileSync(path.join(origem, nomeArq)));
     // shortcut: compara só a raiz da pasta da barra (a do Herdr não tem subpastas); uma subpasta a recopia sempre
@@ -203,6 +231,9 @@ assert(barraFaz.includes("const panelWidths = 56 + (") && barraFaz.includes(".le
 assert(barraFaz.includes(`"c.svg")))\r\n      .when(panelIcons, el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))\r\n      .when(w?.buttons`));
 assert.equal(porBotao(barraFaz), barraFaz);
 assert.equal(barraComFaz(doHerdrBarra.replace('"changes", "Changes"', '"x", "X"').replace("includes(\"changes\")", "includes(\"x\")")), null);
+const barraColar = barraComColar('import { run } from "herdr";\r\nclass B {\r\n  init() {\r\n    this.x = 1;\r\n');
+assert(barraColar.includes(`from "herdr";\r\n${COLAR[0]}\r\n`) && barraColar.includes(`  init(_props, cx) {\r\n    ${ESCUTA}\r\n    this.x = 1;`));
+assert.equal(barraComColar('import { run } from "herdr";\n  init(props, cx) {\n'), null);
 assert(porBloco({ id: "r", children: [{ id: "panel-body", type: "stack", children: [] }] }));
 assert(!porBloco({ id: "panel-body", children: [{ id: MOD }] }));
 assert(!porBloco({ id: "r", children: [] }));
