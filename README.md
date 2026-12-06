@@ -74,7 +74,8 @@ para cada layout do Herdr com a pilha `panel-body` (hoje o `main`), o reparo ger
 pessoal, `<layout>-faz` (o `main-faz`, "Herdr + Faz" em Settings > Look), com o bloco
 `conversas` e `painel-macrex` na pilha, a barra `<barra>-faz`, a do Herdr com os botões **Conversas**
 e **Faz** depois do Changes, e a lateral `<lateral>-faz`, a do Herdr com o **+** de Spaces abrindo o
-diálogo Novo space do mod `conversas` (do herdr-mods). Cada botão do topo (Files, Changes,
+diálogo Novo space do mod `conversas` (do herdr-mods) e o **+** de cada máquina abrindo o mesmo
+diálogo já nessa máquina. Cada botão do topo (Files, Changes,
 Conversas, Faz) ganha uma opção em Settings > Look que o esconde quando desligada.
 O derivado sai do original atual e é refeito sempre que o Herdr o atualiza, no próximo reparo; o
 reparo nunca troca o seu layout: escolha o derivado uma vez em Settings > Look. As opções do layout

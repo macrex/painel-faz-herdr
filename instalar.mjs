@@ -32,6 +32,11 @@ const OPCOES_DERIVADO = { files: OPCAO("Files"), changes: OPCAO("Changes"), conv
 const BLOCO_CONVERSAS = { id: "conversas", type: "block", content: { mod: "conversas" } };
 // o + dos Spaces da barra lateral do Herdr abre as pastas (diálogo do mod conversas, do herdr-mods)
 const NOVO_SPACE = ['() => run("space.new"))', '() => openOverlay({ mod: "conversas", kind: "dialog", width: 720, height: 620, props: { novo: true } }))'];
+// o + de cada máquina (cabeçalho e linha vazia, no spaces.js) abre o mesmo diálogo já nessa máquina ("" é este computador)
+const NOVO_NA_MAQUINA = ['run("space.new", { machine: m ?? "" })', 'openOverlay({ mod: "conversas", kind: "dialog", width: 720, height: 620, props: { novo: true, maquina: m ?? "" } })'];
+// o spaces.js com os dois + trocados, ou null se não tem exatamente os dois ou não importa o openOverlay
+const espacosComDialogo = (texto) => texto.split(NOVO_NA_MAQUINA[0]).length === 3 && /^import \{[^}\r\n]*\bopenOverlay\b[^}\r\n]*\} from "herdr";/m.test(texto)
+  ? texto.replaceAll(NOVO_NA_MAQUINA[0], NOVO_NA_MAQUINA[1]) : null;
 
 function achar(no, id) {
   if (no?.id === id) return no;
@@ -142,15 +147,15 @@ function lerBytes(caminho) {
 // arquivos que o app escreve na pasta do mod ficam de fora da cópia e da comparação
 const copiavel = nome => !nome.endsWith(".d.ts") && nome !== "jsconfig.json";
 
-// <mod>-faz: cópia do mod do Herdr com outro main.js; true se precisou (re)gerar
-function copiarDerivado(mod, codigo) {
+// <mod>-faz: cópia do mod do Herdr com os arquivos de codigos ({ "main.js": texto }) trocados; true se precisou (re)gerar
+function copiarDerivado(mod, codigos) {
   const origem = path.join(APP, "mods", mod);
   const destino = path.join(APP, "mods", `${mod}${SUFIXO}`);
-  const desejado = nomeArq => (nomeArq === "main.js" ? Buffer.from(codigo) : fs.readFileSync(path.join(origem, nomeArq)));
+  const desejado = nomeArq => (nomeArq in codigos ? Buffer.from(codigos[nomeArq]) : fs.readFileSync(path.join(origem, nomeArq)));
   // shortcut: compara só a raiz da pasta do mod (os do Herdr não têm subpastas); uma subpasta o recopia sempre
   if (fs.readdirSync(origem).filter(copiavel).every(a => lerBytes(path.join(destino, a))?.equals(desejado(a)))) return false;
-  fs.cpSync(origem, destino, { recursive: true, filter: f => f === origem || (copiavel(path.basename(f)) && path.basename(f) !== "main.js") });
-  gravar(path.join(destino, "main.js"), codigo);
+  fs.cpSync(origem, destino, { recursive: true, filter: f => f === origem || (copiavel(path.basename(f)) && !(path.basename(f) in codigos)) });
+  for (const [arquivo, codigo] of Object.entries(codigos)) gravar(path.join(destino, arquivo), codigo);
   console.log(`mod ${mod}${SUFIXO} gerado do ${mod}`);
   return true;
 }
@@ -181,7 +186,7 @@ function derivar(doHerdr) {
     }
     const codigo = barraComColar(comFaz) ?? comFaz;
     if (codigo === comFaz) console.log(`barra ${barra} sem o init() ou o import do herdr reconhecível: o Ctrl+V do ${nome}${SUFIXO} fica sem o colar`);
-    if (copiarDerivado(barra, codigo)) mudou = true;
+    if (copiarDerivado(barra, { "main.js": codigo })) mudou = true;
     const derivado = structuredClone(layout);
     achar(derivado, "tabs").content.mod = `${barra}${SUFIXO}`;
     // a lateral com o + dos Spaces trocado; a que não tem o trecho uma vez só fica a do Herdr
@@ -189,7 +194,11 @@ function derivar(doHerdr) {
     for (const lateral of outros) {
       const original = lerBytes(path.join(APP, "mods", lateral, "main.js"))?.toString("utf8") ?? "";
       if (original.split(NOVO_SPACE[0]).length !== 2 || !/^import \{[^}\r\n]*\bopenOverlay\b[^}\r\n]*\} from "herdr";/m.test(original)) continue;
-      if (copiarDerivado(lateral, original.replace(NOVO_SPACE[0], NOVO_SPACE[1]))) mudou = true;
+      const codigos = { "main.js": original.replace(NOVO_SPACE[0], NOVO_SPACE[1]) };
+      const espacos = espacosComDialogo(lerBytes(path.join(APP, "mods", lateral, "spaces.js"))?.toString("utf8") ?? "");
+      if (espacos != null) codigos["spaces.js"] = espacos;
+      else console.log(`lateral ${lateral} sem o + de cada máquina reconhecível: ele segue criando o space direto`);
+      if (copiarDerivado(lateral, codigos)) mudou = true;
       for (const b of blocos(derivado)) if (b.content.mod === lateral) b.content.mod = `${lateral}${SUFIXO}`;
     }
     const pilha = achar(derivado, "panel-body");
@@ -291,6 +300,10 @@ assert.equal(barraComColar('import { run } from "herdr";\n  init(props, cx) {\n'
 assert(porBloco({ id: "r", children: [{ id: "panel-body", type: "stack", children: [] }] }));
 assert(!porBloco({ id: "panel-body", children: [{ id: MOD }] }));
 assert(!porBloco({ id: "r", children: [] }));
+const espacosHerdr = `import { run, openOverlay } from "herdr";\n.on_click(() => { ${NOVO_NA_MAQUINA[0]}; })\n.on_click(() => ${NOVO_NA_MAQUINA[0]})`;
+assert.equal(espacosComDialogo(espacosHerdr), `import { run, openOverlay } from "herdr";\n.on_click(() => { ${NOVO_NA_MAQUINA[1]}; })\n.on_click(() => ${NOVO_NA_MAQUINA[1]})`);
+assert.equal(espacosComDialogo(espacosHerdr.replace("openOverlay", "x")), null);
+assert.equal(espacosComDialogo(`import { openOverlay } from "herdr";\n${NOVO_NA_MAQUINA[0]}`), null);
 
 if (!fs.existsSync(APP)) {
   console.log(`${APP} não existe: abra o herdr-app uma vez antes de instalar.`);
