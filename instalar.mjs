@@ -20,10 +20,18 @@ import { fileURLToPath } from "node:url";
 const MOD = "painel-macrex";
 const APP = process.env.HERDR_APP_HOME || path.join(os.homedir(), ".config", "herdr-app");
 const BLOCO = { id: MOD, type: "block", content: { mod: MOD } };
-// a linha do botão Conversas na barra de abas e a lista dos painéis que ela lembra por espaço
-const CONVERSAS = /^([ \t]*)\.child\(panelButton\("conversas",.*\)\)[ \t]*(\r?)$/gm;
-const LEMBRADOS = '"conversas"];';
+// a linha do botão Conversas na barra de abas (sempre, ou só com ele na lista) e a lista dos painéis que ela lembra por espaço
+const CONVERSAS = /^([ \t]*)\.(?:child\(panelButton\("conversas",.*\)\)|when\(enabled\.includes\("conversas"\), el => el\.child\(panelButton\("conversas",.*\)\)\))[ \t]*(\r?)$/gm;
+const LEMBRADOS = /(const enabled = \[[^\r\n]*"conversas")/g;
+const BOTAO_FAZ = `.when(enabled.includes("${MOD}"), el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))`;
 const SUFIXO = "-faz";
+// Settings > Look: um switch por botão da barra (chave = id do painel com _ no lugar de -); a barra esconde o desligado
+const OPCAO = (rotulo) => ({ kind: "switch", label: rotulo, description: `Mostra o botão ${rotulo} na barra de cima.`, default: true });
+const OPCAO_FAZ = { painel_macrex: OPCAO("Faz") };
+const OPCOES_DERIVADO = { files: OPCAO("Files"), changes: OPCAO("Changes"), conversas: OPCAO("Conversas"), ...OPCAO_FAZ };
+const BLOCO_CONVERSAS = { id: "conversas", type: "block", content: { mod: "conversas" } };
+// o + dos Spaces da barra lateral do Herdr abre as pastas (diálogo do mod conversas, do herdr-mods)
+const NOVO_SPACE = ['() => run("space.new"))', '() => openOverlay({ mod: "conversas", kind: "dialog", width: 720, height: 620, props: { novo: true } }))'];
 
 function achar(no, id) {
   if (no?.id === id) return no;
@@ -42,25 +50,37 @@ function porBloco(layout) {
   return true;
 }
 
+// as opções que faltam no layout, depois das que ele já tem; false se já tinha todas
+function porOpcoes(layout, opcoes) {
+  const faltam = Object.keys(opcoes).filter(k => !(k in (layout.options ?? {})));
+  for (const k of faltam) (layout.options ??= {})[k] = structuredClone(opcoes[k]);
+  return faltam.length > 0;
+}
+
 // o código da barra com o botão Faz depois do Conversas; o mesmo se já o tem; null se não reconhece a barra
 function porBotao(codigo) {
   if (codigo.includes(`panelButton("${MOD}"`)) return codigo;
-  if ((codigo.match(CONVERSAS) ?? []).length !== 1 || codigo.split(LEMBRADOS).length !== 2) return null;
+  if ((codigo.match(CONVERSAS) ?? []).length !== 1 || (codigo.match(LEMBRADOS) ?? []).length !== 1) return null;
   return codigo
-    .replace(CONVERSAS, (linha, recuo, cr) => `${linha}\n${recuo}.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg"))${cr}`)
-    .replace(LEMBRADOS, `"conversas", "${MOD}"];`);
+    .replace(CONVERSAS, (linha, recuo, cr) => `${linha}\n${recuo}${BOTAO_FAZ}${cr}`)
+    .replace(LEMBRADOS, `$1, "${MOD}"`);
 }
 
 // cada troca casa uma vez só, ou a barra não é reconhecida
 const TROCAS_DA_BARRA = [
-  // o botão Faz depois do Changes
+  // as opções do layout (Settings > Look) entram no import do herdr, com outro nome para não colidir
+  [/^(import \{[^}\r\n]*)( \} from "herdr";)/gm, "$1, layoutOptions as fazOpcoes$2"],
+  // os botões Conversas e Faz depois do Changes
   [/^([ \t]*)(\.when\(panelIcons && enabled\.includes\("changes"\)[^\r\n]*)(\r?)$/gm,
-    (_linha, recuo, resto, cr) => `${recuo}${resto}${cr}\n${recuo}.when(panelIcons, el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))${cr}`],
-  // a barra lembra o Faz por espaço como lembra os painéis disponíveis
-  [/(const enabled = )(shared\("workspace\.panels"\)[^;\r\n]*);/g, (_l, ini, valor) => `${ini}[...(${valor}), "${MOD}"];`],
-  // a largura do botão, com rótulo e só com ícone, sai do espaço das abas
-  [/const panelWidths = /g, "const panelWidths = 56 + "],
-  [/(const iconWidths = [^;\r\n]*\.length \* 32);/g, "$1 + 32;"],
+    (_linha, recuo, resto, cr) => `${recuo}${resto}${cr}\n`
+      + `${recuo}.when(panelIcons && enabled.includes("conversas"), el => el.child(panelButton("conversas", "Conversas", "mods/conversas/conversas.svg")))${cr}\n`
+      + `${recuo}.when(panelIcons && enabled.includes("${MOD}"), el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))${cr}`],
+  // a barra lembra Conversas e Faz por espaço como lembra os painéis disponíveis; o botão desligado nas opções sai
+  [/(const enabled = )(shared\("workspace\.panels"\)[^;\r\n]*);/g,
+    (_l, ini, valor) => `${ini}[...(${valor}), "conversas", "${MOD}"].filter(p => fazOpcoes()[p.replace(/-/g, "_")] !== false);`],
+  // a largura dos botões, com rótulo e só com ícone, sai do espaço das abas
+  [/const panelWidths = /g, `const panelWidths = (enabled.includes("conversas") ? 104 : 0) + (enabled.includes("${MOD}") ? 56 : 0) + `],
+  [/(const iconWidths = [^;\r\n]*\.length \* 32);/g, `$1 + enabled.filter(p => p === "conversas" || p === "${MOD}").length * 32;`],
 ];
 
 // o código da barra do Herdr com o botão Faz; null se alguma troca não casa uma vez só
@@ -119,39 +139,63 @@ function lerBytes(caminho) {
   }
 }
 
+// arquivos que o app escreve na pasta do mod ficam de fora da cópia e da comparação
+const copiavel = nome => !nome.endsWith(".d.ts") && nome !== "jsconfig.json";
+
+// <mod>-faz: cópia do mod do Herdr com outro main.js; true se precisou (re)gerar
+function copiarDerivado(mod, codigo) {
+  const origem = path.join(APP, "mods", mod);
+  const destino = path.join(APP, "mods", `${mod}${SUFIXO}`);
+  const desejado = nomeArq => (nomeArq === "main.js" ? Buffer.from(codigo) : fs.readFileSync(path.join(origem, nomeArq)));
+  // shortcut: compara só a raiz da pasta do mod (os do Herdr não têm subpastas); uma subpasta o recopia sempre
+  if (fs.readdirSync(origem).filter(copiavel).every(a => lerBytes(path.join(destino, a))?.equals(desejado(a)))) return false;
+  fs.cpSync(origem, destino, { recursive: true, filter: f => f === origem || (copiavel(path.basename(f)) && path.basename(f) !== "main.js") });
+  gravar(path.join(destino, "main.js"), codigo);
+  console.log(`mod ${mod}${SUFIXO} gerado do ${mod}`);
+  return true;
+}
+
+// cada bloco do layout com conteúdo de um mod
+function blocos(no, lista = []) {
+  if (no?.content?.mod) lista.push(no);
+  for (const filho of no?.children ?? []) blocos(filho, lista);
+  return lista;
+}
+
 // O Herdr regrava os layouts e mods dele a cada início e recusa mudar a estrutura deles: cada layout
-// do Herdr com a pilha panel-body ganha um derivado pessoal <nome>-faz, com o bloco Faz e a barra
-// <barra>-faz (a dele com o botão Faz), refeito do original sempre que o Herdr o atualiza.
+// do Herdr com a pilha panel-body ganha um derivado pessoal <nome>-faz, com os blocos Conversas e Faz,
+// a barra <barra>-faz (a dele com esses botões e as opções que os escondem) e a lateral <lateral>-faz
+// (a dele com o + dos Spaces abrindo as pastas), refeito do original sempre que o Herdr o atualiza.
 function derivar(doHerdr) {
   let mudou = false;
-  // arquivos que o app escreve na pasta do mod ficam de fora da cópia e da comparação
-  const copiavel = nome => !nome.endsWith(".d.ts") && nome !== "jsconfig.json";
   for (const chave of doHerdr) {
     if (!chave.startsWith("layout:")) continue;
     const nome = chave.slice("layout:".length);
     const layout = lerJson(path.join(APP, "layouts", `${nome}.json`));
     const barra = achar(layout, "tabs")?.content?.mod;
     if (!layout || !achar(layout, "panel-body") || !barra) continue;
-    const origem = path.join(APP, "mods", barra);
-    const comFaz = barraComFaz(lerBytes(path.join(origem, "main.js"))?.toString("utf8") ?? "");
+    const comFaz = barraComFaz(lerBytes(path.join(APP, "mods", barra, "main.js"))?.toString("utf8") ?? "");
     if (comFaz == null) {
       console.log(`barra ${barra} do layout ${nome} sem o botão Changes reconhecível: ${nome}${SUFIXO} não gerado`);
       continue;
     }
     const codigo = barraComColar(comFaz) ?? comFaz;
     if (codigo === comFaz) console.log(`barra ${barra} sem o init() ou o import do herdr reconhecível: o Ctrl+V do ${nome}${SUFIXO} fica sem o colar`);
-    const destino = path.join(APP, "mods", `${barra}${SUFIXO}`);
-    const desejado = nomeArq => (nomeArq === "main.js" ? Buffer.from(codigo) : fs.readFileSync(path.join(origem, nomeArq)));
-    // shortcut: compara só a raiz da pasta da barra (a do Herdr não tem subpastas); uma subpasta a recopia sempre
-    if (!fs.readdirSync(origem).filter(copiavel).every(a => lerBytes(path.join(destino, a))?.equals(desejado(a)))) {
-      fs.cpSync(origem, destino, { recursive: true, filter: f => f === origem || (copiavel(path.basename(f)) && path.basename(f) !== "main.js") });
-      gravar(path.join(destino, "main.js"), codigo);
-      console.log(`barra ${barra}${SUFIXO} gerada da ${barra}`);
-      mudou = true;
-    }
+    if (copiarDerivado(barra, codigo)) mudou = true;
     const derivado = structuredClone(layout);
     achar(derivado, "tabs").content.mod = `${barra}${SUFIXO}`;
+    // a lateral com o + dos Spaces trocado; a que não tem o trecho uma vez só fica a do Herdr
+    const outros = new Set(blocos(derivado).map(b => b.content.mod).filter(m => m !== `${barra}${SUFIXO}`));
+    for (const lateral of outros) {
+      const original = lerBytes(path.join(APP, "mods", lateral, "main.js"))?.toString("utf8") ?? "";
+      if (original.split(NOVO_SPACE[0]).length !== 2 || !/^import \{[^}\r\n]*\bopenOverlay\b[^}\r\n]*\} from "herdr";/m.test(original)) continue;
+      if (copiarDerivado(lateral, original.replace(NOVO_SPACE[0], NOVO_SPACE[1]))) mudou = true;
+      for (const b of blocos(derivado)) if (b.content.mod === lateral) b.content.mod = `${lateral}${SUFIXO}`;
+    }
+    const pilha = achar(derivado, "panel-body");
+    if (!(pilha.children ?? []).some(f => f.id === BLOCO_CONVERSAS.id)) (pilha.children ??= []).push(structuredClone(BLOCO_CONVERSAS));
     porBloco(derivado);
+    porOpcoes(derivado, OPCOES_DERIVADO);
     derivado.title = `${layout.title ?? (nome === "main" ? "Herdr" : nome)} + Faz`;
     const texto = `${JSON.stringify(derivado, null, 2)}\n`;
     const caminho = path.join(APP, "layouts", `${nome}${SUFIXO}.json`);
@@ -176,9 +220,9 @@ function reparar() {
     if (!layout || !achar(layout, "panel-body")) continue;
     const barra = achar(layout, "tabs")?.content?.mod;
     if (barra) barras.add(barra);
-    if (porBloco(layout)) {
+    if (porBloco(layout) | porOpcoes(layout, OPCAO_FAZ)) {
       gravar(caminho, `${JSON.stringify(layout, null, 2)}\n`);
-      console.log(`bloco Faz posto em ${nome.slice(0, -5)}`);
+      console.log(`bloco e opção do Faz postos em ${nome.slice(0, -5)}`);
       mudou = true;
     }
   }
@@ -211,14 +255,17 @@ function instalar() {
   console.log(`mod ${MOD} e reparar.mjs copiados para ${APP}`);
 }
 
-const barra = 'const e = [...x, "conversas"];\n  el\n    .child(panelButton("conversas", "Conversas", "c.svg"))\n    .when(w)';
+const barra = 'const enabled = [...x, "conversas", "conexao"].filter(f);\n  el\n    .when(enabled.includes("conversas"), el => el.child(panelButton("conversas", "Conversas", "c.svg")))\n    .when(w)';
 const comFaz = porBotao(barra);
-assert(comFaz.includes(`"conversas", "${MOD}"];`));
-assert(comFaz.includes(`"c.svg"))\n    .child(panelButton("${MOD}", "Faz",`));
+assert(comFaz.includes(`"conversas", "${MOD}", "conexao"].filter(f);`));
+assert(comFaz.includes(`"c.svg")))\n    ${BOTAO_FAZ}\n    .when(w)`));
 assert.equal(porBotao(comFaz), comFaz);
 assert.equal(porBotao("sem barra"), null);
-assert(porBotao(barra.replaceAll("\n", "\r\n")).includes(`"c.svg"))\r\n    .child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg"))\r\n`));
+// a barra antiga, com o Conversas sempre
+const antiga = 'const enabled = [...x, "conversas"];\r\n    .child(panelButton("conversas", "Conversas", "c.svg"))\r\n';
+assert(porBotao(antiga).includes(`"conversas", "${MOD}"];`) && porBotao(antiga).includes(`"c.svg"))\r\n    ${BOTAO_FAZ}\r\n`));
 const doHerdrBarra = [
+  'import { run, shared } from "herdr";',
   'const enabled = shared("workspace.panels") ?? ["files", "changes"];',
   'const panelWidths = (enabled.includes("files") ? 64 : 0);',
   'const iconWidths = enabled.filter(p => p === "files").length * 32;',
@@ -226,11 +273,18 @@ const doHerdrBarra = [
   '      .when(w?.buttons, el => el)',
 ].join("\r\n");
 const barraFaz = barraComFaz(doHerdrBarra);
-assert(barraFaz.includes(`const enabled = [...(shared("workspace.panels") ?? ["files", "changes"]), "${MOD}"];`));
-assert(barraFaz.includes("const panelWidths = 56 + (") && barraFaz.includes(".length * 32 + 32;"));
-assert(barraFaz.includes(`"c.svg")))\r\n      .when(panelIcons, el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))\r\n      .when(w?.buttons`));
+assert(barraFaz.startsWith('import { run, shared, layoutOptions as fazOpcoes } from "herdr";'));
+assert(barraFaz.includes(`const enabled = [...(shared("workspace.panels") ?? ["files", "changes"]), "conversas", "${MOD}"].filter(p => fazOpcoes()[p.replace(/-/g, "_")] !== false);`));
+assert(barraFaz.includes(`const panelWidths = (enabled.includes("conversas") ? 104 : 0) + (enabled.includes("${MOD}") ? 56 : 0) + (`));
+assert(barraFaz.includes(`.length * 32 + enabled.filter(p => p === "conversas" || p === "${MOD}").length * 32;`));
+assert(barraFaz.includes(`"c.svg")))\r\n      .when(panelIcons && enabled.includes("conversas"), el => el.child(panelButton("conversas", "Conversas", "mods/conversas/conversas.svg")))\r\n      .when(panelIcons && enabled.includes("${MOD}"), el => el.child(panelButton("${MOD}", "Faz", "mods/${MOD}/leva.svg")))\r\n      .when(w?.buttons`));
 assert.equal(porBotao(barraFaz), barraFaz);
 assert.equal(barraComFaz(doHerdrBarra.replace('"changes", "Changes"', '"x", "X"').replace("includes(\"changes\")", "includes(\"x\")")), null);
+// o colar ainda acha um import só do herdr depois do layoutOptions
+assert.notEqual(barraComColar(`${barraFaz}\r\n  init() {\r\n`), null);
+const comOpcoes = { options: { a: { kind: "switch" } } };
+assert(porOpcoes(comOpcoes, OPCOES_DERIVADO) && Object.keys(comOpcoes.options).join() === "a,files,changes,conversas,painel_macrex");
+assert(!porOpcoes(comOpcoes, OPCAO_FAZ));
 const barraColar = barraComColar('import { run } from "herdr";\r\nclass B {\r\n  init() {\r\n    this.x = 1;\r\n');
 assert(barraColar.includes(`from "herdr";\r\n${COLAR[0]}\r\n`) && barraColar.includes(`  init(_props, cx) {\r\n    ${ESCUTA}\r\n    this.x = 1;`));
 assert.equal(barraComColar('import { run } from "herdr";\n  init(props, cx) {\n'), null);
