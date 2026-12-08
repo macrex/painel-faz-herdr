@@ -77,6 +77,12 @@
         "key": "changes:vista:arvore",
         "rotulo": "Árvore",
         "ligada": false
+      },
+      {
+        "key": "changes:vista:worktrees",
+        "rotulo": "Worktrees",
+        "ligada": false,
+        "selo": "0"
       }
     ],
     "secoes": [
@@ -200,6 +206,7 @@
     ],
     "porEnviar": [],
     "enviados": [],
+    "worktrees": [],
     "repositorio": "skills-publico",
     "branch": {
       "nome": "main",

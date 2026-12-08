@@ -314,15 +314,19 @@ export default class PainelMacrex extends View {
         .child(Input.new(estado).size_full().text_size(12).text_color(TEXTO).when(mono, (el) => el.font_family(FONTE))));
   }
 
-  // a troca de vista da aba Changes: um controle segmentado, a ligada mais clara, com o selo ao lado
-  vistas(vs) {
-    return h_flex().id("pm-vistas").gap(2).p(2).rounded(8).bg(CARTAO)
+  // a troca de vista da aba Changes: um controle segmentado, a ligada mais clara, com o selo ao lado;
+  // embaixo, enquanto a sessão recarrega o git (a cada abertura e troca de vista), o atualizando
+  vistas(vs, atualizando) {
+    const segmentos = h_flex().id("pm-vistas").gap(2).p(2).rounded(8).bg(CARTAO)
       .children(vs.map((v) => h_flex().id(v.key).flex_1().h(28).gap(6).justify_center().rounded(6).cursor_pointer()
         .when(v.ligada, (el) => el.bg(CHIP).font_semibold())
         .when(!v.ligada, (el) => el.text_color(APAGADO).font_medium().hover((s) => s.text_color(TEXTO)))
         .on_click(this.clique(v.key))
         .child(v.rotulo)
         .when(Boolean(v.selo), (el) => el.child(div().font_family(FONTE).text_size(11).child(v.selo)))));
+    if (!atualizando) return segmentos;
+    return v_flex().gap(6).child(segmentos)
+      .child(h_flex().id("pm-atualizando").gap(6).items_center().text_size(12).text_color(AMARELO).child(ponto(AMARELO, 6)).child(atualizando));
   }
 
   // um nó da árvore do pane: Box, Text, Button, Code ou Input, com as props do Ink em células
@@ -507,15 +511,18 @@ export default class PainelMacrex extends View {
         .child(this.botao(b.descartar, { h: 30, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) }))],
       grill: () => comMarca(ponto(c).mt(5), this.botao(b.abrir, { h: 30, c, borda: c })),
       // a rodada do grill no painel: o progresso e o Seguir no terminal; embaixo, o Anterior e, cheio, o
-      // Próxima ou, na última questão, o Enviar
+      // Próxima ou, na última questão, o Revisar antes de enviar; na revisão, o Voltar às perguntas e,
+      // cheio, o Enviar tudo ao agente (o plugin anterior manda o Enviar na última questão)
       rodada: () => [
         h_flex().flex_wrap().items_center().justify_end().gap(8)
           .child(h_flex().flex_1().min_w(120).gap(8).child(ponto(LARANJA)).child(div().flex_1().min_w(0).text_size(12).text_color(APAGADO).child(b.texto)))
           .child(this.botao(b.terminal, { c: APAGADO })),
         h_flex().flex_wrap().gap(8)
           .when(Boolean(b.anterior), (el) => el.child(this.botao(b.anterior, { h: 36, borda: CONTORNO })))
+          .when(Boolean(b.voltar), (el) => el.child(this.botao(b.voltar, { h: 36, borda: CONTORNO })))
           .when(Boolean(b.proxima), (el) => el.child(this.botao(b.proxima, { h: 36, cheio: true }).flex_1()))
-          .when(Boolean(b.enviar), (el) => el.child(this.botao(b.enviar, { h: 36, cheio: true }).flex_1())),
+          .when(Boolean(b.revisar), (el) => el.child(this.botao(b.revisar, { h: 36, cheio: true }).flex_1()))
+          .when(Boolean(b.enviar), (el) => el.child(this.botao(b.enviar, { h: 40, cheio: true }).flex_1())),
       ],
       // a tela final do grill no painel: o Ajustar e, cheio, o Confirmo o entendimento; com o ajuste
       // aberto, o campo dele, o Cancelar e, cheio, o Enviar ajuste; a recusa do envio fica aqui no
@@ -651,10 +658,47 @@ export default class PainelMacrex extends View {
       .children(filhos.filter(Boolean));
   }
 
-  // a rodada aberta do grill no painel, uma questão por vez: o tema e o progresso, a pergunta, as
-  // opções (o clique só marca; quem avança é o Próxima da barra de ação), a resposta própria, a nota,
-  // as três não-respostas e a mensagem à parte, que vai ao agente sem fechar a rodada
+  // a faixa da rodada: cada questão com o número, o tema e o estado da resposta (a recomendada mantida,
+  // alterada, ainda não aberta, ou a não-resposta); a da vez com a borda laranja; o clique leva a ela
+  faixa(r) {
+    const naCor = { mantida: VERDE, alterada: AMARELO, "a-ver": APAGADO, nao: APAGADO };
+    return div().id("pm-faixa").flex().flex_row().flex_wrap().gap(6).mb(8)
+      .children(r.questoes.map((q) => h_flex().id(q.key).flex_1().min_w(96).gap(7).px(8).py(5).rounded(7).border_1().cursor_pointer()
+        .border_color(q.atual ? LARANJA : TRILHO)
+        .when(q.atual, (el) => el.bg(CHIP))
+        .when(!q.atual, (el) => el.hover((s) => s.bg(CHIP)))
+        .on_click(this.clique(q.key))
+        .child(div().size(20).flex().flex_none().items_center().justify_center().rounded_full().font_family(FONTE).text_size(11).font_bold()
+          .bg(q.atual ? LARANJA : POCO).text_color(q.atual ? CARTAO : naCor[q.estado] ?? APAGADO).child(String(q.n)))
+        .child(v_flex().min_w(0)
+          .child(div().truncate().text_size(12).font_semibold().child(q.rotulo))
+          .child(div().truncate().text_size(11).text_color(naCor[q.estado] ?? APAGADO).child(q.estadoTexto)))));
+  }
+
+  // a revisão antes do envio: uma linha por questão, com o tema, a pergunta, a resposta e o estado; o
+  // clique volta à questão; o Voltar e o Enviar tudo ao agente ficam na barra de ação, à vista
+  revisao(r) {
+    const naCor = { mantida: VERDE, alterada: AMARELO, "a-ver": APAGADO, nao: APAGADO };
+    return bloco("pm-revisao").gap(8).mb(6)
+      .child(div().text_size(14).font_semibold().child("Revise antes de enviar"))
+      .child(div().text_size(12).text_color(APAGADO).child(r.revisao.texto))
+      .when(Boolean(r.erro), (el) => el.child(div().text_size(12).text_color(VERMELHO).child(r.erro)))
+      .children(r.revisao.linhas.map((l) => h_flex().id(l.key).gap(10).items_center().px(10).py(7).rounded(8).border_1().border_color(TRILHO).cursor_pointer()
+        .hover((s) => s.bg(CHIP)).on_click(this.clique(l.key))
+        .child(div().size(20).flex().flex_none().items_center().justify_center().rounded_full().bg(POCO).font_family(FONTE).text_size(11).font_bold().text_color(naCor[l.estado] ?? APAGADO).child(String(l.n)))
+        .child(v_flex().flex_1().min_w(0).gap(1)
+          .child(div().truncate().text_size(11).text_color(APAGADO).child(`${l.rotulo} · ${l.pergunta}`))
+          .child(div().font_medium().child(l.resposta)))
+        .child(div().flex_none().text_size(11).text_color(naCor[l.estado] ?? APAGADO).child(l.estadoTexto))));
+  }
+
+  // a rodada aberta do grill no painel: a faixa das questões e, embaixo, uma por vez (o tema e o
+  // progresso, a pergunta, as opções, em que o clique só marca e quem avança é o Próxima da barra de
+  // ação) ou a revisão. A resposta própria, a nota e a mensagem à parte, que vai ao agente sem fechar a
+  // rodada, ficam recolhidas atrás dos botões que as abrem (a com texto fica aberta); a visão do plugin
+  // anterior, sem a faixa, traz os três sempre abertos
   rodada(r) {
+    if (r.revisao) return v_flex().child(this.faixa(r)).child(this.revisao(r));
     const opcao = (o) => v_flex().id(o.key).gap(4).px(10).py(8).rounded(8).border_1().cursor_pointer()
       .border_color(o.marcada ? LARANJA : TRILHO)
       .when(o.marcada, (el) => el.bg(`${LARANJA}1f`))
@@ -672,22 +716,26 @@ export default class PainelMacrex extends View {
     const campo = (nome, c) => v_flex().gap(4).child(rotulo(nome)).child(h_flex().child(this.caixa(c)));
     const nao = (n) => this.botao(n, { c: n.ligada ? TEXTO : APAGADO, borda: n.ligada ? LARANJA : TRILHO, marca: n.ligada && icone("check", 12, LARANJA) })
       .when(n.ligada, (el) => el.bg(`${LARANJA}1f`).font_semibold());
-    return bloco("pm-rodada").gap(10).mb(6)
+    const recolhe = Boolean(r.abrir);
+    const abrir = (a) => this.botao(a, { h: 26, c: a.ligado ? TEXTO : APAGADO, borda: a.ligado ? LARANJA : TRILHO, marca: icone(a.ligado ? "baixo" : "mais", 11, a.ligado ? LARANJA : APAGADO) });
+    const questao = bloco("pm-rodada").gap(8).mb(6)
       .child(h_flex().justify_between().gap(8)
         .child(div().text_size(11).font_semibold().text_color(APAGADO).child(r.tema.toUpperCase()))
         .child(div().flex_none().font_family(FONTE).text_size(11).text_color(APAGADO).child(r.progresso)))
       .child(div().text_size(14).font_semibold().child(r.pergunta))
       .when(Boolean(r.contexto), (el) => el.child(div().text_size(12).text_color(APAGADO).child(r.contexto)))
       .child(v_flex().gap(6).children(r.opcoes.map(opcao)))
-      .child(campo("Sua resposta", r.propria))
-      .child(campo("Nota para o agente", r.nota))
-      .child(h_flex().flex_wrap().gap(6).children(r.nao.map(nao)))
+      .when(recolhe, (el) => el.child(h_flex().flex_wrap().gap(6).children([...r.abrir.map(abrir), ...r.nao.map(nao)])))
+      .when(!recolhe || r.propria.aberto, (el) => el.child(campo("Sua resposta", r.propria)))
+      .when(!recolhe || r.nota.aberto, (el) => el.child(campo("Nota para o agente", r.nota)))
+      .when(!recolhe, (el) => el.child(h_flex().flex_wrap().gap(6).children(r.nao.map(nao))))
       .when(Boolean(r.erro), (el) => el.child(div().text_size(12).text_color(VERMELHO).child(r.erro)))
-      .child(v_flex().gap(4).pt(8).border_t(1).border_color(FIO)
+      .when(!recolhe || r.aParte.aberto, (el) => el.child(v_flex().gap(4).pt(8).border_t(1).border_color(FIO)
         .child(rotulo("Mensagem à parte, sem fechar a rodada"))
         .child(h_flex().flex_wrap().gap(8).child(this.caixa(r.aParte.campo))
-          .when(Boolean(r.aParte.enviar), (el) => el.child(this.botao(r.aParte.enviar, { h: 32, borda: CONTORNO }))))
-        .when(Boolean(r.aParte.enviada), (el) => el.child(div().text_size(12).text_color(APAGADO).child(r.aParte.enviada))));
+          .when(Boolean(r.aParte.enviar), (e) => e.child(this.botao(r.aParte.enviar, { h: 32, borda: CONTORNO }))))
+        .when(Boolean(r.aParte.enviada), (e) => e.child(div().text_size(12).text_color(APAGADO).child(r.aParte.enviada)))));
+    return r.questoes ? v_flex().child(this.faixa(r)).child(questao) : questao;
   }
 
   // a tela final do grill no painel: uma decisão por bloco, sem tabela, que não cabe na coluna (a
@@ -746,13 +794,27 @@ export default class PainelMacrex extends View {
         .child(botoes))
       // o resumo do agente: o curto ou, expandido, o completo, com o Expandir só quando há o completo;
       // a linha em branco do texto vira o respiro entre os parágrafos
+      // a rodada e a final logo embaixo do pedido: as opções à vista sem rolar
+      .when(Boolean(g.rodada), (el) => el.child(this.rodada(g.rodada)))
+      .when(Boolean(g.final), (el) => el.child(this.final(g.final)))
       .when(Boolean(g.resumo), (el) => el.child(bloco("pm-resumo").gap(4).mb(6)
         .child(h_flex().justify_between().items_center().gap(8)
           .child(rotulo(g.resumo.daLeva ? "Resumo do grill e da leva" : "Resumo do grill"))
           .when(Boolean(g.resumo.alternar), (cab) => cab.child(this.botao(g.resumo.alternar, { marca: icone(g.resumo.expandido ? "baixo" : "seta", 12, TEXTO) }))))
         .children(g.resumo.texto.split("\n").map((l, i) => (l.trim() === "" ? div().id(`pm-resumo-${i}`).h(6) : div().id(`pm-resumo-${i}`).child(l))))))
-      .when(Boolean(g.rodada), (el) => el.child(this.rodada(g.rodada)))
-      .when(Boolean(g.final), (el) => el.child(this.final(g.final)))
+      // o Prompt da leva já executada sai da barra de ação para este cartão: o Ver o abre, o Copiar o
+      // copia e o Executar de novo o cola na caixa, como o Executar da barra
+      .when(Boolean(g.prompt), (el) => el.child(bloco("pm-prompt-executado").gap(8).mb(6)
+        .child(h_flex().flex_wrap().items_center().gap(8)
+          .child(rotulo("Prompt da leva"))
+          .child(pilula(g.prompt.estadoTexto, VERDE, "check"))
+          .child(div().flex_1())
+          .child(this.botao(g.prompt.alternar, { marca: icone(g.prompt.aberto ? "baixo" : "seta", 12, TEXTO) }))
+          .child(this.botao(g.prompt.copiar, { borda: CONTORNO, marca: icone("copiar", 12, TEXTO) }))
+          .child(this.botao(g.prompt.executar, { c: LARANJA, borda: LARANJA })))
+        .when(!g.prompt.aberto, (e) => e.child(div().px(10).py(4).rounded(6).bg(POCO).font_family(FONTE).text_size(12).text_color(APAGADO).truncate().child(g.prompt.texto.split("\n")[0])))
+        .when(g.prompt.aberto, (e) => e.child(v_flex().id("pm-prompt-texto").p(10).rounded(6).bg(POCO).overflow_x_scroll().font_family(FONTE).text_size(12)
+          .children(g.prompt.texto.split("\n").map((l, i) => div().id(`pm-prompt-${i}`).whitespace_nowrap().child(l === "" ? " " : l)))))))
       .children(g.perguntas.map((p, i) => {
         const [marca, naCor] = (resposta[p.estado] ?? resposta.respondida)();
         return v_flex().id(`pm-pergunta-${i}`).gap(3).py(10).border_b(1).border_color(BORDA)
@@ -846,7 +908,7 @@ export default class PainelMacrex extends View {
   // embaixo dele, em mono
   abaCodigo(c) {
     // a Árvore da aba Changes, com a troca de vista em cima; na leva em curso, o porquê do Changes travado
-    const topo = c.vistas ? this.vistas(c.vistas)
+    const topo = c.vistas ? this.vistas(c.vistas, c.atualizando)
       : c.travada ? h_flex().id("pm-travada").gap(8).items_start().p(10).rounded(8).border_1().border_color(`${AMARELO}73`).bg(`${AMARELO}14`)
         .child(icone("alerta", 14, AMARELO).mt(2)).child(div().flex_1().min_w(0).text_size(12).child(c.travada))
       : null;
@@ -860,7 +922,8 @@ export default class PainelMacrex extends View {
     const f = c.filtro, ligado = c.soAlterados.ligado;
     this.campoCom(f.key, f.valor);
     const linha = (l) => {
-      const marca = { N: VERDE, M: AMARELO }[l.marca];
+      // ✓: a sessão mudou e já commitou
+      const marca = { N: VERDE, M: AMARELO, "✓": VERDE }[l.marca];
       // estreito, as linhas somadas e a marca descem para baixo do nome, que quebra quando é longo
       const el = h_flex().id(`pm-no-${l.caminho}`).flex_wrap().justify_end().min_h(28).py(3).pl(8 + l.nivel * 16).pr(8).gap_x(6).rounded(6)
         .when(Boolean(l.key), (e) => e.cursor_pointer().hover((s) => s.bg(CHIP)).on_click(this.clique(l.key)))
@@ -916,7 +979,7 @@ export default class PainelMacrex extends View {
     const marcaDe = { N: VERDE, M: AMARELO, D: VERMELHO, U: VERMELHO };
     const marca = (m) => div().size(16).flex().flex_none().items_center().justify_center().rounded(4).bg(`${marcaDe[m]}29`).text_color(marcaDe[m]).font_family(FONTE).text_size(11).font_semibold().child(m);
     const vazio = (t) => div().text_size(12).text_color(APAGADO).child(t);
-    const raiz = v_flex().gap(10).child(this.vistas(c.vistas));
+    const raiz = v_flex().gap(10).child(this.vistas(c.vistas, c.atualizando));
     if (!b) return raiz.child(vazio(c.vazio ?? ""));
     const doBranch = bloco("pm-branch").px(12).py(10).gap(8)
       .child(h_flex().flex_wrap().items_center().gap_x(8).gap_y(4)
@@ -976,7 +1039,24 @@ export default class PainelMacrex extends View {
         .child(div().font_medium().child(k.assunto))
         .child(h_flex().gap(8).font_family(FONTE).text_size(11).text_color(APAGADO).child(div().text_color(TEXTO).child(k.hash)).child(div().child(k.quando)))
         .when(Boolean(k.desfazer), (e) => e.child(h_flex().child(this.botao(k.desfazer, { h: 26, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) })))));
+    // a worktree: o nome (a da sessão com o check), o branch e o estado, o caminho, e o Copiar caminho,
+    // o Remover da limpa e o Limpar registro da que saiu do disco
+    const worktree = (w) => v_flex().id(`pm-worktree-${w.caminho}`).gap(4).px(10).py(8).rounded(8).border_1().border_color(w.atual ? LARANJA : TRILHO)
+      .child(h_flex().flex_wrap().items_center().gap_x(8).gap_y(2)
+        .when(w.atual, (e) => e.child(icone("check", 12, VERDE)))
+        .child(div().font_semibold().child(w.nome))
+        .child(h_flex().gap(4).items_center().text_color(APAGADO).text_size(12).child(icone("branch", 12, APAGADO)).child(div().font_family(FONTE).child(w.branch)))
+        .when(Boolean(w.estado), (e) => e.child(div().ml("auto").text_size(12).text_color(w.sumida ? VERMELHO : w.estado === "limpa" ? APAGADO : AMARELO).child(w.estado))))
+      .child(div().truncate().font_family(FONTE).text_size(11).text_color(APAGADO).tooltip(w.caminho).child(w.caminho))
+      .child(h_flex().flex_wrap().gap(6)
+        .child(this.botao(w.copiar, { h: 26, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) }))
+        .when(Boolean(w.remover), (e) => e.child(this.botao(w.remover, { h: 26, c: VERMELHO, borda: `${VERMELHO}73` })))
+        .when(Boolean(w.limpar), (e) => e.child(this.botao(w.limpar, { h: 26, borda: CONTORNO }))));
+    const worktrees = c.worktrees ?? [];
     return raiz.child(doBranch)
+      .when(worktrees.length > 0, (el) => el.child(bloco("pm-worktrees").p(8).gap(6)
+        .child(rotulo(`${worktrees.length} ${worktrees.length === 1 ? "worktree" : "worktrees"} deste repositório`).px(4))
+        .children(worktrees.map(worktree))))
       .children(c.secoes.map(secao))
       .when(c.porEnviar.length > 0, (el) => el.child(bloco("pm-por-enviar").p(6).gap(2).child(rotulo(c.semUpstream ?? "Por enviar").px(8).py(4)).children(c.porEnviar.map((k) => commit(k, false)))))
       .when(c.enviados.length > 0, (el) => el.child(bloco("pm-enviados").p(6).gap(2).child(rotulo("Já na origem").px(8).py(4)).children(c.enviados.map((k) => commit(k, true)))))

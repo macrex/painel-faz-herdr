@@ -48,9 +48,9 @@
       "key": "rodada:anterior",
       "rotulo": "Anterior"
     },
-    "enviar": {
-      "key": "rodada:enviar",
-      "rotulo": "Enviar rodada 2"
+    "revisar": {
+      "key": "rodada:revisar",
+      "rotulo": "Revisar antes de enviar"
     }
   },
   "repouso": false,
@@ -102,6 +102,49 @@
       ],
       "rodada": {
         "n": 2,
+        "questoes": [
+          {
+            "key": "rodada:ir:0",
+            "rotulo": "Cliques",
+            "n": 1,
+            "atual": false,
+            "estado": "alterada",
+            "estadoTexto": "✎ alterada"
+          },
+          {
+            "key": "rodada:ir:1",
+            "rotulo": "Máquina remota",
+            "n": 2,
+            "atual": false,
+            "estado": "mantida",
+            "estadoTexto": "★ mantida"
+          },
+          {
+            "key": "rodada:ir:2",
+            "rotulo": "Modo",
+            "n": 3,
+            "atual": true,
+            "estado": "nao",
+            "estadoTexto": "· Decida você"
+          }
+        ],
+        "abrir": [
+          {
+            "key": "rodada:abrir:propria",
+            "rotulo": "Outra resposta",
+            "ligado": false
+          },
+          {
+            "key": "rodada:abrir:nota",
+            "rotulo": "Nota para o agente",
+            "ligado": false
+          },
+          {
+            "key": "rodada:abrir:texto",
+            "rotulo": "Mensagem à parte",
+            "ligado": true
+          }
+        ],
         "progresso": "questão 3 de 3",
         "tema": "Modo",
         "pergunta": "Inline, sub-agents ou workflow?",
@@ -125,13 +168,15 @@
           "key": "rodada:propria",
           "valor": "",
           "placeholder": "ou escreva a sua resposta",
-          "dono": "2:Q3:0"
+          "dono": "2:Q3:0",
+          "aberto": false
         },
         "nota": {
           "key": "rodada:nota",
           "valor": "",
           "placeholder": "o porquê, uma ressalva, um detalhe",
-          "dono": "2:Q3"
+          "dono": "2:Q3",
+          "aberto": false
         },
         "nao": [
           {
@@ -151,6 +196,7 @@
           }
         ],
         "aParte": {
+          "aberto": true,
           "campo": {
             "key": "rodada:texto",
             "valor": "e os terminais remotos?",

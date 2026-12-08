@@ -40,15 +40,13 @@
     }
   ],
   "barra": {
-    "tipo": "prompt",
-    "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
-    "clear": {
-      "key": "grill:clear",
-      "rotulo": "Clear"
-    },
-    "executar": {
-      "key": "grill:colar",
-      "rotulo": "Executar"
+    "tipo": "alerta",
+    "texto": "Explore · API do herdr-app sem saída há 11 min",
+    "vermelho": false,
+    "mais": 0,
+    "parar": {
+      "key": "agente:parar:a5",
+      "rotulo": "Parar"
     }
   },
   "repouso": false,
@@ -109,6 +107,23 @@
         "alternar": {
           "key": "grill:resumo",
           "rotulo": "Recolher"
+        }
+      },
+      "prompt": {
+        "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+        "estadoTexto": "executado · leva em curso",
+        "aberto": true,
+        "alternar": {
+          "key": "grill:prompt",
+          "rotulo": "Recolher"
+        },
+        "copiar": {
+          "key": "grill:copiar-prompt",
+          "rotulo": "Copiar"
+        },
+        "executar": {
+          "key": "grill:colar",
+          "rotulo": "Executar de novo"
         }
       }
     }

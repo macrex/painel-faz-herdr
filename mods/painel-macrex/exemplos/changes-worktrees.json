@@ -1,0 +1,170 @@
+{
+  "v": 1,
+  "aba": "codigo",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "3m00s",
+    "fase": {
+      "texto": "grill · concluído",
+      "estado": "fechada"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Changes",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": {
+    "tipo": "prompt",
+    "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+    "clear": {
+      "key": "grill:clear",
+      "rotulo": "Clear"
+    },
+    "executar": {
+      "key": "grill:colar",
+      "rotulo": "Executar"
+    }
+  },
+  "repouso": false,
+  "corpo": {
+    "tipo": "changes",
+    "vista": "worktrees",
+    "vistas": [
+      {
+        "key": "changes:vista:alteracoes",
+        "rotulo": "Alterações",
+        "ligada": false,
+        "selo": "6"
+      },
+      {
+        "key": "changes:vista:historico",
+        "rotulo": "Histórico",
+        "ligada": false,
+        "selo": "↑2"
+      },
+      {
+        "key": "changes:vista:arvore",
+        "rotulo": "Árvore",
+        "ligada": false
+      },
+      {
+        "key": "changes:vista:worktrees",
+        "rotulo": "Worktrees",
+        "ligada": true,
+        "selo": "3"
+      }
+    ],
+    "atualizando": "atualizando do git…",
+    "secoes": [],
+    "porEnviar": [],
+    "enviados": [],
+    "worktrees": [
+      {
+        "nome": "principal",
+        "caminho": "D:/ws/skills-publico",
+        "branch": "main",
+        "estado": "limpa",
+        "atual": false,
+        "sumida": false,
+        "copiar": {
+          "key": "changes:wt-copiar:D:/ws/skills-publico",
+          "rotulo": "Copiar caminho"
+        }
+      },
+      {
+        "nome": "leva-t1",
+        "caminho": "D:/ws/skills-publico/.claude/worktrees/leva-t1",
+        "branch": "leva/t1-grill",
+        "estado": "2 alterados",
+        "atual": true,
+        "sumida": false,
+        "copiar": {
+          "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t1",
+          "rotulo": "Copiar caminho"
+        }
+      },
+      {
+        "nome": "leva-t2",
+        "caminho": "D:/ws/skills-publico/.claude/worktrees/leva-t2",
+        "branch": "leva/t2-changes",
+        "estado": "limpa",
+        "atual": false,
+        "sumida": false,
+        "copiar": {
+          "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t2",
+          "rotulo": "Copiar caminho"
+        },
+        "remover": {
+          "key": "changes:wt-remover:D:/ws/skills-publico/.claude/worktrees/leva-t2",
+          "rotulo": "Remover"
+        }
+      },
+      {
+        "nome": "leva-t0",
+        "caminho": "D:/ws/skills-publico/.claude/worktrees/leva-t0",
+        "branch": "leva/t0-antiga",
+        "estado": "a pasta saiu do disco",
+        "atual": false,
+        "sumida": true,
+        "copiar": {
+          "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t0",
+          "rotulo": "Copiar caminho"
+        },
+        "limpar": {
+          "key": "changes:wt-prune",
+          "rotulo": "Limpar registro"
+        }
+      }
+    ],
+    "repositorio": "skills-publico",
+    "branch": {
+      "nome": "main",
+      "upstream": "origin/main",
+      "frenteAtras": "↑2 ↓0",
+      "alternar": {
+        "key": "changes:branches",
+        "rotulo": "main"
+      },
+      "aberta": false,
+      "acoes": [
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch"
+        },
+        {
+          "key": "changes:pull",
+          "rotulo": "Pull"
+        },
+        {
+          "key": "changes:nova",
+          "rotulo": "Nova branch"
+        }
+      ]
+    }
+  }
+}

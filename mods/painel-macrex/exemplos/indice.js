@@ -204,15 +204,13 @@ export default {
       }
     ],
     "barra": {
-      "tipo": "prompt",
-      "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
-      "clear": {
-        "key": "grill:clear",
-        "rotulo": "Clear"
-      },
-      "executar": {
-        "key": "grill:colar",
-        "rotulo": "Executar"
+      "tipo": "alerta",
+      "texto": "Explore · API do herdr-app sem saída há 11 min",
+      "vermelho": false,
+      "mais": 0,
+      "parar": {
+        "key": "agente:parar:a5",
+        "rotulo": "Parar"
       }
     },
     "repouso": false,
@@ -274,6 +272,23 @@ export default {
             "key": "grill:resumo",
             "rotulo": "Expandir"
           }
+        },
+        "prompt": {
+          "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+          "estadoTexto": "executado · leva em curso",
+          "aberto": false,
+          "alternar": {
+            "key": "grill:prompt",
+            "rotulo": "Ver"
+          },
+          "copiar": {
+            "key": "grill:copiar-prompt",
+            "rotulo": "Copiar"
+          },
+          "executar": {
+            "key": "grill:colar",
+            "rotulo": "Executar de novo"
+          }
         }
       }
     }
@@ -320,15 +335,13 @@ export default {
       }
     ],
     "barra": {
-      "tipo": "prompt",
-      "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
-      "clear": {
-        "key": "grill:clear",
-        "rotulo": "Clear"
-      },
-      "executar": {
-        "key": "grill:colar",
-        "rotulo": "Executar"
+      "tipo": "alerta",
+      "texto": "Explore · API do herdr-app sem saída há 11 min",
+      "vermelho": false,
+      "mais": 0,
+      "parar": {
+        "key": "agente:parar:a5",
+        "rotulo": "Parar"
       }
     },
     "repouso": false,
@@ -389,6 +402,23 @@ export default {
           "alternar": {
             "key": "grill:resumo",
             "rotulo": "Recolher"
+          }
+        },
+        "prompt": {
+          "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+          "estadoTexto": "executado · leva em curso",
+          "aberto": true,
+          "alternar": {
+            "key": "grill:prompt",
+            "rotulo": "Recolher"
+          },
+          "copiar": {
+            "key": "grill:copiar-prompt",
+            "rotulo": "Copiar"
+          },
+          "executar": {
+            "key": "grill:colar",
+            "rotulo": "Executar de novo"
           }
         }
       }
@@ -576,6 +606,49 @@ export default {
         ],
         "rodada": {
           "n": 2,
+          "questoes": [
+            {
+              "key": "rodada:ir:0",
+              "rotulo": "Cliques",
+              "n": 1,
+              "atual": true,
+              "estado": "alterada",
+              "estadoTexto": "✎ alterada"
+            },
+            {
+              "key": "rodada:ir:1",
+              "rotulo": "Máquina remota",
+              "n": 2,
+              "atual": false,
+              "estado": "a-ver",
+              "estadoTexto": "★ a ver"
+            },
+            {
+              "key": "rodada:ir:2",
+              "rotulo": "Modo",
+              "n": 3,
+              "atual": false,
+              "estado": "nao",
+              "estadoTexto": "· Decida você"
+            }
+          ],
+          "abrir": [
+            {
+              "key": "rodada:abrir:propria",
+              "rotulo": "Outra resposta",
+              "ligado": false
+            },
+            {
+              "key": "rodada:abrir:nota",
+              "rotulo": "Nota para o agente",
+              "ligado": true
+            },
+            {
+              "key": "rodada:abrir:texto",
+              "rotulo": "Mensagem à parte",
+              "ligado": false
+            }
+          ],
           "progresso": "questão 1 de 3",
           "tema": "Cliques",
           "pergunta": "Como os cliques do painel voltam para a sessão?",
@@ -585,7 +658,6 @@ export default {
               "key": "rodada:opcao:0",
               "rotulo": "Pela key de cada botão",
               "descricao": "O mod grava a key na pedidos.json, e a sessão acha o efeito na árvore do pane.",
-              "previa": "{ \"fila\": [\n  { \"id\": 7, \"key\": \"aba:grill\", \"tipo\": \"press\" }\n] }",
               "recomendada": true,
               "marcada": false
             },
@@ -608,13 +680,15 @@ export default {
             "key": "rodada:propria",
             "valor": "",
             "placeholder": "ou escreva a sua resposta",
-            "dono": "2:Q1:0"
+            "dono": "2:Q1:0",
+            "aberto": false
           },
           "nota": {
             "key": "rodada:nota",
             "valor": "a porta já existe, a da grill-tela",
             "placeholder": "o porquê, uma ressalva, um detalhe",
-            "dono": "2:Q1"
+            "dono": "2:Q1",
+            "aberto": true
           },
           "nao": [
             {
@@ -634,6 +708,7 @@ export default {
             }
           ],
           "aParte": {
+            "aberto": false,
             "campo": {
               "key": "rodada:texto",
               "valor": "",
@@ -699,9 +774,9 @@ export default {
         "key": "rodada:anterior",
         "rotulo": "Anterior"
       },
-      "enviar": {
-        "key": "rodada:enviar",
-        "rotulo": "Enviar rodada 2"
+      "revisar": {
+        "key": "rodada:revisar",
+        "rotulo": "Revisar antes de enviar"
       }
     },
     "repouso": false,
@@ -753,6 +828,49 @@ export default {
         ],
         "rodada": {
           "n": 2,
+          "questoes": [
+            {
+              "key": "rodada:ir:0",
+              "rotulo": "Cliques",
+              "n": 1,
+              "atual": false,
+              "estado": "alterada",
+              "estadoTexto": "✎ alterada"
+            },
+            {
+              "key": "rodada:ir:1",
+              "rotulo": "Máquina remota",
+              "n": 2,
+              "atual": false,
+              "estado": "mantida",
+              "estadoTexto": "★ mantida"
+            },
+            {
+              "key": "rodada:ir:2",
+              "rotulo": "Modo",
+              "n": 3,
+              "atual": true,
+              "estado": "nao",
+              "estadoTexto": "· Decida você"
+            }
+          ],
+          "abrir": [
+            {
+              "key": "rodada:abrir:propria",
+              "rotulo": "Outra resposta",
+              "ligado": false
+            },
+            {
+              "key": "rodada:abrir:nota",
+              "rotulo": "Nota para o agente",
+              "ligado": false
+            },
+            {
+              "key": "rodada:abrir:texto",
+              "rotulo": "Mensagem à parte",
+              "ligado": true
+            }
+          ],
           "progresso": "questão 3 de 3",
           "tema": "Modo",
           "pergunta": "Inline, sub-agents ou workflow?",
@@ -776,13 +894,15 @@ export default {
             "key": "rodada:propria",
             "valor": "",
             "placeholder": "ou escreva a sua resposta",
-            "dono": "2:Q3:0"
+            "dono": "2:Q3:0",
+            "aberto": false
           },
           "nota": {
             "key": "rodada:nota",
             "valor": "",
             "placeholder": "o porquê, uma ressalva, um detalhe",
-            "dono": "2:Q3"
+            "dono": "2:Q3",
+            "aberto": false
           },
           "nao": [
             {
@@ -802,6 +922,7 @@ export default {
             }
           ],
           "aParte": {
+            "aberto": true,
             "campo": {
               "key": "rodada:texto",
               "valor": "e os terminais remotos?",
@@ -815,6 +936,252 @@ export default {
             "enviada": "mensagem guardada: vai ao agente com as respostas desta rodada"
           },
           "erro": "a grill-tela não respondeu"
+        },
+        "tela": {
+          "key": "tela:abrir",
+          "rotulo": "Grill na tela"
+        }
+      }
+    }
+  },
+  "grill-rodada-revisao": {
+    "v": 1,
+    "aba": "grill",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "17m00s",
+      "fase": {
+        "texto": "grill · em curso",
+        "estado": "em-curso"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Changes",
+        "key": "aba:codigo"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": {
+      "tipo": "rodada",
+      "texto": "rodada 2 · revisão · 1 alterada por você",
+      "terminal": {
+        "key": "rodada:terminal",
+        "rotulo": "Seguir no terminal"
+      },
+      "voltar": {
+        "key": "rodada:voltar",
+        "rotulo": "Voltar às perguntas"
+      },
+      "enviar": {
+        "key": "rodada:enviar",
+        "rotulo": "Enviar tudo ao agente"
+      }
+    },
+    "repouso": false,
+    "corpo": {
+      "tipo": "grill",
+      "historico": {
+        "key": "grill:historico",
+        "rotulo": "Histórico"
+      },
+      "grill": {
+        "pedido": "Levar o painel da leva ao herdr-app",
+        "estado": "em-curso",
+        "estadoTexto": "em curso",
+        "tempo": "17m00s",
+        "respondidasTexto": "2 de 5 respondidas",
+        "perguntas": [
+          {
+            "tema": "Canal",
+            "pergunta": "O painel aparece no lugar do pane ou ao lado dele?",
+            "estado": "respondida",
+            "estadoTexto": "respondida",
+            "resposta": "No lugar do pane, na coluna da direita"
+          },
+          {
+            "tema": "Sem o bloco",
+            "pergunta": "E quando o layout do herdr-app não tem o bloco Faz?",
+            "estado": "respondida",
+            "estadoTexto": "respondida",
+            "resposta": "Cai no pane de sempre"
+          },
+          {
+            "tema": "Cliques",
+            "pergunta": "Como os cliques do painel voltam para a sessão?",
+            "estado": "aguardando",
+            "estadoTexto": "aguardando"
+          },
+          {
+            "tema": "Máquina remota",
+            "pergunta": "Terminais de uma máquina remota entram nesta leva?",
+            "estado": "aguardando",
+            "estadoTexto": "aguardando"
+          },
+          {
+            "tema": "Modo",
+            "pergunta": "Inline, sub-agents ou workflow?",
+            "estado": "aguardando",
+            "estadoTexto": "aguardando"
+          }
+        ],
+        "rodada": {
+          "n": 2,
+          "questoes": [
+            {
+              "key": "rodada:ir:0",
+              "rotulo": "Cliques",
+              "n": 1,
+              "atual": false,
+              "estado": "alterada",
+              "estadoTexto": "✎ alterada"
+            },
+            {
+              "key": "rodada:ir:1",
+              "rotulo": "Máquina remota",
+              "n": 2,
+              "atual": false,
+              "estado": "mantida",
+              "estadoTexto": "★ mantida"
+            },
+            {
+              "key": "rodada:ir:2",
+              "rotulo": "Modo",
+              "n": 3,
+              "atual": false,
+              "estado": "nao",
+              "estadoTexto": "· Decida você"
+            }
+          ],
+          "revisao": {
+            "texto": "3 respostas, 1 alterada por você. Clique numa para mudar: nada vai ao agente antes do Enviar.",
+            "linhas": [
+              {
+                "key": "rodada:editar:0",
+                "rotulo": "Cliques",
+                "n": 1,
+                "pergunta": "Como os cliques do painel voltam para a sessão?",
+                "resposta": "Por um servidor local",
+                "estado": "alterada",
+                "estadoTexto": "✎ alterada"
+              },
+              {
+                "key": "rodada:editar:1",
+                "rotulo": "Máquina remota",
+                "n": 2,
+                "pergunta": "Terminais de uma máquina remota entram nesta leva?",
+                "resposta": "Não",
+                "estado": "mantida",
+                "estadoTexto": "★ mantida"
+              },
+              {
+                "key": "rodada:editar:2",
+                "rotulo": "Modo",
+                "n": 3,
+                "pergunta": "Inline, sub-agents ou workflow?",
+                "resposta": "Decida você",
+                "estado": "nao",
+                "estadoTexto": "· Decida você"
+              }
+            ]
+          },
+          "abrir": [
+            {
+              "key": "rodada:abrir:propria",
+              "rotulo": "Outra resposta",
+              "ligado": false
+            },
+            {
+              "key": "rodada:abrir:nota",
+              "rotulo": "Nota para o agente",
+              "ligado": false
+            },
+            {
+              "key": "rodada:abrir:texto",
+              "rotulo": "Mensagem à parte",
+              "ligado": false
+            }
+          ],
+          "progresso": "questão 3 de 3",
+          "tema": "Modo",
+          "pergunta": "Inline, sub-agents ou workflow?",
+          "opcoes": [
+            {
+              "key": "rodada:opcao:0",
+              "rotulo": "Sub-agents",
+              "descricao": "Uma onda por dependência.",
+              "recomendada": true,
+              "marcada": false
+            },
+            {
+              "key": "rodada:opcao:1",
+              "rotulo": "Inline",
+              "descricao": "Um ticket por vez, na sessão.",
+              "recomendada": false,
+              "marcada": false
+            }
+          ],
+          "propria": {
+            "key": "rodada:propria",
+            "valor": "",
+            "placeholder": "ou escreva a sua resposta",
+            "dono": "2:Q3:0",
+            "aberto": false
+          },
+          "nota": {
+            "key": "rodada:nota",
+            "valor": "",
+            "placeholder": "o porquê, uma ressalva, um detalhe",
+            "dono": "2:Q3",
+            "aberto": false
+          },
+          "nao": [
+            {
+              "key": "rodada:nao:delegado",
+              "rotulo": "Decida você",
+              "ligada": true
+            },
+            {
+              "key": "rodada:nao:esclarecer",
+              "rotulo": "Não entendi",
+              "ligada": false
+            },
+            {
+              "key": "rodada:nao:adiado",
+              "rotulo": "Adiar",
+              "ligada": false
+            }
+          ],
+          "aParte": {
+            "aberto": false,
+            "campo": {
+              "key": "rodada:texto",
+              "valor": "",
+              "placeholder": "uma dúvida ou um recado ao agente",
+              "dono": "0"
+            }
+          }
         },
         "tela": {
           "key": "tela:abrir",
@@ -1748,6 +2115,7 @@ export default {
           "nome": ".claude-plugin/",
           "nivel": 0,
           "pasta": true,
+          "key": "no:.claude-plugin/",
           "aberta": true
         },
         {
@@ -1766,6 +2134,7 @@ export default {
           "nome": "hooks/",
           "nivel": 0,
           "pasta": true,
+          "key": "no:hooks/",
           "aberta": true
         },
         {
@@ -1773,6 +2142,7 @@ export default {
           "nome": "painel/",
           "nivel": 1,
           "pasta": true,
+          "key": "no:hooks/painel/",
           "aberta": true
         },
         {
@@ -1780,6 +2150,7 @@ export default {
           "nome": "desenho/",
           "nivel": 2,
           "pasta": true,
+          "key": "no:hooks/painel/desenho/",
           "aberta": true
         },
         {
@@ -1798,6 +2169,7 @@ export default {
           "nome": "features/",
           "nivel": 2,
           "pasta": true,
+          "key": "no:hooks/painel/features/",
           "aberta": true
         },
         {
@@ -1931,6 +2303,7 @@ export default {
           "nome": ".claude-plugin/",
           "nivel": 0,
           "pasta": true,
+          "key": "no:.claude-plugin/",
           "aberta": true
         },
         {
@@ -1949,6 +2322,7 @@ export default {
           "nome": "hooks/",
           "nivel": 0,
           "pasta": true,
+          "key": "no:hooks/",
           "aberta": true
         },
         {
@@ -1956,6 +2330,7 @@ export default {
           "nome": "painel/",
           "nivel": 1,
           "pasta": true,
+          "key": "no:hooks/painel/",
           "aberta": true
         },
         {
@@ -1963,6 +2338,7 @@ export default {
           "nome": "desenho/",
           "nivel": 2,
           "pasta": true,
+          "key": "no:hooks/painel/desenho/",
           "aberta": true
         },
         {
@@ -1981,6 +2357,7 @@ export default {
           "nome": "features/",
           "nivel": 2,
           "pasta": true,
+          "key": "no:hooks/painel/features/",
           "aberta": true
         },
         {
@@ -2190,6 +2567,12 @@ export default {
           "key": "changes:vista:arvore",
           "rotulo": "Árvore",
           "ligada": false
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": false,
+          "selo": "0"
         }
       ],
       "secoes": [
@@ -2324,6 +2707,7 @@ export default {
       ],
       "porEnviar": [],
       "enviados": [],
+      "worktrees": [],
       "repositorio": "skills-publico",
       "branch": {
         "nome": "main",
@@ -2434,6 +2818,12 @@ export default {
           "key": "changes:vista:arvore",
           "rotulo": "Árvore",
           "ligada": false
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": false,
+          "selo": "0"
         }
       ],
       "secoes": [
@@ -2557,6 +2947,7 @@ export default {
       ],
       "porEnviar": [],
       "enviados": [],
+      "worktrees": [],
       "repositorio": "skills-publico",
       "branch": {
         "nome": "main",
@@ -2693,6 +3084,12 @@ export default {
           "key": "changes:vista:arvore",
           "rotulo": "Árvore",
           "ligada": false
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": false,
+          "selo": "0"
         }
       ],
       "secoes": [],
@@ -2722,6 +3119,177 @@ export default {
           "hash": "d5b3517",
           "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
           "quando": "há 22 h"
+        }
+      ],
+      "worktrees": [],
+      "repositorio": "skills-publico",
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓0",
+        "alternar": {
+          "key": "changes:branches",
+          "rotulo": "main"
+        },
+        "aberta": false,
+        "acoes": [
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull"
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Nova branch"
+          }
+        ]
+      }
+    }
+  },
+  "changes-worktrees": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Changes",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": {
+      "tipo": "prompt",
+      "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
+      "clear": {
+        "key": "grill:clear",
+        "rotulo": "Clear"
+      },
+      "executar": {
+        "key": "grill:colar",
+        "rotulo": "Executar"
+      }
+    },
+    "repouso": false,
+    "corpo": {
+      "tipo": "changes",
+      "vista": "worktrees",
+      "vistas": [
+        {
+          "key": "changes:vista:alteracoes",
+          "rotulo": "Alterações",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": false,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Árvore",
+          "ligada": false
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": true,
+          "selo": "3"
+        }
+      ],
+      "atualizando": "atualizando do git…",
+      "secoes": [],
+      "porEnviar": [],
+      "enviados": [],
+      "worktrees": [
+        {
+          "nome": "principal",
+          "caminho": "D:/ws/skills-publico",
+          "branch": "main",
+          "estado": "limpa",
+          "atual": false,
+          "sumida": false,
+          "copiar": {
+            "key": "changes:wt-copiar:D:/ws/skills-publico",
+            "rotulo": "Copiar caminho"
+          }
+        },
+        {
+          "nome": "leva-t1",
+          "caminho": "D:/ws/skills-publico/.claude/worktrees/leva-t1",
+          "branch": "leva/t1-grill",
+          "estado": "2 alterados",
+          "atual": true,
+          "sumida": false,
+          "copiar": {
+            "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t1",
+            "rotulo": "Copiar caminho"
+          }
+        },
+        {
+          "nome": "leva-t2",
+          "caminho": "D:/ws/skills-publico/.claude/worktrees/leva-t2",
+          "branch": "leva/t2-changes",
+          "estado": "limpa",
+          "atual": false,
+          "sumida": false,
+          "copiar": {
+            "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t2",
+            "rotulo": "Copiar caminho"
+          },
+          "remover": {
+            "key": "changes:wt-remover:D:/ws/skills-publico/.claude/worktrees/leva-t2",
+            "rotulo": "Remover"
+          }
+        },
+        {
+          "nome": "leva-t0",
+          "caminho": "D:/ws/skills-publico/.claude/worktrees/leva-t0",
+          "branch": "leva/t0-antiga",
+          "estado": "a pasta saiu do disco",
+          "atual": false,
+          "sumida": true,
+          "copiar": {
+            "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t0",
+            "rotulo": "Copiar caminho"
+          },
+          "limpar": {
+            "key": "changes:wt-prune",
+            "rotulo": "Limpar registro"
+          }
         }
       ],
       "repositorio": "skills-publico",

@@ -78,6 +78,7 @@
         "nome": ".claude-plugin/",
         "nivel": 0,
         "pasta": true,
+        "key": "no:.claude-plugin/",
         "aberta": true
       },
       {
@@ -96,6 +97,7 @@
         "nome": "hooks/",
         "nivel": 0,
         "pasta": true,
+        "key": "no:hooks/",
         "aberta": true
       },
       {
@@ -103,6 +105,7 @@
         "nome": "painel/",
         "nivel": 1,
         "pasta": true,
+        "key": "no:hooks/painel/",
         "aberta": true
       },
       {
@@ -110,6 +113,7 @@
         "nome": "desenho/",
         "nivel": 2,
         "pasta": true,
+        "key": "no:hooks/painel/desenho/",
         "aberta": true
       },
       {
@@ -128,6 +132,7 @@
         "nome": "features/",
         "nivel": 2,
         "pasta": true,
+        "key": "no:hooks/painel/features/",
         "aberta": true
       },
       {
