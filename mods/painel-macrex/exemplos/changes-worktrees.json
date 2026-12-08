@@ -28,7 +28,7 @@
     },
     {
       "id": "codigo",
-      "nome": "Changes",
+      "nome": "Git",
       "key": "aba:codigo",
       "selo": "6"
     },
@@ -38,29 +38,12 @@
       "key": "aba:uso"
     }
   ],
-  "barra": {
-    "tipo": "prompt",
-    "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
-    "clear": {
-      "key": "grill:clear",
-      "rotulo": "Clear"
-    },
-    "executar": {
-      "key": "grill:colar",
-      "rotulo": "Executar"
-    }
-  },
+  "barra": null,
   "repouso": false,
   "corpo": {
     "tipo": "changes",
     "vista": "worktrees",
     "vistas": [
-      {
-        "key": "changes:vista:alteracoes",
-        "rotulo": "Alterações",
-        "ligada": false,
-        "selo": "6"
-      },
       {
         "key": "changes:vista:historico",
         "rotulo": "Histórico",
@@ -68,8 +51,14 @@
         "selo": "↑2"
       },
       {
+        "key": "changes:vista:arquivos",
+        "rotulo": "Arquivos",
+        "ligada": false,
+        "selo": "6"
+      },
+      {
         "key": "changes:vista:arvore",
-        "rotulo": "Árvore",
+        "rotulo": "Files",
         "ligada": false
       },
       {
@@ -79,10 +68,8 @@
         "selo": "3"
       }
     ],
-    "atualizando": "atualizando do git…",
     "secoes": [],
-    "porEnviar": [],
-    "enviados": [],
+    "commits": [],
     "worktrees": [
       {
         "nome": "principal",
@@ -145,26 +132,63 @@
     "branch": {
       "nome": "main",
       "upstream": "origin/main",
-      "frenteAtras": "↑2 ↓0",
-      "alternar": {
-        "key": "changes:branches",
-        "rotulo": "main"
-      },
-      "aberta": false,
-      "acoes": [
+      "frenteAtras": "↑2 ↓3",
+      "ferramentas": [
         {
-          "key": "changes:fetch",
-          "rotulo": "Fetch"
+          "key": "changes:ir-commit",
+          "rotulo": "Commit",
+          "rodando": false,
+          "selo": "6"
         },
         {
           "key": "changes:pull",
-          "rotulo": "Pull"
+          "rotulo": "Pull",
+          "rodando": false,
+          "selo": "3"
+        },
+        {
+          "key": "changes:push",
+          "rotulo": "Push",
+          "rodando": false,
+          "selo": "2"
+        },
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch",
+          "rodando": false
         },
         {
           "key": "changes:nova",
-          "rotulo": "Nova branch"
+          "rotulo": "Branch",
+          "rodando": false
+        },
+        {
+          "key": "changes:merge",
+          "rotulo": "Merge",
+          "rodando": false
         }
-      ]
+      ],
+      "grupos": [
+        {
+          "key": "changes:grupo:branches",
+          "rotulo": "⎇ Branches",
+          "n": 3,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:tags",
+          "rotulo": "◆ Tags",
+          "n": 2,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:remotos",
+          "rotulo": "☁ Remotos",
+          "n": 3,
+          "aberto": false
+        }
+      ],
+      "refs": []
     }
   }
 }

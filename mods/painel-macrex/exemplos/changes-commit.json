@@ -1,0 +1,300 @@
+{
+  "v": 1,
+  "aba": "codigo",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "3m00s",
+    "fase": {
+      "texto": "grill · concluído",
+      "estado": "fechada"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Git",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": null,
+  "repouso": false,
+  "corpo": {
+    "tipo": "changes",
+    "vista": "historico",
+    "vistas": [
+      {
+        "key": "changes:vista:historico",
+        "rotulo": "Histórico",
+        "ligada": true,
+        "selo": "↑2"
+      },
+      {
+        "key": "changes:vista:arquivos",
+        "rotulo": "Arquivos",
+        "ligada": false,
+        "selo": "6"
+      },
+      {
+        "key": "changes:vista:arvore",
+        "rotulo": "Files",
+        "ligada": false
+      },
+      {
+        "key": "changes:vista:worktrees",
+        "rotulo": "Worktrees",
+        "ligada": false,
+        "selo": "0"
+      }
+    ],
+    "secoes": [],
+    "commits": [
+      {
+        "key": "changes:ver:7c1e9d4",
+        "hash": "7c1e9d4",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Calcula a visão da aba Changes num lugar só",
+        "refs": [
+          {
+            "nome": "main",
+            "tipo": "atual"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 4 min",
+        "head": true,
+        "porEnviar": true,
+        "aberto": true
+      },
+      {
+        "key": "changes:ver:2b80f6a",
+        "hash": "2b80f6a",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Troca a aba Código pela Changes no painel da leva",
+        "refs": [],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 30 min",
+        "head": false,
+        "porEnviar": true,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:a913c0e",
+        "hash": "a913c0e",
+        "grafo": "| *",
+        "antes": [],
+        "assunto": "Testa a grill-tela com o histórico de grills",
+        "refs": [
+          {
+            "nome": "origin/grill-tela-historico",
+            "tipo": "remoto"
+          },
+          {
+            "nome": "grill-tela-historico",
+            "tipo": "local"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 3 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:f21f43e",
+        "hash": "f21f43e",
+        "grafo": "*",
+        "antes": [
+          "|/"
+        ],
+        "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+        "refs": [
+          {
+            "nome": "origin/main",
+            "tipo": "remoto"
+          },
+          {
+            "nome": "1.25.0",
+            "tipo": "tag"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 20 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:d5b3517",
+        "hash": "d5b3517",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
+        "refs": [],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 22 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      }
+    ],
+    "worktrees": [],
+    "repositorio": "skills-publico",
+    "branch": {
+      "nome": "main",
+      "upstream": "origin/main",
+      "frenteAtras": "↑2 ↓3",
+      "ferramentas": [
+        {
+          "key": "changes:ir-commit",
+          "rotulo": "Commit",
+          "rodando": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:pull",
+          "rotulo": "Pull…",
+          "rodando": true
+        },
+        {
+          "key": "changes:push",
+          "rotulo": "Push",
+          "rodando": false,
+          "selo": "2"
+        },
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch",
+          "rodando": false
+        },
+        {
+          "key": "changes:nova",
+          "rotulo": "Branch",
+          "rodando": false
+        },
+        {
+          "key": "changes:merge",
+          "rotulo": "Merge",
+          "rodando": false
+        }
+      ],
+      "grupos": [
+        {
+          "key": "changes:grupo:branches",
+          "rotulo": "⎇ Branches",
+          "n": 3,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:tags",
+          "rotulo": "◆ Tags",
+          "n": 2,
+          "aberto": true
+        },
+        {
+          "key": "changes:grupo:remotos",
+          "rotulo": "☁ Remotos",
+          "n": 3,
+          "aberto": false
+        }
+      ],
+      "refs": [
+        {
+          "key": "changes:ref:tag:1.24.0",
+          "nome": "1.24.0",
+          "atual": false
+        },
+        {
+          "key": "changes:ref:tag:1.25.0",
+          "nome": "1.25.0",
+          "atual": false
+        }
+      ]
+    },
+    "filtros": {
+      "todas": {
+        "key": "changes:todas",
+        "rotulo": "Todas as branches",
+        "ligado": false
+      },
+      "busca": {
+        "key": "changes:busca",
+        "valor": "",
+        "placeholder": "buscar na mensagem, no autor ou no hash",
+        "dono": ""
+      }
+    },
+    "grafo": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"140\" viewBox=\"0 0 34 140\"><path d=\"M10 14V42\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 42V70\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 70V98\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 70C24 84 10 84 10 98\" stroke=\"#9ece6a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 98V126\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 126V140\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"5\" fill=\"#1f2335\" stroke=\"#c0caf5\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"42\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"24\" cy=\"70\" r=\"4.5\" fill=\"#9ece6a\"/><circle cx=\"10\" cy=\"98\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"10\" cy=\"126\" r=\"4.5\" fill=\"#7aa2f7\"/></svg>",
+      "arquivo": "grafo-43516ba3.svg",
+      "largura": 34,
+      "linha": 28
+    },
+    "commit": {
+      "hash": "7c1e9d4a0b2c3d4e5f60718293a4b5c6d7e8f901",
+      "pais": "2b80f6a",
+      "autor": "Guilherme Gabriel <guilherme@example.com>",
+      "quando": "há 4 min",
+      "refs": "main",
+      "assunto": "Calcula a visão da aba Changes num lugar só",
+      "corpo": "O desenho do pane e o do herdr-app liam o git cada um do seu jeito; agora os dois leem a mesma visão.",
+      "arquivos": [
+        {
+          "key": "changes:ver-arquivo:hooks/painel/dominio/visao.ts",
+          "caminho": "hooks/painel/dominio/visao.ts",
+          "dir": "hooks/painel/dominio/",
+          "nome": "visao.ts",
+          "marca": "M",
+          "mais": 41,
+          "menos": 12,
+          "aberto": true,
+          "diff": [
+            "diff --git a/hooks/painel/dominio/visao.ts b/hooks/painel/dominio/visao.ts\n--- a/hooks/painel/dominio/visao.ts\n+++ b/hooks/painel/dominio/visao.ts",
+            "@@ -10,2 +10,3 @@\n export type Changes = {\n-  tipo: string\n+  tipo: 'changes'\n+  vista: 'commits' | 'worktrees'\n"
+          ]
+        },
+        {
+          "key": "changes:ver-arquivo:hooks/painel/desenho/aba-changes.ts",
+          "caminho": "hooks/painel/desenho/aba-changes.ts",
+          "dir": "hooks/painel/desenho/",
+          "nome": "aba-changes.ts",
+          "marca": "N",
+          "mais": 86,
+          "menos": 0,
+          "aberto": false
+        }
+      ],
+      "copiar": {
+        "key": "changes:copiar-hash",
+        "rotulo": "Copiar hash"
+      },
+      "desfazer": {
+        "key": "changes:desfazer",
+        "rotulo": "Desfazer o commit"
+      }
+    }
+  }
+}

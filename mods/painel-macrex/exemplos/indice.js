@@ -31,7 +31,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -193,7 +193,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -324,7 +324,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -454,7 +454,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -536,7 +536,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -754,7 +754,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -974,7 +974,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -1220,7 +1220,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -1401,7 +1401,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -1590,7 +1590,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -1800,7 +1800,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -2066,7 +2066,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -2254,7 +2254,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -2447,7 +2447,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -2510,7 +2510,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -2538,8 +2538,13 @@ export default {
       "iaTexto": "escrita pela IA a partir do diff do que vai no commit, no padrão dos últimos commits",
       "emendar": {
         "key": "changes:emendar",
-        "rotulo": "Emendar o último commit",
+        "rotulo": "(squash) Emendar o último commit",
         "ligado": false
+      },
+      "pushDepois": {
+        "key": "changes:push-depois",
+        "rotulo": "Push logo em seguida para origin/main",
+        "ligado": true
       },
       "commit": {
         "key": "changes:commit",
@@ -2549,14 +2554,8 @@ export default {
     "repouso": false,
     "corpo": {
       "tipo": "changes",
-      "vista": "alteracoes",
+      "vista": "arquivos",
       "vistas": [
-        {
-          "key": "changes:vista:alteracoes",
-          "rotulo": "Alterações",
-          "ligada": true,
-          "selo": "6"
-        },
         {
           "key": "changes:vista:historico",
           "rotulo": "Histórico",
@@ -2564,8 +2563,14 @@ export default {
           "selo": "↑2"
         },
         {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": true,
+          "selo": "6"
+        },
+        {
           "key": "changes:vista:arvore",
-          "rotulo": "Árvore",
+          "rotulo": "Files",
           "ligada": false
         },
         {
@@ -2577,7 +2582,7 @@ export default {
       ],
       "secoes": [
         {
-          "titulo": "Vão no commit",
+          "titulo": "No commit",
           "lado": "dentro",
           "n": 2,
           "mais": 85,
@@ -2705,37 +2710,69 @@ export default {
           ]
         }
       ],
-      "porEnviar": [],
-      "enviados": [],
+      "commits": [],
       "worktrees": [],
       "repositorio": "skills-publico",
       "branch": {
         "nome": "main",
         "upstream": "origin/main",
-        "frenteAtras": "↑2 ↓0",
-        "alternar": {
-          "key": "changes:branches",
-          "rotulo": "main"
-        },
-        "aberta": false,
-        "acoes": [
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
           {
-            "key": "changes:fetch",
-            "rotulo": "Fetch"
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "6"
           },
           {
             "key": "changes:pull",
-            "rotulo": "Pull"
+            "rotulo": "Pull",
+            "rodando": false,
+            "selo": "3"
           },
           {
             "key": "changes:push",
-            "rotulo": "Push 2"
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
           },
           {
             "key": "changes:nova",
-            "rotulo": "Nova branch"
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
           }
-        ]
+        ],
+        "grupos": [
+          {
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": false
+          }
+        ],
+        "refs": []
       }
     }
   },
@@ -2769,7 +2806,312 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": null,
+    "repouso": false,
+    "corpo": {
+      "tipo": "changes",
+      "vista": "historico",
+      "vistas": [
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": true,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Files",
+          "ligada": false
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": false,
+          "selo": "0"
+        }
+      ],
+      "secoes": [],
+      "commits": [
+        {
+          "key": "changes:ver:7c1e9d4",
+          "hash": "7c1e9d4",
+          "grafo": "*",
+          "antes": [],
+          "assunto": "Calcula a visão da aba Changes num lugar só",
+          "refs": [
+            {
+              "nome": "main",
+              "tipo": "atual"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 4 min",
+          "head": true,
+          "porEnviar": true,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:2b80f6a",
+          "hash": "2b80f6a",
+          "grafo": "*",
+          "antes": [],
+          "assunto": "Troca a aba Código pela Changes no painel da leva",
+          "refs": [],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 30 min",
+          "head": false,
+          "porEnviar": true,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:a913c0e",
+          "hash": "a913c0e",
+          "grafo": "| *",
+          "antes": [],
+          "assunto": "Testa a grill-tela com o histórico de grills",
+          "refs": [
+            {
+              "nome": "origin/grill-tela-historico",
+              "tipo": "remoto"
+            },
+            {
+              "nome": "grill-tela-historico",
+              "tipo": "local"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 3 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:f21f43e",
+          "hash": "f21f43e",
+          "grafo": "*",
+          "antes": [
+            "|/"
+          ],
+          "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+          "refs": [
+            {
+              "nome": "origin/main",
+              "tipo": "remoto"
+            },
+            {
+              "nome": "1.25.0",
+              "tipo": "tag"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 20 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:d5b3517",
+          "hash": "d5b3517",
+          "grafo": "*",
+          "antes": [],
+          "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
+          "refs": [],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 22 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        }
+      ],
+      "worktrees": [],
+      "repositorio": "skills-publico",
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
+          {
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "6"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull",
+            "rodando": false,
+            "selo": "3"
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
+          }
+        ],
+        "aviso": {
+          "tipo": "ok",
+          "titulo": "Fetch feito",
+          "texto": "From github.com:macrex/skills-publico\n   d5b3517..9a0b1c2  main -> origin/main",
+          "fechar": {
+            "key": "changes:aviso",
+            "rotulo": "Fechar"
+          }
+        },
+        "nova": {
+          "campo": {
+            "key": "changes:nova:nome",
+            "valor": "changes-completo",
+            "placeholder": "nome da branch nova"
+          },
+          "de": "grill-tela-historico",
+          "criar": {
+            "key": "changes:criar",
+            "rotulo": "Criar branch"
+          },
+          "cancelar": {
+            "key": "changes:nova",
+            "rotulo": "Cancelar"
+          }
+        },
+        "grupos": [
+          {
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": true
+          },
+          {
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": false
+          }
+        ],
+        "refs": [
+          {
+            "key": "changes:ref:branch:main",
+            "nome": "main",
+            "atual": true,
+            "texto": "3↓ 2↑"
+          },
+          {
+            "key": "changes:ref:branch:grill-tela-historico",
+            "nome": "grill-tela-historico",
+            "atual": false,
+            "texto": "4↓ 1↑",
+            "menu": [
+              {
+                "key": "changes:checkout:branch:grill-tela-historico",
+                "rotulo": "Checkout de grill-tela-historico"
+              },
+              {
+                "key": "changes:merge-de:grill-tela-historico",
+                "rotulo": "Merge de grill-tela-historico em main"
+              },
+              {
+                "key": "changes:nova-de:grill-tela-historico",
+                "rotulo": "Nova branch a partir de grill-tela-historico"
+              }
+            ]
+          },
+          {
+            "key": "changes:ref:branch:image-preview-linux",
+            "nome": "image-preview-linux",
+            "atual": false,
+            "texto": "12↓"
+          }
+        ]
+      },
+      "filtros": {
+        "todas": {
+          "key": "changes:todas",
+          "rotulo": "Todas as branches",
+          "ligado": false
+        },
+        "busca": {
+          "key": "changes:busca",
+          "valor": "",
+          "placeholder": "buscar na mensagem, no autor ou no hash",
+          "dono": ""
+        }
+      },
+      "grafo": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"140\" viewBox=\"0 0 34 140\"><path d=\"M10 14V42\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 42V70\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 70V98\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 70C24 84 10 84 10 98\" stroke=\"#9ece6a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 98V126\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 126V140\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"5\" fill=\"#1f2335\" stroke=\"#c0caf5\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"42\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"24\" cy=\"70\" r=\"4.5\" fill=\"#9ece6a\"/><circle cx=\"10\" cy=\"98\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"10\" cy=\"126\" r=\"4.5\" fill=\"#7aa2f7\"/></svg>",
+        "arquivo": "grafo-43516ba3.svg",
+        "largura": 34,
+        "linha": 28
+      }
+    }
+  },
+  "changes-conflito": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -2792,7 +3134,12 @@ export default {
       },
       "emendar": {
         "key": "changes:emendar",
-        "rotulo": "Emendar o último commit",
+        "rotulo": "(squash) Emendar o último commit",
+        "ligado": false
+      },
+      "pushDepois": {
+        "key": "changes:push-depois",
+        "rotulo": "Push logo em seguida para origin/main",
         "ligado": false
       },
       "falta": "escreva a mensagem do commit"
@@ -2800,14 +3147,8 @@ export default {
     "repouso": false,
     "corpo": {
       "tipo": "changes",
-      "vista": "alteracoes",
+      "vista": "arquivos",
       "vistas": [
-        {
-          "key": "changes:vista:alteracoes",
-          "rotulo": "Alterações",
-          "ligada": true,
-          "selo": "6"
-        },
         {
           "key": "changes:vista:historico",
           "rotulo": "Histórico",
@@ -2815,8 +3156,14 @@ export default {
           "selo": "↑2"
         },
         {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": true,
+          "selo": "7"
+        },
+        {
           "key": "changes:vista:arvore",
-          "rotulo": "Árvore",
+          "rotulo": "Files",
           "ligada": false
         },
         {
@@ -2828,7 +3175,7 @@ export default {
       ],
       "secoes": [
         {
-          "titulo": "Vão no commit",
+          "titulo": "No commit",
           "lado": "dentro",
           "n": 2,
           "mais": 85,
@@ -2873,9 +3220,9 @@ export default {
         {
           "titulo": "Fora do commit",
           "lado": "fora",
-          "n": 4,
-          "mais": 93,
-          "menos": 3,
+          "n": 5,
+          "mais": 105,
+          "menos": 6,
           "todos": {
             "key": "changes:por-todos",
             "rotulo": "Pôr todos"
@@ -2941,81 +3288,121 @@ export default {
               "key": "changes:abrir:fora:GLOSSARY.md",
               "antes": true,
               "aberto": false
+            },
+            {
+              "caminho": "plugins/image-preview/hooks/image-preview.ts",
+              "lado": "fora",
+              "dir": "plugins/image-preview/hooks/",
+              "nome": "image-preview.ts",
+              "marca": "U",
+              "mais": 12,
+              "menos": 3,
+              "caixa": {
+                "key": "changes:por:plugins/image-preview/hooks/image-preview.ts",
+                "rotulo": "Pôr"
+              },
+              "key": "changes:abrir:fora:plugins/image-preview/hooks/image-preview.ts",
+              "aberto": false
             }
           ]
         }
       ],
-      "porEnviar": [],
-      "enviados": [],
+      "commits": [],
       "worktrees": [],
       "repositorio": "skills-publico",
       "branch": {
         "nome": "main",
         "upstream": "origin/main",
-        "frenteAtras": "↑2 ↓0",
-        "alternar": {
-          "key": "changes:branches",
-          "rotulo": "main"
-        },
-        "aberta": true,
-        "acoes": [
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
           {
-            "key": "changes:fetch",
-            "rotulo": "Fetch"
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "7"
           },
           {
             "key": "changes:pull",
-            "rotulo": "Pull"
+            "rotulo": "Pull",
+            "rodando": false,
+            "selo": "3"
           },
           {
             "key": "changes:push",
-            "rotulo": "Push 2"
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
           }
         ],
-        "nova": {
-          "campo": {
-            "key": "changes:nova:nome",
-            "valor": "changes-completo",
-            "placeholder": "nome da branch nova"
+        "aviso": {
+          "tipo": "erro",
+          "titulo": "Merge com conflito",
+          "texto": "CONFLITO em plugins/image-preview/hooks/image-preview.ts\nResolva o conflito no arquivo e faça o commit, ou desfaça com git merge --abort.",
+          "fechar": {
+            "key": "changes:aviso",
+            "rotulo": "Fechar"
           },
-          "criar": {
-            "key": "changes:criar",
-            "rotulo": "Criar branch"
-          },
-          "cancelar": {
-            "key": "changes:nova",
-            "rotulo": "Cancelar"
+          "ia": {
+            "key": "changes:ia-conflito",
+            "rotulo": "✦ Resolver com IA"
           }
         },
-        "lista": [
+        "grupos": [
           {
-            "nome": "main",
-            "atual": true,
-            "texto": "↑2 · há 6 min"
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": false
           },
           {
-            "nome": "grill-tela-historico",
-            "atual": false,
-            "texto": "↑1 · ↓4 · há 3 dias",
-            "trocar": {
-              "key": "changes:trocar:grill-tela-historico",
-              "rotulo": "Trocar"
-            }
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": false
           },
           {
-            "nome": "image-preview-linux",
-            "atual": false,
-            "texto": "↓12 · há 2 sem",
-            "trocar": {
-              "key": "changes:trocar:image-preview-linux",
-              "rotulo": "Trocar"
-            }
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": true
+          }
+        ],
+        "refs": [
+          {
+            "key": "changes:ref:remoto:origin/grill-tela-historico",
+            "nome": "origin/grill-tela-historico",
+            "atual": false
+          },
+          {
+            "key": "changes:ref:remoto:origin/image-preview-linux",
+            "nome": "origin/image-preview-linux",
+            "atual": false
+          },
+          {
+            "key": "changes:ref:remoto:origin/main",
+            "nome": "origin/main",
+            "atual": false
           }
         ]
       }
     }
   },
-  "changes-historico": {
+  "changes-ia": {
     "v": 1,
     "aba": "codigo",
     "cabecalho": {
@@ -3045,7 +3432,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -3055,25 +3442,12 @@ export default {
         "key": "aba:uso"
       }
     ],
-    "barra": {
-      "tipo": "push",
-      "texto": "2 commits por enviar para origin/main",
-      "push": {
-        "key": "changes:push",
-        "rotulo": "Push 2"
-      }
-    },
+    "barra": null,
     "repouso": false,
     "corpo": {
       "tipo": "changes",
       "vista": "historico",
       "vistas": [
-        {
-          "key": "changes:vista:alteracoes",
-          "rotulo": "Alterações",
-          "ligada": false,
-          "selo": "6"
-        },
         {
           "key": "changes:vista:historico",
           "rotulo": "Histórico",
@@ -3081,8 +3455,14 @@ export default {
           "selo": "↑2"
         },
         {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
           "key": "changes:vista:arvore",
-          "rotulo": "Árvore",
+          "rotulo": "Files",
           "ligada": false
         },
         {
@@ -3093,32 +3473,96 @@ export default {
         }
       ],
       "secoes": [],
-      "porEnviar": [
+      "commits": [
         {
+          "key": "changes:ver:7c1e9d4",
           "hash": "7c1e9d4",
+          "grafo": "*",
+          "antes": [],
           "assunto": "Calcula a visão da aba Changes num lugar só",
+          "refs": [
+            {
+              "nome": "main",
+              "tipo": "atual"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
           "quando": "há 4 min",
-          "desfazer": {
-            "key": "changes:desfazer",
-            "rotulo": "Desfazer o commit"
-          }
+          "head": true,
+          "porEnviar": true,
+          "aberto": false
         },
         {
+          "key": "changes:ver:2b80f6a",
           "hash": "2b80f6a",
+          "grafo": "*",
+          "antes": [],
           "assunto": "Troca a aba Código pela Changes no painel da leva",
-          "quando": "há 30 min"
-        }
-      ],
-      "enviados": [
-        {
-          "hash": "f21f43e",
-          "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
-          "quando": "há 20 h"
+          "refs": [],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 30 min",
+          "head": false,
+          "porEnviar": true,
+          "aberto": false
         },
         {
+          "key": "changes:ver:a913c0e",
+          "hash": "a913c0e",
+          "grafo": "| *",
+          "antes": [],
+          "assunto": "Testa a grill-tela com o histórico de grills",
+          "refs": [
+            {
+              "nome": "origin/grill-tela-historico",
+              "tipo": "remoto"
+            },
+            {
+              "nome": "grill-tela-historico",
+              "tipo": "local"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 3 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:f21f43e",
+          "hash": "f21f43e",
+          "grafo": "*",
+          "antes": [
+            "|/"
+          ],
+          "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+          "refs": [
+            {
+              "nome": "origin/main",
+              "tipo": "remoto"
+            },
+            {
+              "nome": "1.25.0",
+              "tipo": "tag"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 20 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:d5b3517",
           "hash": "d5b3517",
+          "grafo": "*",
+          "antes": [],
           "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
-          "quando": "há 22 h"
+          "refs": [],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 22 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
         }
       ],
       "worktrees": [],
@@ -3126,26 +3570,680 @@ export default {
       "branch": {
         "nome": "main",
         "upstream": "origin/main",
-        "frenteAtras": "↑2 ↓0",
-        "alternar": {
-          "key": "changes:branches",
-          "rotulo": "main"
-        },
-        "aberta": false,
-        "acoes": [
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
           {
-            "key": "changes:fetch",
-            "rotulo": "Fetch"
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "6"
           },
           {
             "key": "changes:pull",
-            "rotulo": "Pull"
+            "rotulo": "Pull",
+            "rodando": false,
+            "selo": "3"
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
           },
           {
             "key": "changes:nova",
-            "rotulo": "Nova branch"
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
+          }
+        ],
+        "aviso": {
+          "tipo": "erro",
+          "titulo": "Merge com conflito",
+          "texto": "CONFLITO em plugins/image-preview/hooks/image-preview.ts",
+          "fechar": {
+            "key": "changes:aviso",
+            "rotulo": "Fechar"
+          },
+          "enviado": {
+            "titulo": "✦ Enviado ao terminal",
+            "texto": "o agente já está resolvendo o conflito; ele mostra os arquivos resolvidos antes do commit do merge",
+            "pedido": "Resolva o conflito do merge de origin/image-preview-linux em main no repositório skills-publico.\nO git parou com conflito em: plugins/image-preview/hooks/image-preview.ts.\nLeia os marcadores <<<<<<< ======= >>>>>>> de cada arquivo e veja o que cada lado mudou (git log --merge -p -- <arquivo>); junte as duas intenções, sem perder nenhuma, rode os testes que cobrem esses arquivos e faça o git add de cada arquivo resolvido.\nNão faça o commit do merge: me mostre os arquivos resolvidos e o porquê de cada escolha antes."
+          }
+        },
+        "merge": {
+          "texto": "Merge em main de",
+          "opcoes": [
+            {
+              "key": "changes:merge-de:grill-tela-historico",
+              "rotulo": "grill-tela-historico"
+            },
+            {
+              "key": "changes:merge-de:image-preview-linux",
+              "rotulo": "image-preview-linux"
+            },
+            {
+              "key": "changes:merge-de:origin/grill-tela-historico",
+              "rotulo": "origin/grill-tela-historico"
+            },
+            {
+              "key": "changes:merge-de:origin/image-preview-linux",
+              "rotulo": "origin/image-preview-linux"
+            },
+            {
+              "key": "changes:merge-de:origin/main",
+              "rotulo": "origin/main"
+            }
+          ],
+          "cancelar": {
+            "key": "changes:merge",
+            "rotulo": "Cancelar"
+          }
+        },
+        "grupos": [
+          {
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": false
+          }
+        ],
+        "refs": []
+      },
+      "filtros": {
+        "todas": {
+          "key": "changes:todas",
+          "rotulo": "Todas as branches",
+          "ligado": false
+        },
+        "busca": {
+          "key": "changes:busca",
+          "valor": "",
+          "placeholder": "buscar na mensagem, no autor ou no hash",
+          "dono": ""
+        }
+      },
+      "grafo": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"140\" viewBox=\"0 0 34 140\"><path d=\"M10 14V42\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 42V70\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 70V98\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 70C24 84 10 84 10 98\" stroke=\"#9ece6a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 98V126\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 126V140\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"5\" fill=\"#1f2335\" stroke=\"#c0caf5\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"42\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"24\" cy=\"70\" r=\"4.5\" fill=\"#9ece6a\"/><circle cx=\"10\" cy=\"98\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"10\" cy=\"126\" r=\"4.5\" fill=\"#7aa2f7\"/></svg>",
+        "arquivo": "grafo-43516ba3.svg",
+        "largura": 34,
+        "linha": 28
+      }
+    }
+  },
+  "changes-files": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Git",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": null,
+    "repouso": false,
+    "corpo": {
+      "tipo": "codigo",
+      "repositorio": "skills-publico",
+      "semGit": false,
+      "alteradosTexto": "6 alterados de 214 arquivos",
+      "mais": 184,
+      "menos": 34,
+      "filtro": {
+        "key": "arvore:filtro",
+        "valor": "",
+        "placeholder": "filtrar pelo caminho"
+      },
+      "soAlterados": {
+        "key": "arvore:alterados",
+        "rotulo": "Só alterados",
+        "ligado": true
+      },
+      "linhas": [
+        {
+          "caminho": ".claude-plugin/",
+          "nome": ".claude-plugin/",
+          "nivel": 0,
+          "pasta": true,
+          "key": "no:.claude-plugin/",
+          "aberta": true
+        },
+        {
+          "caminho": ".claude-plugin/plugin.json",
+          "nome": "plugin.json",
+          "nivel": 1,
+          "pasta": false,
+          "key": "no:.claude-plugin/plugin.json",
+          "marca": "M",
+          "mais": 1,
+          "menos": 1,
+          "aberto": false
+        },
+        {
+          "caminho": "hooks/",
+          "nome": "hooks/",
+          "nivel": 0,
+          "pasta": true,
+          "key": "no:hooks/",
+          "aberta": true
+        },
+        {
+          "caminho": "hooks/painel/",
+          "nome": "painel/",
+          "nivel": 1,
+          "pasta": true,
+          "key": "no:hooks/painel/",
+          "aberta": true
+        },
+        {
+          "caminho": "hooks/painel/desenho/",
+          "nome": "desenho/",
+          "nivel": 2,
+          "pasta": true,
+          "key": "no:hooks/painel/desenho/",
+          "aberta": true
+        },
+        {
+          "caminho": "hooks/painel/desenho/espelho.ts",
+          "nome": "espelho.ts",
+          "nivel": 3,
+          "pasta": false,
+          "key": "no:hooks/painel/desenho/espelho.ts",
+          "marca": "N",
+          "mais": 86,
+          "menos": 0,
+          "aberto": false
+        },
+        {
+          "caminho": "hooks/painel/features/",
+          "nome": "features/",
+          "nivel": 2,
+          "pasta": true,
+          "key": "no:hooks/painel/features/",
+          "aberta": true
+        },
+        {
+          "caminho": "hooks/painel/features/fora-do-pane.ts",
+          "nome": "fora-do-pane.ts",
+          "nivel": 3,
+          "pasta": false,
+          "key": "no:hooks/painel/features/fora-do-pane.ts",
+          "marca": "M",
+          "mais": 41,
+          "menos": 12,
+          "aberto": false
+        },
+        {
+          "caminho": "hooks/painel/features/nucleo.ts",
+          "nome": "nucleo.ts",
+          "nivel": 3,
+          "pasta": false,
+          "key": "no:hooks/painel/features/nucleo.ts",
+          "marca": "M",
+          "mais": 3,
+          "menos": 1,
+          "aberto": false
+        },
+        {
+          "caminho": "hooks/painel/estado.ts",
+          "nome": "estado.ts",
+          "nivel": 2,
+          "pasta": false,
+          "key": "no:hooks/painel/estado.ts",
+          "marca": "M",
+          "mais": 9,
+          "menos": 2,
+          "aberto": false
+        },
+        {
+          "caminho": "hooks/painel.test.ts",
+          "nome": "painel.test.ts",
+          "nivel": 1,
+          "pasta": false,
+          "key": "no:hooks/painel.test.ts",
+          "marca": "M",
+          "mais": 44,
+          "menos": 18,
+          "aberto": false
+        }
+      ],
+      "vistas": [
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": false,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Files",
+          "ligada": true
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": false,
+          "selo": "0"
+        }
+      ],
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
+          {
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "6"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull",
+            "rodando": false,
+            "selo": "3"
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
+          }
+        ],
+        "grupos": [
+          {
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": false
+          }
+        ],
+        "refs": []
+      }
+    }
+  },
+  "changes-commit": {
+    "v": 1,
+    "aba": "codigo",
+    "cabecalho": {
+      "sobre": "Grill",
+      "titulo": "Levar o painel da leva ao herdr-app",
+      "tempo": "3m00s",
+      "fase": {
+        "texto": "grill · concluído",
+        "estado": "fechada"
+      }
+    },
+    "abas": [
+      {
+        "id": "resumo",
+        "nome": "Resumo",
+        "key": "aba:resumo"
+      },
+      {
+        "id": "grill",
+        "nome": "Grill",
+        "key": "aba:grill"
+      },
+      {
+        "id": "execucao",
+        "nome": "Execução",
+        "key": "aba:execucao"
+      },
+      {
+        "id": "codigo",
+        "nome": "Git",
+        "key": "aba:codigo",
+        "selo": "6"
+      },
+      {
+        "id": "uso",
+        "nome": "Uso",
+        "key": "aba:uso"
+      }
+    ],
+    "barra": null,
+    "repouso": false,
+    "corpo": {
+      "tipo": "changes",
+      "vista": "historico",
+      "vistas": [
+        {
+          "key": "changes:vista:historico",
+          "rotulo": "Histórico",
+          "ligada": true,
+          "selo": "↑2"
+        },
+        {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:vista:arvore",
+          "rotulo": "Files",
+          "ligada": false
+        },
+        {
+          "key": "changes:vista:worktrees",
+          "rotulo": "Worktrees",
+          "ligada": false,
+          "selo": "0"
+        }
+      ],
+      "secoes": [],
+      "commits": [
+        {
+          "key": "changes:ver:7c1e9d4",
+          "hash": "7c1e9d4",
+          "grafo": "*",
+          "antes": [],
+          "assunto": "Calcula a visão da aba Changes num lugar só",
+          "refs": [
+            {
+              "nome": "main",
+              "tipo": "atual"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 4 min",
+          "head": true,
+          "porEnviar": true,
+          "aberto": true
+        },
+        {
+          "key": "changes:ver:2b80f6a",
+          "hash": "2b80f6a",
+          "grafo": "*",
+          "antes": [],
+          "assunto": "Troca a aba Código pela Changes no painel da leva",
+          "refs": [],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 30 min",
+          "head": false,
+          "porEnviar": true,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:a913c0e",
+          "hash": "a913c0e",
+          "grafo": "| *",
+          "antes": [],
+          "assunto": "Testa a grill-tela com o histórico de grills",
+          "refs": [
+            {
+              "nome": "origin/grill-tela-historico",
+              "tipo": "remoto"
+            },
+            {
+              "nome": "grill-tela-historico",
+              "tipo": "local"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 3 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:f21f43e",
+          "hash": "f21f43e",
+          "grafo": "*",
+          "antes": [
+            "|/"
+          ],
+          "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+          "refs": [
+            {
+              "nome": "origin/main",
+              "tipo": "remoto"
+            },
+            {
+              "nome": "1.25.0",
+              "tipo": "tag"
+            }
+          ],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 20 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        },
+        {
+          "key": "changes:ver:d5b3517",
+          "hash": "d5b3517",
+          "grafo": "*",
+          "antes": [],
+          "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
+          "refs": [],
+          "autor": "Guilherme Gabriel",
+          "quando": "há 22 h",
+          "head": false,
+          "porEnviar": false,
+          "aberto": false
+        }
+      ],
+      "worktrees": [],
+      "repositorio": "skills-publico",
+      "branch": {
+        "nome": "main",
+        "upstream": "origin/main",
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
+          {
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "6"
+          },
+          {
+            "key": "changes:pull",
+            "rotulo": "Pull…",
+            "rodando": true
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
+          },
+          {
+            "key": "changes:nova",
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
+          }
+        ],
+        "grupos": [
+          {
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": true
+          },
+          {
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": false
+          }
+        ],
+        "refs": [
+          {
+            "key": "changes:ref:tag:1.24.0",
+            "nome": "1.24.0",
+            "atual": false
+          },
+          {
+            "key": "changes:ref:tag:1.25.0",
+            "nome": "1.25.0",
+            "atual": false
           }
         ]
+      },
+      "filtros": {
+        "todas": {
+          "key": "changes:todas",
+          "rotulo": "Todas as branches",
+          "ligado": false
+        },
+        "busca": {
+          "key": "changes:busca",
+          "valor": "",
+          "placeholder": "buscar na mensagem, no autor ou no hash",
+          "dono": ""
+        }
+      },
+      "grafo": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"140\" viewBox=\"0 0 34 140\"><path d=\"M10 14V42\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 42V70\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 70V98\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 70C24 84 10 84 10 98\" stroke=\"#9ece6a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 98V126\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 126V140\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"5\" fill=\"#1f2335\" stroke=\"#c0caf5\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"42\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"24\" cy=\"70\" r=\"4.5\" fill=\"#9ece6a\"/><circle cx=\"10\" cy=\"98\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"10\" cy=\"126\" r=\"4.5\" fill=\"#7aa2f7\"/></svg>",
+        "arquivo": "grafo-43516ba3.svg",
+        "largura": 34,
+        "linha": 28
+      },
+      "commit": {
+        "hash": "7c1e9d4a0b2c3d4e5f60718293a4b5c6d7e8f901",
+        "pais": "2b80f6a",
+        "autor": "Guilherme Gabriel <guilherme@example.com>",
+        "quando": "há 4 min",
+        "refs": "main",
+        "assunto": "Calcula a visão da aba Changes num lugar só",
+        "corpo": "O desenho do pane e o do herdr-app liam o git cada um do seu jeito; agora os dois leem a mesma visão.",
+        "arquivos": [
+          {
+            "key": "changes:ver-arquivo:hooks/painel/dominio/visao.ts",
+            "caminho": "hooks/painel/dominio/visao.ts",
+            "dir": "hooks/painel/dominio/",
+            "nome": "visao.ts",
+            "marca": "M",
+            "mais": 41,
+            "menos": 12,
+            "aberto": true,
+            "diff": [
+              "diff --git a/hooks/painel/dominio/visao.ts b/hooks/painel/dominio/visao.ts\n--- a/hooks/painel/dominio/visao.ts\n+++ b/hooks/painel/dominio/visao.ts",
+              "@@ -10,2 +10,3 @@\n export type Changes = {\n-  tipo: string\n+  tipo: 'changes'\n+  vista: 'commits' | 'worktrees'\n"
+            ]
+          },
+          {
+            "key": "changes:ver-arquivo:hooks/painel/desenho/aba-changes.ts",
+            "caminho": "hooks/painel/desenho/aba-changes.ts",
+            "dir": "hooks/painel/desenho/",
+            "nome": "aba-changes.ts",
+            "marca": "N",
+            "mais": 86,
+            "menos": 0,
+            "aberto": false
+          }
+        ],
+        "copiar": {
+          "key": "changes:copiar-hash",
+          "rotulo": "Copiar hash"
+        },
+        "desfazer": {
+          "key": "changes:desfazer",
+          "rotulo": "Desfazer o commit"
+        }
       }
     }
   },
@@ -3179,7 +4277,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -3189,29 +4287,12 @@ export default {
         "key": "aba:uso"
       }
     ],
-    "barra": {
-      "tipo": "prompt",
-      "texto": "/macrex-skills:faz 2026-11-26 Painel da leva no herdr-app - entendimento do grill",
-      "clear": {
-        "key": "grill:clear",
-        "rotulo": "Clear"
-      },
-      "executar": {
-        "key": "grill:colar",
-        "rotulo": "Executar"
-      }
-    },
+    "barra": null,
     "repouso": false,
     "corpo": {
       "tipo": "changes",
       "vista": "worktrees",
       "vistas": [
-        {
-          "key": "changes:vista:alteracoes",
-          "rotulo": "Alterações",
-          "ligada": false,
-          "selo": "6"
-        },
         {
           "key": "changes:vista:historico",
           "rotulo": "Histórico",
@@ -3219,8 +4300,14 @@ export default {
           "selo": "↑2"
         },
         {
+          "key": "changes:vista:arquivos",
+          "rotulo": "Arquivos",
+          "ligada": false,
+          "selo": "6"
+        },
+        {
           "key": "changes:vista:arvore",
-          "rotulo": "Árvore",
+          "rotulo": "Files",
           "ligada": false
         },
         {
@@ -3230,10 +4317,8 @@ export default {
           "selo": "3"
         }
       ],
-      "atualizando": "atualizando do git…",
       "secoes": [],
-      "porEnviar": [],
-      "enviados": [],
+      "commits": [],
       "worktrees": [
         {
           "nome": "principal",
@@ -3296,26 +4381,63 @@ export default {
       "branch": {
         "nome": "main",
         "upstream": "origin/main",
-        "frenteAtras": "↑2 ↓0",
-        "alternar": {
-          "key": "changes:branches",
-          "rotulo": "main"
-        },
-        "aberta": false,
-        "acoes": [
+        "frenteAtras": "↑2 ↓3",
+        "ferramentas": [
           {
-            "key": "changes:fetch",
-            "rotulo": "Fetch"
+            "key": "changes:ir-commit",
+            "rotulo": "Commit",
+            "rodando": false,
+            "selo": "6"
           },
           {
             "key": "changes:pull",
-            "rotulo": "Pull"
+            "rotulo": "Pull",
+            "rodando": false,
+            "selo": "3"
+          },
+          {
+            "key": "changes:push",
+            "rotulo": "Push",
+            "rodando": false,
+            "selo": "2"
+          },
+          {
+            "key": "changes:fetch",
+            "rotulo": "Fetch",
+            "rodando": false
           },
           {
             "key": "changes:nova",
-            "rotulo": "Nova branch"
+            "rotulo": "Branch",
+            "rodando": false
+          },
+          {
+            "key": "changes:merge",
+            "rotulo": "Merge",
+            "rodando": false
           }
-        ]
+        ],
+        "grupos": [
+          {
+            "key": "changes:grupo:branches",
+            "rotulo": "⎇ Branches",
+            "n": 3,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:tags",
+            "rotulo": "◆ Tags",
+            "n": 2,
+            "aberto": false
+          },
+          {
+            "key": "changes:grupo:remotos",
+            "rotulo": "☁ Remotos",
+            "n": 3,
+            "aberto": false
+          }
+        ],
+        "refs": []
       }
     }
   },
@@ -3350,7 +4472,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -3488,7 +4610,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -3620,7 +4742,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -3778,7 +4900,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -3930,7 +5052,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {
@@ -4054,7 +5176,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo",
         "selo": "6"
       },
@@ -4210,7 +5332,7 @@ export default {
       },
       {
         "id": "codigo",
-        "nome": "Changes",
+        "nome": "Git",
         "key": "aba:codigo"
       },
       {

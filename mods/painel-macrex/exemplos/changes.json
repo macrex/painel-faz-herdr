@@ -28,7 +28,7 @@
     },
     {
       "id": "codigo",
-      "nome": "Changes",
+      "nome": "Git",
       "key": "aba:codigo",
       "selo": "6"
     },
@@ -56,8 +56,13 @@
     "iaTexto": "escrita pela IA a partir do diff do que vai no commit, no padrão dos últimos commits",
     "emendar": {
       "key": "changes:emendar",
-      "rotulo": "Emendar o último commit",
+      "rotulo": "(squash) Emendar o último commit",
       "ligado": false
+    },
+    "pushDepois": {
+      "key": "changes:push-depois",
+      "rotulo": "Push logo em seguida para origin/main",
+      "ligado": true
     },
     "commit": {
       "key": "changes:commit",
@@ -67,14 +72,8 @@
   "repouso": false,
   "corpo": {
     "tipo": "changes",
-    "vista": "alteracoes",
+    "vista": "arquivos",
     "vistas": [
-      {
-        "key": "changes:vista:alteracoes",
-        "rotulo": "Alterações",
-        "ligada": true,
-        "selo": "6"
-      },
       {
         "key": "changes:vista:historico",
         "rotulo": "Histórico",
@@ -82,8 +81,14 @@
         "selo": "↑2"
       },
       {
+        "key": "changes:vista:arquivos",
+        "rotulo": "Arquivos",
+        "ligada": true,
+        "selo": "6"
+      },
+      {
         "key": "changes:vista:arvore",
-        "rotulo": "Árvore",
+        "rotulo": "Files",
         "ligada": false
       },
       {
@@ -95,7 +100,7 @@
     ],
     "secoes": [
       {
-        "titulo": "Vão no commit",
+        "titulo": "No commit",
         "lado": "dentro",
         "n": 2,
         "mais": 85,
@@ -223,37 +228,69 @@
         ]
       }
     ],
-    "porEnviar": [],
-    "enviados": [],
+    "commits": [],
     "worktrees": [],
     "repositorio": "skills-publico",
     "branch": {
       "nome": "main",
       "upstream": "origin/main",
-      "frenteAtras": "↑2 ↓0",
-      "alternar": {
-        "key": "changes:branches",
-        "rotulo": "main"
-      },
-      "aberta": false,
-      "acoes": [
+      "frenteAtras": "↑2 ↓3",
+      "ferramentas": [
         {
-          "key": "changes:fetch",
-          "rotulo": "Fetch"
+          "key": "changes:ir-commit",
+          "rotulo": "Commit",
+          "rodando": false,
+          "selo": "6"
         },
         {
           "key": "changes:pull",
-          "rotulo": "Pull"
+          "rotulo": "Pull",
+          "rodando": false,
+          "selo": "3"
         },
         {
           "key": "changes:push",
-          "rotulo": "Push 2"
+          "rotulo": "Push",
+          "rodando": false,
+          "selo": "2"
+        },
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch",
+          "rodando": false
         },
         {
           "key": "changes:nova",
-          "rotulo": "Nova branch"
+          "rotulo": "Branch",
+          "rodando": false
+        },
+        {
+          "key": "changes:merge",
+          "rotulo": "Merge",
+          "rodando": false
         }
-      ]
+      ],
+      "grupos": [
+        {
+          "key": "changes:grupo:branches",
+          "rotulo": "⎇ Branches",
+          "n": 3,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:tags",
+          "rotulo": "◆ Tags",
+          "n": 2,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:remotos",
+          "rotulo": "☁ Remotos",
+          "n": 3,
+          "aberto": false
+        }
+      ],
+      "refs": []
     }
   }
 }

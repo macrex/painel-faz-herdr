@@ -1,0 +1,290 @@
+{
+  "v": 1,
+  "aba": "codigo",
+  "cabecalho": {
+    "sobre": "Grill",
+    "titulo": "Levar o painel da leva ao herdr-app",
+    "tempo": "3m00s",
+    "fase": {
+      "texto": "grill · concluído",
+      "estado": "fechada"
+    }
+  },
+  "abas": [
+    {
+      "id": "resumo",
+      "nome": "Resumo",
+      "key": "aba:resumo"
+    },
+    {
+      "id": "grill",
+      "nome": "Grill",
+      "key": "aba:grill"
+    },
+    {
+      "id": "execucao",
+      "nome": "Execução",
+      "key": "aba:execucao"
+    },
+    {
+      "id": "codigo",
+      "nome": "Git",
+      "key": "aba:codigo",
+      "selo": "6"
+    },
+    {
+      "id": "uso",
+      "nome": "Uso",
+      "key": "aba:uso"
+    }
+  ],
+  "barra": null,
+  "repouso": false,
+  "corpo": {
+    "tipo": "changes",
+    "vista": "historico",
+    "vistas": [
+      {
+        "key": "changes:vista:historico",
+        "rotulo": "Histórico",
+        "ligada": true,
+        "selo": "↑2"
+      },
+      {
+        "key": "changes:vista:arquivos",
+        "rotulo": "Arquivos",
+        "ligada": false,
+        "selo": "6"
+      },
+      {
+        "key": "changes:vista:arvore",
+        "rotulo": "Files",
+        "ligada": false
+      },
+      {
+        "key": "changes:vista:worktrees",
+        "rotulo": "Worktrees",
+        "ligada": false,
+        "selo": "0"
+      }
+    ],
+    "secoes": [],
+    "commits": [
+      {
+        "key": "changes:ver:7c1e9d4",
+        "hash": "7c1e9d4",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Calcula a visão da aba Changes num lugar só",
+        "refs": [
+          {
+            "nome": "main",
+            "tipo": "atual"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 4 min",
+        "head": true,
+        "porEnviar": true,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:2b80f6a",
+        "hash": "2b80f6a",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Troca a aba Código pela Changes no painel da leva",
+        "refs": [],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 30 min",
+        "head": false,
+        "porEnviar": true,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:a913c0e",
+        "hash": "a913c0e",
+        "grafo": "| *",
+        "antes": [],
+        "assunto": "Testa a grill-tela com o histórico de grills",
+        "refs": [
+          {
+            "nome": "origin/grill-tela-historico",
+            "tipo": "remoto"
+          },
+          {
+            "nome": "grill-tela-historico",
+            "tipo": "local"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 3 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:f21f43e",
+        "hash": "f21f43e",
+        "grafo": "*",
+        "antes": [
+          "|/"
+        ],
+        "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+        "refs": [
+          {
+            "nome": "origin/main",
+            "tipo": "remoto"
+          },
+          {
+            "nome": "1.25.0",
+            "tipo": "tag"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 20 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:d5b3517",
+        "hash": "d5b3517",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
+        "refs": [],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 22 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      }
+    ],
+    "worktrees": [],
+    "repositorio": "skills-publico",
+    "branch": {
+      "nome": "main",
+      "upstream": "origin/main",
+      "frenteAtras": "↑2 ↓3",
+      "ferramentas": [
+        {
+          "key": "changes:ir-commit",
+          "rotulo": "Commit",
+          "rodando": false,
+          "selo": "6"
+        },
+        {
+          "key": "changes:pull",
+          "rotulo": "Pull",
+          "rodando": false,
+          "selo": "3"
+        },
+        {
+          "key": "changes:push",
+          "rotulo": "Push",
+          "rodando": false,
+          "selo": "2"
+        },
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch",
+          "rodando": false
+        },
+        {
+          "key": "changes:nova",
+          "rotulo": "Branch",
+          "rodando": false
+        },
+        {
+          "key": "changes:merge",
+          "rotulo": "Merge",
+          "rodando": false
+        }
+      ],
+      "aviso": {
+        "tipo": "erro",
+        "titulo": "Merge com conflito",
+        "texto": "CONFLITO em plugins/image-preview/hooks/image-preview.ts",
+        "fechar": {
+          "key": "changes:aviso",
+          "rotulo": "Fechar"
+        },
+        "enviado": {
+          "titulo": "✦ Enviado ao terminal",
+          "texto": "o agente já está resolvendo o conflito; ele mostra os arquivos resolvidos antes do commit do merge",
+          "pedido": "Resolva o conflito do merge de origin/image-preview-linux em main no repositório skills-publico.\nO git parou com conflito em: plugins/image-preview/hooks/image-preview.ts.\nLeia os marcadores <<<<<<< ======= >>>>>>> de cada arquivo e veja o que cada lado mudou (git log --merge -p -- <arquivo>); junte as duas intenções, sem perder nenhuma, rode os testes que cobrem esses arquivos e faça o git add de cada arquivo resolvido.\nNão faça o commit do merge: me mostre os arquivos resolvidos e o porquê de cada escolha antes."
+        }
+      },
+      "merge": {
+        "texto": "Merge em main de",
+        "opcoes": [
+          {
+            "key": "changes:merge-de:grill-tela-historico",
+            "rotulo": "grill-tela-historico"
+          },
+          {
+            "key": "changes:merge-de:image-preview-linux",
+            "rotulo": "image-preview-linux"
+          },
+          {
+            "key": "changes:merge-de:origin/grill-tela-historico",
+            "rotulo": "origin/grill-tela-historico"
+          },
+          {
+            "key": "changes:merge-de:origin/image-preview-linux",
+            "rotulo": "origin/image-preview-linux"
+          },
+          {
+            "key": "changes:merge-de:origin/main",
+            "rotulo": "origin/main"
+          }
+        ],
+        "cancelar": {
+          "key": "changes:merge",
+          "rotulo": "Cancelar"
+        }
+      },
+      "grupos": [
+        {
+          "key": "changes:grupo:branches",
+          "rotulo": "⎇ Branches",
+          "n": 3,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:tags",
+          "rotulo": "◆ Tags",
+          "n": 2,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:remotos",
+          "rotulo": "☁ Remotos",
+          "n": 3,
+          "aberto": false
+        }
+      ],
+      "refs": []
+    },
+    "filtros": {
+      "todas": {
+        "key": "changes:todas",
+        "rotulo": "Todas as branches",
+        "ligado": false
+      },
+      "busca": {
+        "key": "changes:busca",
+        "valor": "",
+        "placeholder": "buscar na mensagem, no autor ou no hash",
+        "dono": ""
+      }
+    },
+    "grafo": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"140\" viewBox=\"0 0 34 140\"><path d=\"M10 14V42\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 42V70\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 70V98\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 70C24 84 10 84 10 98\" stroke=\"#9ece6a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 98V126\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 126V140\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"5\" fill=\"#1f2335\" stroke=\"#c0caf5\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"42\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"24\" cy=\"70\" r=\"4.5\" fill=\"#9ece6a\"/><circle cx=\"10\" cy=\"98\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"10\" cy=\"126\" r=\"4.5\" fill=\"#7aa2f7\"/></svg>",
+      "arquivo": "grafo-43516ba3.svg",
+      "largura": 34,
+      "linha": 28
+    }
+  }
+}

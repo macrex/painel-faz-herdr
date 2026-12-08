@@ -28,7 +28,7 @@
     },
     {
       "id": "codigo",
-      "nome": "Changes",
+      "nome": "Git",
       "key": "aba:codigo",
       "selo": "6"
     },
@@ -38,44 +38,27 @@
       "key": "aba:uso"
     }
   ],
-  "barra": {
-    "tipo": "commit",
-    "mensagem": {
-      "key": "changes:mensagem",
-      "valor": "",
-      "placeholder": "mensagem do commit: o que muda e por quê"
-    },
-    "ia": {
-      "key": "changes:ia",
-      "rotulo": "Escrever com IA"
-    },
-    "emendar": {
-      "key": "changes:emendar",
-      "rotulo": "Emendar o último commit",
-      "ligado": false
-    },
-    "falta": "escreva a mensagem do commit"
-  },
+  "barra": null,
   "repouso": false,
   "corpo": {
     "tipo": "changes",
-    "vista": "alteracoes",
+    "vista": "historico",
     "vistas": [
-      {
-        "key": "changes:vista:alteracoes",
-        "rotulo": "Alterações",
-        "ligada": true,
-        "selo": "6"
-      },
       {
         "key": "changes:vista:historico",
         "rotulo": "Histórico",
-        "ligada": false,
+        "ligada": true,
         "selo": "↑2"
       },
       {
+        "key": "changes:vista:arquivos",
+        "rotulo": "Arquivos",
+        "ligada": false,
+        "selo": "6"
+      },
+      {
         "key": "changes:vista:arvore",
-        "rotulo": "Árvore",
+        "rotulo": "Files",
         "ligada": false
       },
       {
@@ -85,158 +68,156 @@
         "selo": "0"
       }
     ],
-    "secoes": [
+    "secoes": [],
+    "commits": [
       {
-        "titulo": "Vão no commit",
-        "lado": "dentro",
-        "n": 2,
-        "mais": 85,
-        "menos": 30,
-        "todos": {
-          "key": "changes:tirar-todos",
-          "rotulo": "Tirar todos"
-        },
-        "arquivos": [
+        "key": "changes:ver:7c1e9d4",
+        "hash": "7c1e9d4",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Calcula a visão da aba Changes num lugar só",
+        "refs": [
           {
-            "caminho": "hooks/painel/dominio/visao.ts",
-            "lado": "dentro",
-            "dir": "hooks/painel/dominio/",
-            "nome": "visao.ts",
-            "marca": "M",
-            "mais": 41,
-            "menos": 12,
-            "caixa": {
-              "key": "changes:tirar:hooks/painel/dominio/visao.ts",
-              "rotulo": "Tirar"
-            },
-            "key": "changes:abrir:dentro:hooks/painel/dominio/visao.ts",
-            "aberto": false
-          },
-          {
-            "caminho": "hooks/visao.test.ts",
-            "lado": "dentro",
-            "dir": "hooks/",
-            "nome": "visao.test.ts",
-            "marca": "M",
-            "mais": 44,
-            "menos": 18,
-            "caixa": {
-              "key": "changes:tirar:hooks/visao.test.ts",
-              "rotulo": "Tirar"
-            },
-            "key": "changes:abrir:dentro:hooks/visao.test.ts",
-            "aberto": false
+            "nome": "main",
+            "tipo": "atual"
           }
-        ]
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 4 min",
+        "head": true,
+        "porEnviar": true,
+        "aberto": false
       },
       {
-        "titulo": "Fora do commit",
-        "lado": "fora",
-        "n": 4,
-        "mais": 93,
-        "menos": 3,
-        "todos": {
-          "key": "changes:por-todos",
-          "rotulo": "Pôr todos"
-        },
-        "arquivos": [
+        "key": "changes:ver:2b80f6a",
+        "hash": "2b80f6a",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Troca a aba Código pela Changes no painel da leva",
+        "refs": [],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 30 min",
+        "head": false,
+        "porEnviar": true,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:a913c0e",
+        "hash": "a913c0e",
+        "grafo": "| *",
+        "antes": [],
+        "assunto": "Testa a grill-tela com o histórico de grills",
+        "refs": [
           {
-            "caminho": "hooks/painel/desenho/aba-changes.ts",
-            "lado": "fora",
-            "dir": "hooks/painel/desenho/",
-            "nome": "aba-changes.ts",
-            "marca": "N",
-            "mais": 86,
-            "menos": 0,
-            "caixa": {
-              "key": "changes:por:hooks/painel/desenho/aba-changes.ts",
-              "rotulo": "Pôr"
-            },
-            "key": "changes:abrir:fora:hooks/painel/desenho/aba-changes.ts",
-            "aberto": false
+            "nome": "origin/grill-tela-historico",
+            "tipo": "remoto"
           },
           {
-            "caminho": "hooks/painel/features/nucleo.ts",
-            "lado": "fora",
-            "dir": "hooks/painel/features/",
-            "nome": "nucleo.ts",
-            "marca": "M",
-            "mais": 3,
-            "menos": 1,
-            "caixa": {
-              "key": "changes:por:hooks/painel/features/nucleo.ts",
-              "rotulo": "Pôr"
-            },
-            "key": "changes:abrir:fora:hooks/painel/features/nucleo.ts",
-            "aberto": false
-          },
-          {
-            "caminho": ".claude-plugin/plugin.json",
-            "lado": "fora",
-            "dir": ".claude-plugin/",
-            "nome": "plugin.json",
-            "marca": "M",
-            "mais": 1,
-            "menos": 1,
-            "caixa": {
-              "key": "changes:por:.claude-plugin/plugin.json",
-              "rotulo": "Pôr"
-            },
-            "key": "changes:abrir:fora:.claude-plugin/plugin.json",
-            "aberto": false
-          },
-          {
-            "caminho": "GLOSSARY.md",
-            "lado": "fora",
-            "dir": "",
-            "nome": "GLOSSARY.md",
-            "marca": "M",
-            "mais": 3,
-            "menos": 1,
-            "caixa": {
-              "key": "changes:por:GLOSSARY.md",
-              "rotulo": "Pôr"
-            },
-            "key": "changes:abrir:fora:GLOSSARY.md",
-            "antes": true,
-            "aberto": false
+            "nome": "grill-tela-historico",
+            "tipo": "local"
           }
-        ]
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 3 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:f21f43e",
+        "hash": "f21f43e",
+        "grafo": "*",
+        "antes": [
+          "|/"
+        ],
+        "assunto": "Leva ao glossário a barra de ação e as cinco abas do painel da leva",
+        "refs": [
+          {
+            "nome": "origin/main",
+            "tipo": "remoto"
+          },
+          {
+            "nome": "1.25.0",
+            "tipo": "tag"
+          }
+        ],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 20 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
+      },
+      {
+        "key": "changes:ver:d5b3517",
+        "hash": "d5b3517",
+        "grafo": "*",
+        "antes": [],
+        "assunto": "Reorganiza o painel da leva em cinco abas, com o Resumo numa tela e a barra de ação",
+        "refs": [],
+        "autor": "Guilherme Gabriel",
+        "quando": "há 22 h",
+        "head": false,
+        "porEnviar": false,
+        "aberto": false
       }
     ],
-    "porEnviar": [],
-    "enviados": [],
     "worktrees": [],
     "repositorio": "skills-publico",
     "branch": {
       "nome": "main",
       "upstream": "origin/main",
-      "frenteAtras": "↑2 ↓0",
-      "alternar": {
-        "key": "changes:branches",
-        "rotulo": "main"
-      },
-      "aberta": true,
-      "acoes": [
+      "frenteAtras": "↑2 ↓3",
+      "ferramentas": [
         {
-          "key": "changes:fetch",
-          "rotulo": "Fetch"
+          "key": "changes:ir-commit",
+          "rotulo": "Commit",
+          "rodando": false,
+          "selo": "6"
         },
         {
           "key": "changes:pull",
-          "rotulo": "Pull"
+          "rotulo": "Pull",
+          "rodando": false,
+          "selo": "3"
         },
         {
           "key": "changes:push",
-          "rotulo": "Push 2"
+          "rotulo": "Push",
+          "rodando": false,
+          "selo": "2"
+        },
+        {
+          "key": "changes:fetch",
+          "rotulo": "Fetch",
+          "rodando": false
+        },
+        {
+          "key": "changes:nova",
+          "rotulo": "Branch",
+          "rodando": false
+        },
+        {
+          "key": "changes:merge",
+          "rotulo": "Merge",
+          "rodando": false
         }
       ],
+      "aviso": {
+        "tipo": "ok",
+        "titulo": "Fetch feito",
+        "texto": "From github.com:macrex/skills-publico\n   d5b3517..9a0b1c2  main -> origin/main",
+        "fechar": {
+          "key": "changes:aviso",
+          "rotulo": "Fechar"
+        }
+      },
       "nova": {
         "campo": {
           "key": "changes:nova:nome",
           "valor": "changes-completo",
           "placeholder": "nome da branch nova"
         },
+        "de": "grill-tela-historico",
         "criar": {
           "key": "changes:criar",
           "rotulo": "Criar branch"
@@ -246,31 +227,79 @@
           "rotulo": "Cancelar"
         }
       },
-      "lista": [
+      "grupos": [
         {
+          "key": "changes:grupo:branches",
+          "rotulo": "⎇ Branches",
+          "n": 3,
+          "aberto": true
+        },
+        {
+          "key": "changes:grupo:tags",
+          "rotulo": "◆ Tags",
+          "n": 2,
+          "aberto": false
+        },
+        {
+          "key": "changes:grupo:remotos",
+          "rotulo": "☁ Remotos",
+          "n": 3,
+          "aberto": false
+        }
+      ],
+      "refs": [
+        {
+          "key": "changes:ref:branch:main",
           "nome": "main",
           "atual": true,
-          "texto": "↑2 · há 6 min"
+          "texto": "3↓ 2↑"
         },
         {
+          "key": "changes:ref:branch:grill-tela-historico",
           "nome": "grill-tela-historico",
           "atual": false,
-          "texto": "↑1 · ↓4 · há 3 dias",
-          "trocar": {
-            "key": "changes:trocar:grill-tela-historico",
-            "rotulo": "Trocar"
-          }
+          "texto": "4↓ 1↑",
+          "menu": [
+            {
+              "key": "changes:checkout:branch:grill-tela-historico",
+              "rotulo": "Checkout de grill-tela-historico"
+            },
+            {
+              "key": "changes:merge-de:grill-tela-historico",
+              "rotulo": "Merge de grill-tela-historico em main"
+            },
+            {
+              "key": "changes:nova-de:grill-tela-historico",
+              "rotulo": "Nova branch a partir de grill-tela-historico"
+            }
+          ]
         },
         {
+          "key": "changes:ref:branch:image-preview-linux",
           "nome": "image-preview-linux",
           "atual": false,
-          "texto": "↓12 · há 2 sem",
-          "trocar": {
-            "key": "changes:trocar:image-preview-linux",
-            "rotulo": "Trocar"
-          }
+          "texto": "12↓"
         }
       ]
+    },
+    "filtros": {
+      "todas": {
+        "key": "changes:todas",
+        "rotulo": "Todas as branches",
+        "ligado": false
+      },
+      "busca": {
+        "key": "changes:busca",
+        "valor": "",
+        "placeholder": "buscar na mensagem, no autor ou no hash",
+        "dono": ""
+      }
+    },
+    "grafo": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"140\" viewBox=\"0 0 34 140\"><path d=\"M10 14V42\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 42V70\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 70V98\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 70C24 84 10 84 10 98\" stroke=\"#9ece6a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 98V126\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 126V140\" stroke=\"#7aa2f7\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"5\" fill=\"#1f2335\" stroke=\"#c0caf5\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"42\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"24\" cy=\"70\" r=\"4.5\" fill=\"#9ece6a\"/><circle cx=\"10\" cy=\"98\" r=\"4.5\" fill=\"#7aa2f7\"/><circle cx=\"10\" cy=\"126\" r=\"4.5\" fill=\"#7aa2f7\"/></svg>",
+      "arquivo": "grafo-43516ba3.svg",
+      "largura": 34,
+      "linha": 28
     }
   }
 }

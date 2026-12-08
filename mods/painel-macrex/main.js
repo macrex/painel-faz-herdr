@@ -58,8 +58,15 @@ const doEstado = (estado) => DO_TICKET[estado] ?? DO_TICKET.pendente;
 const ICONES = { check: "workspace-chrome/check", seta: "workspace-chrome/chevron-right", baixo: "workspace-chrome/chevron-down", relogio: "workspace-chrome/clock",
   documento: "workspace-chrome/file-text", pasta: "workspace-chrome/folder", lupa: "workspace-chrome/search", traco: "workspace-chrome/minus",
   branch: "workspace-chrome/git-branch", mais: "workspace-chrome/plus",
-  alerta: `${ESTE}/alerta`, fora: `${ESTE}/fora`, copiar: `${ESTE}/copiar`, desfazer: `${ESTE}/desfazer` };
+  alerta: `${ESTE}/alerta`, fora: `${ESTE}/fora`, copiar: `${ESTE}/copiar`, desfazer: `${ESTE}/desfazer`,
+  "git-commit": `${ESTE}/git-commit`, "git-pull": `${ESTE}/git-pull`, "git-push": `${ESTE}/git-push`, "git-fetch": `${ESTE}/git-fetch`, "git-branch": `${ESTE}/git-branch`, "git-merge": `${ESTE}/git-merge` };
 const icone = (nome, tam, c) => svg(`mods/${ICONES[nome]}.svg`).size(tam).flex_none().text_color(c);
+// o ícone de cada ação da barra do Git, e a cor do Resolver com IA
+const ICONE_DO_GIT = { "changes:ir-commit": "git-commit", "changes:pull": "git-pull", "changes:push": "git-push", "changes:fetch": "git-fetch", "changes:nova": "git-branch", "changes:merge": "git-merge" };
+const ROXO = "#bb9af7";
+// as raias do grafo do Histórico, uma cor por coluna como no git log --graph --color, e o selo de cada tipo de ref
+const CORES_DAS_RAIAS = [AZUL, VERDE, LARANJA, ROXO, AMARELO, "#7dcfff", VERMELHO];
+const COR_DO_REF = { atual: VERDE, local: AZUL, remoto: ROXO, tag: AMARELO };
 // a marca redonda do que está em curso
 const ponto = (c, tam = 8) => div().size(tam).flex_none().rounded_full().bg(c);
 // uma pílula de estado: o texto na cor sobre a mesma cor a 18%, com um ícone na frente se vier
@@ -141,7 +148,7 @@ export default class PainelMacrex extends View {
     // podem estar na tela juntos, e o InputState so nasce no init. Os do grill no painel (a resposta
     // própria, a nota e a mensagem à parte da rodada, e o ajuste da tela final) são fixos: a questão é
     // uma por vez, e o valor deles troca com o dono que a visão manda
-    this.campos = new Map(["changes:mensagem", "changes:nova:nome", "rodada:propria", "rodada:nota", "rodada:texto", "final:ajuste"].map((key) => {
+    this.campos = new Map(["changes:mensagem", "changes:nova:nome", "changes:busca", "rodada:propria", "rodada:nota", "rodada:texto", "final:ajuste"].map((key) => {
       const estado = InputState.new({ placeholder: "" });
       const c = { estado, avisado: null, dono: undefined, digitouEm: 0 };
       estado.on("change", (_e, cx) => {
@@ -541,7 +548,8 @@ export default class PainelMacrex extends View {
         b.mais > 0 && pilula(`+${b.mais}`, APAGADO),
         b.parar && this.botao(b.parar, { h: 30, c, borda: c, marca: div().size(8).flex_none().rounded(2).bg(c) })),
       cpv: () => comMarca(icone("alerta", 16, AMARELO).mt(1)),
-      // a mensagem do commit: o campo, a IA (Refazer e Mais curta depois dela), o Emendar e o Commit cheio
+      // a mensagem do commit: o campo, a IA (Refazer e Mais curta depois dela), o Emendar, o Push logo
+      // em seguida e o Commit cheio
       commit: () => [
         h_flex().flex_wrap().items_center().gap(8)
           .child(rotulo("Mensagem do commit").flex_1())
@@ -550,8 +558,8 @@ export default class PainelMacrex extends View {
         this.caixa(b.mensagem, { mono: true, borda: b.iaTexto ? LARANJA : TRILHO }),
         ...(b.iaTexto ? [div().text_size(12).text_color(APAGADO).child(b.iaTexto)] : []),
         h_flex().flex_wrap().items_center().gap(8)
-          .when(Boolean(b.emendar), (el) => el.child(this.botao(b.emendar, { c: b.emendar.ligado ? TEXTO : APAGADO, borda: b.emendar.ligado ? AZUL : TRILHO, marca: b.emendar.ligado && icone("check", 12, AZUL) })
-            .when(b.emendar.ligado, (e) => e.bg(`${AZUL}24`).font_semibold())))
+          .children([b.emendar, b.pushDepois].filter(Boolean).map((a) => this.botao(a, { c: a.ligado ? TEXTO : APAGADO, borda: a.ligado ? AZUL : TRILHO, marca: a.ligado && icone("check", 12, AZUL) })
+            .when(a.ligado, (e) => e.bg(`${AZUL}24`).font_semibold())))
           .when(Boolean(b.commit), (el) => el.child(this.botao(b.commit, { h: 36, cheio: true }).flex_1()))
           .when(Boolean(b.falta), (el) => el.child(div().flex_1().h(36).flex().items_center().justify_center().rounded(8).border_1().border_color(TRILHO).text_color(APAGADO).text_size(12).child(b.falta))),
       ],
@@ -908,7 +916,7 @@ export default class PainelMacrex extends View {
   // embaixo dele, em mono
   abaCodigo(c) {
     // a Árvore da aba Changes, com a troca de vista em cima; na leva em curso, o porquê do Changes travado
-    const topo = c.vistas ? this.vistas(c.vistas, c.atualizando)
+    const topo = c.vistas ? this.comTopo(c.branch, this.vistas(c.vistas, c.atualizando))
       : c.travada ? h_flex().id("pm-travada").gap(8).items_start().p(10).rounded(8).border_1().border_color(`${AMARELO}73`).bg(`${AMARELO}14`)
         .child(icone("alerta", 14, AMARELO).mt(2)).child(div().flex_1().min_w(0).text_size(12).child(c.travada))
       : null;
@@ -971,33 +979,90 @@ export default class PainelMacrex extends View {
       .when(c.linhas.length > 0, (el) => el.child(bloco("pm-arvore").p(6).children(c.linhas.map(linha))));
   }
 
-  // a Changes nas Alterações e no Histórico: a troca de vista; o bloco do branch, com a lista dos
-  // locais, as ações e o Nova branch; um bloco por lado do commit, cada arquivo com a caixa, o nome que
-  // abre o diff embaixo dele, as linhas e a marca; no Histórico, os por enviar e os já na origem
+  // as abas da aba Git, com o topo do Git em cima e os grupos de refs embaixo
+  comTopo(b, vistas) {
+    if (!b) return vistas;
+    // o plugin anterior à barra de ações manda o branch com as ações soltas
+    if (!b.ferramentas) return v_flex().gap(10).child(vistas).child(h_flex().flex_wrap().gap(6).children((b.acoes ?? []).map((a) => this.botao(a, { h: 30 }))));
+    return v_flex().gap(10).child(this.topoDoGit(b)).child(vistas).child(this.refsDoGit(b));
+  }
+
+  // o topo da aba Git, em todas as abas dela: a barra de ações, cada uma com o ícone, o rótulo e o selo
+  // do que há por commitar, baixar e enviar (a que roda leva o ponto azul), e o branch com o upstream à
+  // direita; o aviso da última ação, verde ou vermelho com a mensagem do git (o conflito do merge traz o
+  // Resolver com IA, e o pedido enviado fica embaixo, recolhido atrás do Ver o que foi enviado); a
+  // branch nova, com a origem; e a escolha do merge
+  topoDoGit(b) {
+    const ferramenta = (f) => v_flex().id(f.key).relative().w(62).h(52).gap(3).items_center().justify_center().rounded(8).cursor_pointer()
+      .text_size(11.5).text_color(f.rodando ? AZUL : TEXTO).hover((s) => s.bg(CHIP)).on_click(this.clique(f.key))
+      .child(f.rodando ? ponto(AZUL, 10) : icone(ICONE_DO_GIT[f.key], 24, TEXTO))
+      .child(div().child(f.rotulo))
+      .when(Boolean(f.selo), (el) => el.child(div().absolute().top(3).right(8).min_w(16).h(16).px(4).rounded(8).bg(f.key === "changes:push" ? LARANJA : AZUL)
+        .text_color(CARTAO).font_family(FONTE).text_size(10).font_bold().flex().items_center().justify_center().child(f.selo)));
+    const av = b.aviso, cor = av?.tipo === "erro" ? VERMELHO : VERDE;
+    return bloco("pm-git").p(6).gap(6)
+      .child(h_flex().flex_wrap().items_center().gap(2).children(b.ferramentas.map(ferramenta))
+        .child(v_flex().ml("auto").pr(8).items_end().gap(2)
+          .child(div().font_family(FONTE).font_semibold().child(`⎇ ${b.nome}`))
+          .when(Boolean(b.upstream), (el) => el.child(div().font_family(FONTE).text_size(11).text_color(APAGADO).child(`${b.upstream}  ${b.frenteAtras}`)))))
+      .when(Boolean(av), (el) => el.child(h_flex().id("pm-git-aviso").flex_wrap().items_start().gap(8).px(10).py(8).rounded(7).border_1().border_color(`${cor}73`).bg(`${cor}14`).text_size(12)
+        .child(div().flex_none().font_semibold().text_color(cor).child(av.titulo))
+        .child(v_flex().flex_1().min_w(160).font_family(FONTE).text_size(11.5).children(this.texto_(av.texto, "aviso")))
+        .when(Boolean(av.ia), (e) => e.child(this.botao(av.ia, { h: 24, c: ROXO, borda: ROXO })))
+        .child(this.botao(av.fechar, { h: 24, borda: CONTORNO }))))
+      .when(Boolean(av?.enviado), (el) => el.child(v_flex().id("pm-git-enviado").gap(6).px(10).py(8).rounded(7).border_1().border_color(`${ROXO}66`).bg(`${ROXO}14`).text_size(12)
+        .child(h_flex().flex_wrap().items_center().gap_x(8).gap_y(2).child(ponto(ROXO, 8)).child(div().font_semibold().text_color(ROXO).child(av.enviado.titulo)).child(div().text_color(APAGADO).child(av.enviado.texto)))
+        .child(div().id("pm-git-ver-pedido").cursor_pointer().text_size(11.5).text_color(APAGADO).hover((s) => s.text_color(TEXTO))
+          .on_click((_e, cx) => { this.verPedido = !this.verPedido; cx.notify(); })
+          .child(`${this.verPedido ? "▾" : "▸"} Ver o que foi enviado`))
+        .when(Boolean(this.verPedido), (e) => e.child(v_flex().font_family(FONTE).text_size(11.5).children(this.texto_(av.enviado.pedido, "pedido"))))))
+      .when(Boolean(b.nova), (el) => el.child(v_flex().gap(8).p(10).rounded(8).bg(POCO)
+        .child(h_flex().flex_wrap().items_baseline().gap(8).child(rotulo("Nova branch")).child(div().text_size(12).text_color(APAGADO).child(`a partir de ${b.nova.de}`)))
+        .child(this.caixa(b.nova.campo, { mono: true, borda: LARANJA }))
+        .child(h_flex().gap(8).child(this.botao(b.nova.cancelar, { h: 32, borda: CONTORNO })).child(this.botao(b.nova.criar, { h: 32, cheio: true }).flex_1()))))
+      .when(Boolean(b.merge), (el) => el.child(v_flex().gap(8).p(10).rounded(8).bg(POCO)
+        .child(rotulo(b.merge.texto))
+        .child(h_flex().flex_wrap().gap(6).children(b.merge.opcoes.map((o) => this.botao(o, { h: 28, borda: CONTORNO }))).child(this.botao(b.merge.cancelar, { h: 28, borda: CONTORNO })))));
+  }
+
+  // os grupos Branches, Tags e Remotos: o aberto lista os refs, o branch com o que tem por baixar e
+  // enviar do último Fetch; o clique ou o botão direito abre o menu do ref, com o Checkout, o Merge na
+  // atual e o Nova branch a partir dele
+  refsDoGit(b) {
+    const grupo = (g) => this.botao({ key: g.key, rotulo: `${g.rotulo} ${g.n}` }, { h: 28, c: g.aberto ? TEXTO : APAGADO, borda: g.aberto ? AZUL : TRILHO, marca: icone(g.aberto ? "baixo" : "seta", 12, APAGADO) })
+      .when(g.aberto, (e) => e.bg(`${AZUL}14`));
+    const menu = (r) => { this.pedir({ key: r.key, tipo: "press" }); };
+    const ref = (r) => v_flex().id(`pm-ref-${r.key}`).flex_none()
+      .child(h_flex().id(r.key).min_h(28).px(10).gap(8).items_center().rounded(6).cursor_pointer()
+        .when(Boolean(r.menu), (e) => e.bg(CHIP)).when(!r.menu, (e) => e.hover((s) => s.bg(CHIP)))
+        .on_click(this.clique(r.key))
+        .on_mouse_down("right", (_e, cx) => { menu(r); cx.notify(); })
+        .child(div().w(12).flex_none().text_color(VERDE).child(r.atual ? "●" : ""))
+        .child(div().flex_1().min_w(0).truncate().font_family(FONTE).text_size(12).when(r.atual, (e) => e.font_semibold()).child(r.nome))
+        .when(Boolean(r.texto), (e) => e.child(div().flex_none().px(6).rounded(8).bg(POCO).border_1().border_color(TRILHO).font_family(FONTE).text_size(11).font_semibold().child(r.texto))))
+      .when(Boolean(r.menu), (e) => e.child(v_flex().ml(22).mt(2).mb(4).p(4).rounded(8).border_1().border_color(TRILHO).bg(POCO)
+        .children(r.menu.map((a) => h_flex().id(a.key).h(28).px(10).items_center().rounded(6).cursor_pointer().text_size(12).hover((s) => s.bg(CHIP)).on_click(this.clique(a.key)).child(a.rotulo)))));
+    return v_flex().gap(6)
+      .child(h_flex().flex_wrap().items_center().gap(6).children(b.grupos.map(grupo))
+        .child(div().ml("auto").text_size(11).text_color(APAGADO).child("clique ou botão direito: checkout e merge")))
+      // até 10 refs à vista; o resto rola dentro do bloco, com a barra de rolagem, e não a aba inteira (há
+      // repositório com centenas de remotos). O max_h dentro da aba que já rola não prende a altura: a
+      // caixa tem altura fixa e rola por dentro, como o corpo do painel
+      .when(b.refs.length > 0, (el) => el.child(div().id("pm-refs").relative().h(Math.min(b.refs.length, 10) * 29 + 12 + (b.refs.some((r) => r.menu) ? 120 : 0)).rounded(10).bg(CARTAO)
+        .child(v_flex().id("pm-refs-rola").absolute().inset_0().p(6).gap(1).overflow_y_scroll().children(b.refs.map(ref)))
+        .child(Scrollbar.vertical("pm-refs-rola").absolute().inset_0())));
+  }
+
+  // a aba Git no Histórico, nos Arquivos e nas Worktrees: o topo do Git e as abas; um bloco por lado do
+  // commit, cada arquivo com a caixa, o nome que abre o diff embaixo dele, as linhas e a marca; no
+  // Histórico, a lista com o grafo e o commit aberto
   abaChanges(c) {
     const b = c.branch;
     const marcaDe = { N: VERDE, M: AMARELO, D: VERMELHO, U: VERMELHO };
     const marca = (m) => div().size(16).flex().flex_none().items_center().justify_center().rounded(4).bg(`${marcaDe[m]}29`).text_color(marcaDe[m]).font_family(FONTE).text_size(11).font_semibold().child(m);
     const vazio = (t) => div().text_size(12).text_color(APAGADO).child(t);
-    const raiz = v_flex().gap(10).child(this.vistas(c.vistas, c.atualizando));
+    const raiz = v_flex().gap(10).child(this.comTopo(b, this.vistas(c.vistas, c.atualizando)));
     if (!b) return raiz.child(vazio(c.vazio ?? ""));
-    const doBranch = bloco("pm-branch").px(12).py(10).gap(8)
-      .child(h_flex().flex_wrap().items_center().gap_x(8).gap_y(4)
-        .child(icone("branch", 14, AZUL))
-        .child(h_flex().id(b.alternar.key).h(28).px(6).gap(4).rounded(6).cursor_pointer().hover((s) => s.bg(CHIP)).on_click(this.clique(b.alternar.key))
-          .child(div().font_family(FONTE).font_semibold().child(b.alternar.rotulo)).child(icone(b.aberta ? "baixo" : "seta", 12, APAGADO)))
-        .when(Boolean(b.upstream), (el) => el.child(div().font_family(FONTE).text_size(11).text_color(APAGADO).child(b.upstream)))
-        .when(Boolean(b.frenteAtras), (el) => el.child(div().ml("auto").font_family(FONTE).text_size(12).child(b.frenteAtras))))
-      .child(h_flex().flex_wrap().gap(6).children(b.acoes.map((a) => this.botao(a, { h: 30, marca: a.key === "changes:nova" && icone("mais", 12, TEXTO) }).flex_1())))
-      .when(Boolean(b.nova), (el) => el.child(v_flex().gap(8).p(10).rounded(8).bg(POCO)
-        .child(rotulo("Nova branch"))
-        .child(this.caixa(b.nova.campo, { mono: true, borda: LARANJA }))
-        .child(h_flex().gap(8).child(this.botao(b.nova.cancelar, { h: 32, borda: CONTORNO })).child(this.botao(b.nova.criar, { h: 32, cheio: true }).flex_1()))))
-      .when(Boolean(b.lista), (el) => el.children(b.lista.map((l) => h_flex().id(`pm-branch-${l.nome}`).flex_wrap().items_center().min_h(30).px(6).gap_x(8).rounded(6)
-        .child(l.atual ? icone("check", 14, VERDE) : div().w(14).flex_none())
-        .child(div().flex_1().min_w(0).truncate().font_family(FONTE).text_size(12).when(l.atual, (e) => e.font_semibold()).child(l.nome))
-        .when(Boolean(l.texto), (e) => e.child(div().font_family(FONTE).text_size(11).text_color(APAGADO).child(l.texto)))
-        .when(Boolean(l.trocar), (e) => e.child(this.botao(l.trocar, { h: 26, borda: CONTORNO }))))));
     const arquivo = (a) => {
       const dentro = a.lado === "dentro";
       const el = h_flex().id(`pm-mudanca-${a.lado}-${a.caminho}`).flex_wrap().items_center().min_h(30).pr(8).gap_x(8)
@@ -1053,13 +1118,96 @@ export default class PainelMacrex extends View {
         .when(Boolean(w.remover), (e) => e.child(this.botao(w.remover, { h: 26, c: VERMELHO, borda: `${VERMELHO}73` })))
         .when(Boolean(w.limpar), (e) => e.child(this.botao(w.limpar, { h: 26, borda: CONTORNO }))));
     const worktrees = c.worktrees ?? [];
-    return raiz.child(doBranch)
+    // o Histórico: o Todas as branches e a busca; a lista com, por commit, o desenho do grafo (o * vira o ponto, o do HEAD vazado), os refs, o assunto, o autor,
+    // há quanto e o hash, laranja no por enviar; o clique abre o commit
+    // a coluna par e a raia; a impar (a / e a \) leva a cor da raia a direita
+    const grafo = (g, k) => h_flex().flex_none().font_family(FONTE).text_size(12).whitespace_nowrap()
+      .children([...g.replace(/\*/g, k?.head ? "○" : "●")].map((ch, i) => div().text_color(CORES_DAS_RAIAS[Math.ceil(i / 2) % CORES_DAS_RAIAS.length]).child(ch === " " ? " " : ch)));
+    // o selo do ref na cor do tipo: o branch com o ícone, o remoto com a nuvem e a tag com o losango; o
+    // plugin anterior manda só o nome, e o tipo sai dele
+    const ref = (r) => {
+      const { nome, tipo } = typeof r === "string" ? (r.startsWith("tag: ") ? { nome: r.slice(5), tipo: "tag" } : { nome: r, tipo: r.includes("/") ? "remoto" : "local" }) : r;
+      const cor = COR_DO_REF[tipo] ?? AZUL;
+      return h_flex().flex_none().gap(4).items_center().px(6).rounded(4).font_family(FONTE).text_size(10.5).font_semibold()
+        .text_color(cor).bg(`${cor}1f`).border_1().border_color(`${cor}66`)
+        .when(tipo === "atual" || tipo === "local", (e) => e.child(icone("branch", 11, cor)))
+        .child(tipo === "tag" ? `◆ ${nome}` : tipo === "remoto" ? `☁ ${nome}` : nome);
+    };
+    // a linha de um commit: o clique o abre; depois do desenho do grafo, os refs, o assunto, há quanto, o autor e o hash
+    const doCommit = (el, k) => el.id(k.key).gap(8).items_center().rounded(6).cursor_pointer()
+      .when(k.aberto, (e) => e.bg(`${AZUL}2e`))
+      .when(!k.aberto, (e) => e.hover((s) => s.bg(CHIP)))
+      .on_click(this.clique(k.key))
+      .children(k.refs.map(ref))
+      .child(div().flex_1().min_w(0).truncate().text_size(12).when(k.head, (e) => e.font_semibold()).child(k.assunto))
+      .child(div().flex_none().text_size(11).text_color(APAGADO).child(k.quando))
+      .child(div().flex_none().w(96).truncate().text_size(11).text_color(APAGADO).child(k.autor))
+      .child(div().flex_none().font_family(FONTE).text_size(11).text_color(k.porEnviar ? LARANJA : APAGADO).child(k.hash));
+    // sem o grafo em SVG (a busca, ou o plugin anterior): o desenho em texto, com as linhas só de ligação
+    const linhaDoCommit = (k) => v_flex()
+      .children(k.antes.map((g, i) => h_flex().id(`pm-grafo-${k.hash}-${i}`).px(8).h(14).child(grafo(g))))
+      .child(doCommit(h_flex().min_h(26).px(8).child(grafo(k.grafo, k)), k));
+    // o grafo em SVG, que a sessão grava ao lado do dados.json: as linhas com a altura de uma linha do
+    // desenho e, por cima delas, à esquerda, a imagem; na verificação, sem sessão, o leva.svg no lugar
+    const g = c.grafo;
+    const comGrafo = () => v_flex().id("pm-grafo").relative()
+      .children(c.commits.map((k) => doCommit(h_flex().h(g.linha).pl(g.largura).pr(8), k)))
+      .child(image(checking() || !this.terminal ? "mods/painel-macrex/leva.svg" : `painel-macrex/${this.terminal}/${g.arquivo}`)
+        .absolute().top(0).left(0).w(g.largura).h(g.linha * c.commits.length));
+    const f = c.filtros;
+    const lista = f && bloco("pm-commits").p(6).gap(2)
+      .when(Boolean(f), (el) => el.child(h_flex().flex_wrap().gap(8).px(4).pb(4)
+        .child(this.botao(f.todas, { h: 28, c: f.todas.ligado ? TEXTO : APAGADO, borda: f.todas.ligado ? AZUL : TRILHO, marca: f.todas.ligado && icone("check", 12, AZUL) }))
+        .child(this.caixa(f.busca))))
+      .when(Boolean(g), (el) => el.child(comGrafo()))
+      .when(!g, (el) => el.children(c.commits.map(linhaDoCommit)));
+    // o commit aberto: o hash inteiro, o pai, o autor, quando e os refs; a mensagem; o Copiar hash e o
+    // Desfazer do HEAD por enviar; e os arquivos, cada um abrindo o diff embaixo dele
+    const d = c.commit;
+    const campoDoCommit = (nome, valor, cor = TEXTO, mono = false) => h_flex().gap(8).text_size(12)
+      .child(div().w(56).flex_none().text_color(APAGADO).child(nome)).child(div().min_w(0).truncate().text_color(cor).when(mono, (e) => e.font_family(FONTE)).child(valor));
+    const arquivoDoCommit = (a) => {
+      const marcaDoArquivo = marca(a.marca);
+      const el = h_flex().id(a.key).gap(8).items_center().min_h(28).px(8).rounded(6).cursor_pointer()
+        .when(a.aberto, (e) => e.bg(CHIP)).when(!a.aberto, (e) => e.hover((s) => s.bg(CHIP))).on_click(this.clique(a.key))
+        .child(marcaDoArquivo)
+        .child(h_flex().flex_1().min_w(0).child(div().min_w(0).truncate().text_color(APAGADO).child(a.dir)).child(div().flex_none().child(a.nome)))
+        .child(maisMenos(a.mais, a.menos));
+      if (!a.aberto) return el;
+      const linhasDoDiff = (a.diff ?? []).flatMap((p) => p.replace(/\n$/, "").split("\n"));
+      return v_flex().child(el).child(v_flex().mx(6).mb(6).py(6).rounded(6).bg(POCO).font_family(FONTE).text_size(12).line_height("20px")
+        .when(Boolean(a.semDiff), (e) => e.child(div().px(10).text_color(APAGADO).child(a.semDiff)))
+        .children(linhasDoDiff.map((l, j) => {
+          const [fg, bg] = doDiff(l);
+          return div().id(`pm-diff-commit-${j}`).px(10).text_color(fg).when(Boolean(bg), (e) => e.bg(bg)).child(l === "" ? " " : l);
+        })));
+    };
+    const detalhe = d && bloco("pm-commit").gap(8)
+      .child(h_flex().gap(8).items_start()
+        .child(v_flex().flex_1().min_w(0).gap(3)
+          .child(campoDoCommit("Commit", d.hash, TEXTO, true))
+          .child(campoDoCommit("Pai", d.pais, AZUL, true))
+          .child(campoDoCommit("Autor", d.autor))
+          .child(campoDoCommit("Quando", d.quando))
+          .child(campoDoCommit("Refs", d.refs, AMARELO, true)))
+        .child(v_flex().flex_none().gap(6)
+          .child(this.botao(d.copiar, { h: 28, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) }))
+          .when(Boolean(d.desfazer), (e) => e.child(this.botao(d.desfazer, { h: 28, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) })))))
+      .child(v_flex().gap(4).pt(8).border_t(1).border_color(FIO)
+        .child(div().font_semibold().child(d.assunto))
+        .when(Boolean(d.corpo), (e) => e.child(div().text_size(12).text_color(APAGADO).child(d.corpo))))
+      .child(v_flex().gap(2).pt(8).border_t(1).border_color(FIO).children(d.arquivos.map(arquivoDoCommit)));
+    // o plugin anterior à vista Commits ainda manda o Histórico: os por enviar e os já na origem
+    const porEnviar = c.porEnviar ?? [], enviados = c.enviados ?? [];
+    return raiz
       .when(worktrees.length > 0, (el) => el.child(bloco("pm-worktrees").p(8).gap(6)
         .child(rotulo(`${worktrees.length} ${worktrees.length === 1 ? "worktree" : "worktrees"} deste repositório`).px(4))
         .children(worktrees.map(worktree))))
+      .when(Boolean(lista), (el) => el.child(lista))
       .children(c.secoes.map(secao))
-      .when(c.porEnviar.length > 0, (el) => el.child(bloco("pm-por-enviar").p(6).gap(2).child(rotulo(c.semUpstream ?? "Por enviar").px(8).py(4)).children(c.porEnviar.map((k) => commit(k, false)))))
-      .when(c.enviados.length > 0, (el) => el.child(bloco("pm-enviados").p(6).gap(2).child(rotulo("Já na origem").px(8).py(4)).children(c.enviados.map((k) => commit(k, true)))))
+      .when(Boolean(detalhe), (el) => el.child(detalhe))
+      .when(porEnviar.length > 0, (el) => el.child(bloco("pm-por-enviar").p(6).gap(2).child(rotulo(c.semUpstream ?? "Por enviar").px(8).py(4)).children(porEnviar.map((k) => commit(k, false)))))
+      .when(enviados.length > 0, (el) => el.child(bloco("pm-enviados").p(6).gap(2).child(rotulo("Já na origem").px(8).py(4)).children(enviados.map((k) => commit(k, true)))))
       .when(Boolean(c.vazio), (el) => el.child(vazio(c.vazio)));
   }
 
