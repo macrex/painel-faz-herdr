@@ -1063,9 +1063,18 @@ export default class PainelMacrex extends View {
     const vazio = (t) => div().text_size(12).text_color(APAGADO).child(t);
     const raiz = v_flex().gap(10).child(this.comTopo(b, this.vistas(c.vistas, c.atualizando)));
     if (!b) return raiz.child(vazio(c.vazio ?? ""));
+    // o botão direito no arquivo abre o menu dele, com o Descartar; o clique fora ou numa opção o fecha
+    const fecharMenu = (_e, cx) => { if (this.menuArquivo) { this.menuArquivo = null; cx.notify(); } };
+    const menuDoArquivo = (a) => v_flex().id(`pm-menu-${a.lado}-${a.caminho}`).ml(36).mt(2).mb(4).p(4).w(220).rounded(8).border_1().border_color(TRILHO).bg(POCO)
+      .on_mouse_down_out(fecharMenu)
+      .child(h_flex().id(`menu-${a.descartar.key}`).h(28).px(10).gap(8).items_center().rounded(6).cursor_pointer().text_size(12).text_color(VERMELHO).hover((s) => s.bg(`${VERMELHO}24`))
+        .on_click((_e, cx) => { this.menuArquivo = null; this.pedir({ key: a.descartar.key, tipo: "press" }); cx.notify(); })
+        .child(icone("desfazer", 13, VERMELHO)).child(a.descartar.rotulo));
     const arquivo = (a) => {
       const dentro = a.lado === "dentro";
+      const comMenu = (el) => (a.descartar && this.menuArquivo === a.descartar.key ? v_flex().child(el).child(menuDoArquivo(a)) : el);
       const el = h_flex().id(`pm-mudanca-${a.lado}-${a.caminho}`).flex_wrap().items_center().min_h(30).pr(8).gap_x(8)
+        .when(Boolean(a.descartar), (e) => e.on_mouse_down("right", (_e, cx) => { this.menuArquivo = this.menuArquivo === a.descartar.key ? null : a.descartar.key; cx.notify(); }))
         // a caixa: cheia no de dentro, vazia no de fora; o clique põe ou tira do commit
         .child(h_flex().id(a.caixa.key).w(28).h(30).flex_none().items_center().justify_center().cursor_pointer().tooltip(a.caixa.rotulo).on_click(this.clique(a.caixa.key))
           .child(div().size(16).flex().items_center().justify_center().rounded(4).border_1().border_color(dentro ? LARANJA : APAGADO).when(dentro, (e) => e.bg(LARANJA).child(icone("check", 11, CARTAO)))))
@@ -1074,10 +1083,14 @@ export default class PainelMacrex extends View {
           .child(div().flex_none().when(a.aberto, (e) => e.font_semibold()).child(a.nome)))
         .when(Boolean(a.antes), (e) => e.child(div().flex_none().px(6).rounded_full().border_1().border_color(CONTORNO).text_size(11).text_color(APAGADO).child("antes da sessão")))
         .child(maisMenos(a.mais, a.menos))
-        .child(marca(a.marca));
-      if (!a.aberto) return el;
+        .child(marca(a.marca))
+        // o Descartar de cada arquivo, sem abrir o diff; a sessão confirma antes. O plugin anterior só o
+        // manda no de fora aberto, que o desenha embaixo
+        .when(Boolean(a.descartar) && !a.aberto, (e) => e.child(h_flex().id(a.descartar.key).size(26).flex_none().items_center().justify_center().rounded(6).cursor_pointer()
+          .tooltip(a.descartar.rotulo).hover((s) => s.bg(`${VERMELHO}24`)).on_click(this.clique(a.descartar.key)).child(icone("desfazer", 13, VERMELHO))));
+      if (!a.aberto) return comMenu(el);
       const diff = (a.diff ?? []).flatMap((p) => p.replace(/\n$/, "").split("\n"));
-      return v_flex().id(`pm-aberta-${a.lado}-${a.caminho}`).rounded(8).bg(CHIP).child(el)
+      return v_flex().id(`pm-aberta-${a.lado}-${a.caminho}`).rounded(8).bg(CHIP).child(comMenu(el))
         .child(h_flex().flex_wrap().gap(6).pl(36).pr(8).pb(6)
           .when(Boolean(a.copiar), (e) => e.child(this.botao(a.copiar, { h: 26, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) })))
           .when(Boolean(a.descartar), (e) => e.child(this.botao(a.descartar, { h: 26, c: VERMELHO, borda: `${VERMELHO}73`, marca: icone("desfazer", 12, VERMELHO) }))))

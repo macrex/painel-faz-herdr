@@ -2605,6 +2605,10 @@ export default {
                 "rotulo": "Tirar"
               },
               "key": "changes:abrir:dentro:hooks/painel/dominio/visao.ts",
+              "descartar": {
+                "key": "changes:descartar:dentro:hooks/painel/dominio/visao.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -2620,6 +2624,10 @@ export default {
                 "rotulo": "Tirar"
               },
               "key": "changes:abrir:dentro:hooks/visao.test.ts",
+              "descartar": {
+                "key": "changes:descartar:dentro:hooks/visao.test.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             }
           ]
@@ -2648,6 +2656,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:hooks/painel/desenho/aba-changes.ts",
+              "descartar": {
+                "key": "changes:descartar:fora:hooks/painel/desenho/aba-changes.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -2663,6 +2675,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:hooks/painel/features/nucleo.ts",
+              "descartar": {
+                "key": "changes:descartar:fora:hooks/painel/features/nucleo.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": true,
               "diff": [
                 "@@ -112,5 +112,7 @@ registrarNucleo(on, ctx)\n   const desenhar = () => {\n-    $.ui.render(pane, desenharPane(estado))\n+    const arvore = desenharPane(estado)\n+    $.ui.render(pane, arvore)\n+    if (noHerdr) espelhar(arvore)\n   }"
@@ -2670,10 +2686,6 @@ export default {
               "copiar": {
                 "key": "changes:copiar:fora:hooks/painel/features/nucleo.ts",
                 "rotulo": "Copiar diff"
-              },
-              "descartar": {
-                "key": "changes:descartar:hooks/painel/features/nucleo.ts",
-                "rotulo": "Descartar"
               }
             },
             {
@@ -2689,6 +2701,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:.claude-plugin/plugin.json",
+              "descartar": {
+                "key": "changes:descartar:fora:.claude-plugin/plugin.json",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -2704,6 +2720,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:GLOSSARY.md",
+              "descartar": {
+                "key": "changes:descartar:fora:GLOSSARY.md",
+                "rotulo": "Descartar"
+              },
               "antes": true,
               "aberto": false
             }
@@ -3198,6 +3218,10 @@ export default {
                 "rotulo": "Tirar"
               },
               "key": "changes:abrir:dentro:hooks/painel/dominio/visao.ts",
+              "descartar": {
+                "key": "changes:descartar:dentro:hooks/painel/dominio/visao.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -3213,6 +3237,10 @@ export default {
                 "rotulo": "Tirar"
               },
               "key": "changes:abrir:dentro:hooks/visao.test.ts",
+              "descartar": {
+                "key": "changes:descartar:dentro:hooks/visao.test.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             }
           ]
@@ -3241,6 +3269,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:hooks/painel/desenho/aba-changes.ts",
+              "descartar": {
+                "key": "changes:descartar:fora:hooks/painel/desenho/aba-changes.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -3256,6 +3288,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:hooks/painel/features/nucleo.ts",
+              "descartar": {
+                "key": "changes:descartar:fora:hooks/painel/features/nucleo.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -3271,6 +3307,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:.claude-plugin/plugin.json",
+              "descartar": {
+                "key": "changes:descartar:fora:.claude-plugin/plugin.json",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             },
             {
@@ -3286,6 +3326,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:GLOSSARY.md",
+              "descartar": {
+                "key": "changes:descartar:fora:GLOSSARY.md",
+                "rotulo": "Descartar"
+              },
               "antes": true,
               "aberto": false
             },
@@ -3302,6 +3346,10 @@ export default {
                 "rotulo": "Pôr"
               },
               "key": "changes:abrir:fora:plugins/image-preview/hooks/image-preview.ts",
+              "descartar": {
+                "key": "changes:descartar:fora:plugins/image-preview/hooks/image-preview.ts",
+                "rotulo": "Descartar"
+              },
               "aberto": false
             }
           ]
