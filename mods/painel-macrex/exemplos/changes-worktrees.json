@@ -46,20 +46,15 @@
     "vistas": [
       {
         "key": "changes:vista:historico",
-        "rotulo": "Histórico",
+        "rotulo": "History",
         "ligada": false,
         "selo": "↑2"
       },
       {
         "key": "changes:vista:arquivos",
-        "rotulo": "Arquivos",
+        "rotulo": "File Status",
         "ligada": false,
         "selo": "6"
-      },
-      {
-        "key": "changes:vista:arvore",
-        "rotulo": "Files",
-        "ligada": false
       },
       {
         "key": "changes:vista:worktrees",
@@ -105,6 +100,10 @@
         "copiar": {
           "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t2",
           "rotulo": "Copiar caminho"
+        },
+        "checkout": {
+          "key": "changes:wt-checkout:D:/ws/skills-publico/.claude/worktrees/leva-t2",
+          "rotulo": "Checkout de leva/t2-changes"
         },
         "remover": {
           "key": "changes:wt-remover:D:/ws/skills-publico/.claude/worktrees/leva-t2",
@@ -183,7 +182,7 @@
         },
         {
           "key": "changes:grupo:remotos",
-          "rotulo": "☁ Remotos",
+          "rotulo": "☁ Remotes",
           "n": 3,
           "aberto": false
         }

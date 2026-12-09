@@ -2558,20 +2558,15 @@ export default {
       "vistas": [
         {
           "key": "changes:vista:historico",
-          "rotulo": "Histórico",
+          "rotulo": "History",
           "ligada": false,
           "selo": "↑2"
         },
         {
           "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
+          "rotulo": "File Status",
           "ligada": true,
           "selo": "6"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": false
         },
         {
           "key": "changes:vista:worktrees",
@@ -2589,7 +2584,7 @@ export default {
           "menos": 30,
           "todos": {
             "key": "changes:tirar-todos",
-            "rotulo": "Tirar todos"
+            "rotulo": "Remove all"
           },
           "arquivos": [
             {
@@ -2640,7 +2635,7 @@ export default {
           "menos": 3,
           "todos": {
             "key": "changes:por-todos",
-            "rotulo": "Pôr todos"
+            "rotulo": "Add all"
           },
           "arquivos": [
             {
@@ -2787,7 +2782,7 @@ export default {
           },
           {
             "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
+            "rotulo": "☁ Remotes",
             "n": 3,
             "aberto": false
           }
@@ -2844,20 +2839,15 @@ export default {
       "vistas": [
         {
           "key": "changes:vista:historico",
-          "rotulo": "Histórico",
+          "rotulo": "History",
           "ligada": true,
           "selo": "↑2"
         },
         {
           "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
+          "rotulo": "File Status",
           "ligada": false,
           "selo": "6"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": false
         },
         {
           "key": "changes:vista:worktrees",
@@ -3040,7 +3030,7 @@ export default {
           },
           {
             "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
+            "rotulo": "☁ Remotes",
             "n": 3,
             "aberto": false
           }
@@ -3171,20 +3161,15 @@ export default {
       "vistas": [
         {
           "key": "changes:vista:historico",
-          "rotulo": "Histórico",
+          "rotulo": "History",
           "ligada": false,
           "selo": "↑2"
         },
         {
           "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
+          "rotulo": "File Status",
           "ligada": true,
           "selo": "7"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": false
         },
         {
           "key": "changes:vista:worktrees",
@@ -3202,7 +3187,7 @@ export default {
           "menos": 30,
           "todos": {
             "key": "changes:tirar-todos",
-            "rotulo": "Tirar todos"
+            "rotulo": "Remove all"
           },
           "arquivos": [
             {
@@ -3253,7 +3238,7 @@ export default {
           "menos": 6,
           "todos": {
             "key": "changes:por-todos",
-            "rotulo": "Pôr todos"
+            "rotulo": "Add all"
           },
           "arquivos": [
             {
@@ -3425,7 +3410,7 @@ export default {
           },
           {
             "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
+            "rotulo": "☁ Remotes",
             "n": 3,
             "aberto": true
           }
@@ -3498,20 +3483,15 @@ export default {
       "vistas": [
         {
           "key": "changes:vista:historico",
-          "rotulo": "Histórico",
+          "rotulo": "History",
           "ligada": true,
           "selo": "↑2"
         },
         {
           "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
+          "rotulo": "File Status",
           "ligada": false,
           "selo": "6"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": false
         },
         {
           "key": "changes:vista:worktrees",
@@ -3712,7 +3692,7 @@ export default {
           },
           {
             "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
+            "rotulo": "☁ Remotes",
             "n": 3,
             "aberto": false
           }
@@ -3737,261 +3717,6 @@ export default {
         "arquivo": "grafo-43516ba3.svg",
         "largura": 34,
         "linha": 28
-      }
-    }
-  },
-  "changes-files": {
-    "v": 1,
-    "aba": "codigo",
-    "cabecalho": {
-      "sobre": "Grill",
-      "titulo": "Levar o painel da leva ao herdr-app",
-      "tempo": "3m00s",
-      "fase": {
-        "texto": "grill · concluído",
-        "estado": "fechada"
-      }
-    },
-    "abas": [
-      {
-        "id": "resumo",
-        "nome": "Resumo",
-        "key": "aba:resumo"
-      },
-      {
-        "id": "grill",
-        "nome": "Grill",
-        "key": "aba:grill"
-      },
-      {
-        "id": "execucao",
-        "nome": "Execução",
-        "key": "aba:execucao"
-      },
-      {
-        "id": "codigo",
-        "nome": "Git",
-        "key": "aba:codigo",
-        "selo": "6"
-      },
-      {
-        "id": "uso",
-        "nome": "Uso",
-        "key": "aba:uso"
-      }
-    ],
-    "barra": null,
-    "repouso": false,
-    "corpo": {
-      "tipo": "codigo",
-      "repositorio": "skills-publico",
-      "semGit": false,
-      "alteradosTexto": "6 alterados de 214 arquivos",
-      "mais": 184,
-      "menos": 34,
-      "filtro": {
-        "key": "arvore:filtro",
-        "valor": "",
-        "placeholder": "filtrar pelo caminho"
-      },
-      "soAlterados": {
-        "key": "arvore:alterados",
-        "rotulo": "Só alterados",
-        "ligado": true
-      },
-      "linhas": [
-        {
-          "caminho": ".claude-plugin/",
-          "nome": ".claude-plugin/",
-          "nivel": 0,
-          "pasta": true,
-          "key": "no:.claude-plugin/",
-          "aberta": true
-        },
-        {
-          "caminho": ".claude-plugin/plugin.json",
-          "nome": "plugin.json",
-          "nivel": 1,
-          "pasta": false,
-          "key": "no:.claude-plugin/plugin.json",
-          "marca": "M",
-          "mais": 1,
-          "menos": 1,
-          "aberto": false
-        },
-        {
-          "caminho": "hooks/",
-          "nome": "hooks/",
-          "nivel": 0,
-          "pasta": true,
-          "key": "no:hooks/",
-          "aberta": true
-        },
-        {
-          "caminho": "hooks/painel/",
-          "nome": "painel/",
-          "nivel": 1,
-          "pasta": true,
-          "key": "no:hooks/painel/",
-          "aberta": true
-        },
-        {
-          "caminho": "hooks/painel/desenho/",
-          "nome": "desenho/",
-          "nivel": 2,
-          "pasta": true,
-          "key": "no:hooks/painel/desenho/",
-          "aberta": true
-        },
-        {
-          "caminho": "hooks/painel/desenho/espelho.ts",
-          "nome": "espelho.ts",
-          "nivel": 3,
-          "pasta": false,
-          "key": "no:hooks/painel/desenho/espelho.ts",
-          "marca": "N",
-          "mais": 86,
-          "menos": 0,
-          "aberto": false
-        },
-        {
-          "caminho": "hooks/painel/features/",
-          "nome": "features/",
-          "nivel": 2,
-          "pasta": true,
-          "key": "no:hooks/painel/features/",
-          "aberta": true
-        },
-        {
-          "caminho": "hooks/painel/features/fora-do-pane.ts",
-          "nome": "fora-do-pane.ts",
-          "nivel": 3,
-          "pasta": false,
-          "key": "no:hooks/painel/features/fora-do-pane.ts",
-          "marca": "M",
-          "mais": 41,
-          "menos": 12,
-          "aberto": false
-        },
-        {
-          "caminho": "hooks/painel/features/nucleo.ts",
-          "nome": "nucleo.ts",
-          "nivel": 3,
-          "pasta": false,
-          "key": "no:hooks/painel/features/nucleo.ts",
-          "marca": "M",
-          "mais": 3,
-          "menos": 1,
-          "aberto": false
-        },
-        {
-          "caminho": "hooks/painel/estado.ts",
-          "nome": "estado.ts",
-          "nivel": 2,
-          "pasta": false,
-          "key": "no:hooks/painel/estado.ts",
-          "marca": "M",
-          "mais": 9,
-          "menos": 2,
-          "aberto": false
-        },
-        {
-          "caminho": "hooks/painel.test.ts",
-          "nome": "painel.test.ts",
-          "nivel": 1,
-          "pasta": false,
-          "key": "no:hooks/painel.test.ts",
-          "marca": "M",
-          "mais": 44,
-          "menos": 18,
-          "aberto": false
-        }
-      ],
-      "vistas": [
-        {
-          "key": "changes:vista:historico",
-          "rotulo": "Histórico",
-          "ligada": false,
-          "selo": "↑2"
-        },
-        {
-          "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
-          "ligada": false,
-          "selo": "6"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": true
-        },
-        {
-          "key": "changes:vista:worktrees",
-          "rotulo": "Worktrees",
-          "ligada": false,
-          "selo": "0"
-        }
-      ],
-      "branch": {
-        "nome": "main",
-        "upstream": "origin/main",
-        "frenteAtras": "↑2 ↓3",
-        "ferramentas": [
-          {
-            "key": "changes:ir-commit",
-            "rotulo": "Commit",
-            "rodando": false,
-            "selo": "6"
-          },
-          {
-            "key": "changes:pull",
-            "rotulo": "Pull",
-            "rodando": false,
-            "selo": "3"
-          },
-          {
-            "key": "changes:push",
-            "rotulo": "Push",
-            "rodando": false,
-            "selo": "2"
-          },
-          {
-            "key": "changes:fetch",
-            "rotulo": "Fetch",
-            "rodando": false
-          },
-          {
-            "key": "changes:nova",
-            "rotulo": "Branch",
-            "rodando": false
-          },
-          {
-            "key": "changes:merge",
-            "rotulo": "Merge",
-            "rodando": false
-          }
-        ],
-        "grupos": [
-          {
-            "key": "changes:grupo:branches",
-            "rotulo": "⎇ Branches",
-            "n": 3,
-            "aberto": false
-          },
-          {
-            "key": "changes:grupo:tags",
-            "rotulo": "◆ Tags",
-            "n": 2,
-            "aberto": false
-          },
-          {
-            "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
-            "n": 3,
-            "aberto": false
-          }
-        ],
-        "refs": []
       }
     }
   },
@@ -4043,20 +3768,15 @@ export default {
       "vistas": [
         {
           "key": "changes:vista:historico",
-          "rotulo": "Histórico",
+          "rotulo": "History",
           "ligada": true,
           "selo": "↑2"
         },
         {
           "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
+          "rotulo": "File Status",
           "ligada": false,
           "selo": "6"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": false
         },
         {
           "key": "changes:vista:worktrees",
@@ -4213,7 +3933,7 @@ export default {
           },
           {
             "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
+            "rotulo": "☁ Remotes",
             "n": 3,
             "aberto": false
           }
@@ -4343,20 +4063,15 @@ export default {
       "vistas": [
         {
           "key": "changes:vista:historico",
-          "rotulo": "Histórico",
+          "rotulo": "History",
           "ligada": false,
           "selo": "↑2"
         },
         {
           "key": "changes:vista:arquivos",
-          "rotulo": "Arquivos",
+          "rotulo": "File Status",
           "ligada": false,
           "selo": "6"
-        },
-        {
-          "key": "changes:vista:arvore",
-          "rotulo": "Files",
-          "ligada": false
         },
         {
           "key": "changes:vista:worktrees",
@@ -4402,6 +4117,10 @@ export default {
           "copiar": {
             "key": "changes:wt-copiar:D:/ws/skills-publico/.claude/worktrees/leva-t2",
             "rotulo": "Copiar caminho"
+          },
+          "checkout": {
+            "key": "changes:wt-checkout:D:/ws/skills-publico/.claude/worktrees/leva-t2",
+            "rotulo": "Checkout de leva/t2-changes"
           },
           "remover": {
             "key": "changes:wt-remover:D:/ws/skills-publico/.claude/worktrees/leva-t2",
@@ -4480,7 +4199,7 @@ export default {
           },
           {
             "key": "changes:grupo:remotos",
-            "rotulo": "☁ Remotos",
+            "rotulo": "☁ Remotes",
             "n": 3,
             "aberto": false
           }

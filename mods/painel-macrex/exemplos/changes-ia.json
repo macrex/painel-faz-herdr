@@ -46,20 +46,15 @@
     "vistas": [
       {
         "key": "changes:vista:historico",
-        "rotulo": "Histórico",
+        "rotulo": "History",
         "ligada": true,
         "selo": "↑2"
       },
       {
         "key": "changes:vista:arquivos",
-        "rotulo": "Arquivos",
+        "rotulo": "File Status",
         "ligada": false,
         "selo": "6"
-      },
-      {
-        "key": "changes:vista:arvore",
-        "rotulo": "Files",
-        "ligada": false
       },
       {
         "key": "changes:vista:worktrees",
@@ -260,7 +255,7 @@
         },
         {
           "key": "changes:grupo:remotos",
-          "rotulo": "☁ Remotos",
+          "rotulo": "☁ Remotes",
           "n": 3,
           "aberto": false
         }

@@ -1128,6 +1128,7 @@ export default class PainelMacrex extends View {
       .child(div().truncate().font_family(FONTE).text_size(11).text_color(APAGADO).tooltip(w.caminho).child(w.caminho))
       .child(h_flex().flex_wrap().gap(6)
         .child(this.botao(w.copiar, { h: 26, borda: CONTORNO, marca: icone("copiar", 12, TEXTO) }))
+        .when(Boolean(w.checkout), (e) => e.child(this.botao(w.checkout, { h: 26, c: AZUL, borda: `${AZUL}73`, marca: icone("branch", 12, AZUL) })))
         .when(Boolean(w.remover), (e) => e.child(this.botao(w.remover, { h: 26, c: VERMELHO, borda: `${VERMELHO}73` })))
         .when(Boolean(w.limpar), (e) => e.child(this.botao(w.limpar, { h: 26, borda: CONTORNO }))));
     const worktrees = c.worktrees ?? [];

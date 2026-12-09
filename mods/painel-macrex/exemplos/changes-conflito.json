@@ -68,20 +68,15 @@
     "vistas": [
       {
         "key": "changes:vista:historico",
-        "rotulo": "Histórico",
+        "rotulo": "History",
         "ligada": false,
         "selo": "↑2"
       },
       {
         "key": "changes:vista:arquivos",
-        "rotulo": "Arquivos",
+        "rotulo": "File Status",
         "ligada": true,
         "selo": "7"
-      },
-      {
-        "key": "changes:vista:arvore",
-        "rotulo": "Files",
-        "ligada": false
       },
       {
         "key": "changes:vista:worktrees",
@@ -99,7 +94,7 @@
         "menos": 30,
         "todos": {
           "key": "changes:tirar-todos",
-          "rotulo": "Tirar todos"
+          "rotulo": "Remove all"
         },
         "arquivos": [
           {
@@ -150,7 +145,7 @@
         "menos": 6,
         "todos": {
           "key": "changes:por-todos",
-          "rotulo": "Pôr todos"
+          "rotulo": "Add all"
         },
         "arquivos": [
           {
@@ -322,7 +317,7 @@
         },
         {
           "key": "changes:grupo:remotos",
-          "rotulo": "☁ Remotos",
+          "rotulo": "☁ Remotes",
           "n": 3,
           "aberto": true
         }
