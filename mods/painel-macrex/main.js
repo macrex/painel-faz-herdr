@@ -1154,13 +1154,24 @@ export default class PainelMacrex extends View {
       .children(c.commits.map((k) => doCommit(h_flex().h(g.linha).pl(g.largura).pr(8), k)))
       .child(image(checking() || !this.terminal ? "mods/painel-macrex/leva.svg" : `painel-macrex/${this.terminal}/${g.arquivo}`)
         .absolute().top(0).left(0).w(g.largura).h(g.linha * c.commits.length));
+    // a lista dos commits com até 15 à vista: o resto rola dentro dela, com a barra de rolagem, e o commit
+    // aberto fica logo embaixo. A altura é a do conteúdo até o teto: no grafo em SVG, 15 linhas do
+    // desenho; no texto, cada commit (26 px) e cada linha só de ligação (14 px) dos 15 primeiros
+    const rolando = () => {
+      const quinze = c.commits.slice(0, 15);
+      const altura = g ? quinze.length * g.linha : quinze.reduce((n, k) => n + 26 + k.antes.length * 14, 0);
+      return div().id("pm-commits-caixa").relative().h(altura)
+        .child(v_flex().id("pm-commits-rola").absolute().inset_0().overflow_y_scroll()
+          .when(Boolean(g), (el) => el.child(comGrafo()))
+          .when(!g, (el) => el.children(c.commits.map(linhaDoCommit))))
+        .child(Scrollbar.vertical("pm-commits-rola").absolute().inset_0());
+    };
     const f = c.filtros;
     const lista = f && bloco("pm-commits").p(6).gap(2)
       .when(Boolean(f), (el) => el.child(h_flex().flex_wrap().gap(8).px(4).pb(4)
         .child(this.botao(f.todas, { h: 28, c: f.todas.ligado ? TEXTO : APAGADO, borda: f.todas.ligado ? AZUL : TRILHO, marca: f.todas.ligado && icone("check", 12, AZUL) }))
         .child(this.caixa(f.busca))))
-      .when(Boolean(g), (el) => el.child(comGrafo()))
-      .when(!g, (el) => el.children(c.commits.map(linhaDoCommit)));
+      .when(c.commits.length > 0, (el) => el.child(rolando()));
     // o commit aberto: o hash inteiro, o pai, o autor, quando e os refs; a mensagem; o Copiar hash e o
     // Desfazer do HEAD por enviar; e os arquivos, cada um abrindo o diff embaixo dele
     const d = c.commit;
