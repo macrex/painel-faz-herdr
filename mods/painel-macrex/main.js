@@ -280,8 +280,9 @@ export default class PainelMacrex extends View {
     }).catch(() => null);
   }
 
-  texto_(t, i) {
-    return String(t).split("\n").map((linha, j) => div().id(`l-${i}-${j}`).whitespace_nowrap().child(linha === "" ? " " : linha));
+  // quebra: a linha longa desce para a de baixo em vez de vazar da caixa (a saída do git no aviso)
+  texto_(t, i, quebra = false) {
+    return String(t).split("\n").map((linha, j) => div().id(`l-${i}-${j}`).when(!quebra, (e) => e.whitespace_nowrap()).child(linha === "" ? " " : linha));
   }
 
   // o campo do filtro é um só nos dois desenhos, e a key dele é constante: ele recebe o valor da
@@ -1007,7 +1008,7 @@ export default class PainelMacrex extends View {
           .when(Boolean(b.upstream), (el) => el.child(div().font_family(FONTE).text_size(11).text_color(APAGADO).child(`${b.upstream}  ${b.frenteAtras}`)))))
       .when(Boolean(av), (el) => el.child(h_flex().id("pm-git-aviso").flex_wrap().items_start().gap(8).px(10).py(8).rounded(7).border_1().border_color(`${cor}73`).bg(`${cor}14`).text_size(12)
         .child(div().flex_none().font_semibold().text_color(cor).child(av.titulo))
-        .child(v_flex().flex_1().min_w(160).font_family(FONTE).text_size(11.5).children(this.texto_(av.texto, "aviso")))
+        .child(v_flex().flex_1().min_w(160).font_family(FONTE).text_size(11.5).children(this.texto_(av.texto, "aviso", true)))
         .when(Boolean(av.ia), (e) => e.child(this.botao(av.ia, { h: 24, c: ROXO, borda: ROXO })))
         .child(this.botao(av.fechar, { h: 24, borda: CONTORNO }))))
       .when(Boolean(av?.enviado), (el) => el.child(v_flex().id("pm-git-enviado").gap(6).px(10).py(8).rounded(7).border_1().border_color(`${ROXO}66`).bg(`${ROXO}14`).text_size(12)
@@ -1148,8 +1149,10 @@ export default class PainelMacrex extends View {
         .child(tipo === "tag" ? `◆ ${nome}` : tipo === "remoto" ? `☁ ${nome}` : nome);
     };
     // a linha de um commit: o clique o abre; depois do desenho do grafo, os refs, o assunto, há quanto, o autor e o hash
+    // a linha do HEAD, onde o repositório está, leva o fundo verde do branch atual na largura toda
     const doCommit = (el, k) => el.id(k.key).gap(8).items_center().rounded(6).cursor_pointer()
       .when(k.aberto, (e) => e.bg(`${AZUL}2e`))
+      .when(k.head && !k.aberto, (e) => e.bg(`${VERDE}24`))
       .when(!k.aberto, (e) => e.hover((s) => s.bg(CHIP)))
       .on_click(this.clique(k.key))
       .children(k.refs.map(ref))
