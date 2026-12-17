@@ -25,6 +25,11 @@ const TAM = 12.5;
 const CW = TAM * 0.6;
 const LH = 17;
 const LER_MS = 400;
+// depois de um clique, a leitura sem vigia (o terminal de outra máquina) olha a cada RAPIDO_MS por RAPIDO_POR
+const RAPIDO_MS = 100;
+const RAPIDO_POR = 3000;
+// a aba clicada aparece aberta já no clique, até a sessão mandá-la ou por ABA_MS
+const ABA_MS = 5000;
 const VISTA_MS = 1000;
 // a marca da sessão (sessao.json), que o plugin 1.23.1 em diante renova a cada 10 s, vale por 45 s
 const SESSAO_MS = 45000;
@@ -130,6 +135,8 @@ export default class PainelMacrex extends View {
     this.altura = 600;
     this.fila = Promise.resolve();
     this.ultimoId = 0;
+    this.rapidoAte = 0;
+    this.abaPedida = null;
     // o único Input do pane é o filtro da aba Arquivos, e o da visão, o da aba Código
     this.campo = InputState.new({ placeholder: "" });
     this.campoKey = null;
@@ -176,7 +183,7 @@ export default class PainelMacrex extends View {
         this.vigia = this.terminal && !remoto(this.terminal) ? watchFolder(this.dir()) : null;
         const acordou = this.vigia ? await this.vigia.catch(() => null) : null;
         // a vigia cancelada (o terminal mudou) ou recolhida pelo app volta vazia: espera um tique antes da próxima
-        if (!acordou?.length) await cx.sleep(LER_MS);
+        if (!acordou?.length) await cx.sleep(Date.now() < this.rapidoAte ? RAPIDO_MS : LER_MS);
         if (await this.ler()) cx.notify();
       }
     });
@@ -254,6 +261,8 @@ export default class PainelMacrex extends View {
       if (mudou) this.vigia?.cancel();
       this.marcarVista();
     }
+    // a aba clicada deixa de valer quando a sessão a manda, na troca de terminal e depois de ABA_MS
+    if (this.abaPedida && (mudou || this.visao?.aba === this.abaPedida.id || Date.now() - this.abaPedida.em > ABA_MS)) this.abaPedida = null;
     // a visão é do terminal seguido: outro terminal começa sem ela, e o campo recebe o valor dele
     if (mudou) {
       this.dados = this.visao = this.campoKey = null;
@@ -304,6 +313,7 @@ export default class PainelMacrex extends View {
     const terminal = this.terminal;
     if (!terminal) return;
     this.ultimoId = Math.max(Date.now(), this.ultimoId + 1);
+    this.rapidoAte = Date.now() + RAPIDO_POR;
     const id = this.ultimoId;
     this.fila = this.fila.then(async () => {
       const antes = await this.lerArquivo(terminal, "pedidos.json").catch(() => null);
@@ -513,12 +523,12 @@ export default class PainelMacrex extends View {
   abas(v) {
     return h_flex().id("pm-abas").flex_none().flex_wrap().px(7).border_b(1).border_color(BORDA)
       .children(v.abas.map((a) => {
-        const aberta = a.id === v.aba;
+        const aberta = a.id === (this.abaPedida?.id ?? v.aba);
         return h_flex().id(a.key).flex_none().h(36).px(7).gap(5).border_b(2).border_color(aberta ? LARANJA : "#00000000").cursor_pointer()
           .text_color(aberta ? TEXTO : APAGADO)
           .when(aberta, (el) => el.font_semibold())
           .when(!aberta, (el) => el.font_medium().hover((s) => s.text_color(TEXTO)))
-          .on_click(this.clique(a.key))
+          .on_click((e, cx) => { this.abaPedida = { id: a.id, em: Date.now() }; this.clique(a.key)(e, cx); })
           .child(a.nome)
           .when(Boolean(a.selo), (el) => el.child(div().px(6).py(1).rounded_full().bg(CHIP).text_color(TEXTO).font_family(FONTE).text_size(11).font_medium().child(a.selo)));
       }));
