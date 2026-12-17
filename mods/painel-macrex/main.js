@@ -1,6 +1,6 @@
 // Painel da leva do macrex-skills (o /painel-macrex do Claude Code) na coluna da direita, junto
 // de Files, Changes e Conversas. A sessão do Claude Code num terminal do app grava em
-// <appHome>/painel-macrex/<terminal>/ a visão pronta do painel (dados.json) e a árvore do pane dela
+// <appHome>/painel-macrex/<terminal>/, na máquina do terminal, a visão pronta do painel (dados.json) e a árvore do pane dela
 // (arvore.json). Este mod desenha a visão como aplicativo: o cabeçalho e a barra de abas parados, o
 // corpo da aba rolando e a barra de ação parada no rodapé, na fonte de interface do app. Sem a visão
 // (a sessão de um plugin antigo) ou com uma versão dela que não conhece, desenha a árvore igual ao
@@ -9,7 +9,7 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, Progress, ProgressTrack, ProgressIndicator } from "gpui-base";
-import { readTextFile, writeTextFile, watchFolder, appHome, focused, panes, layout, window, theme, checking } from "herdr";
+import { readTextFile, writeTextFile, watchFolder, exec, appHome, focused, panes, layout, window, theme, checking } from "herdr";
 // as visões de exemplo, uma por aba e por tipo de barra: o desenho de todas roda em verificação
 import EXEMPLOS from "./exemplos/indice.js";
 // a árvore do pane de exemplo, com um nó de cada tipo: em verificação, passa pelo desenho em células
@@ -17,6 +17,8 @@ import ARVORE from "./arvore-de-exemplo.js";
 
 const ESTE = "painel-macrex";
 const BASE = () => `${appHome()}/painel-macrex`;
+// o terminal de outra máquina vem como <máquina>/<id>, como no hc ls
+const remoto = (terminal) => Boolean(terminal?.includes("/"));
 // a célula do terminal: a JetBrains Mono avança 0,6 em
 const FONTE = "JetBrains Mono";
 const TAM = 12.5;
@@ -117,6 +119,8 @@ export default class PainelMacrex extends View {
     this.terminal = undefined;
     this.visto = false;
     this.vigia = null;
+    // a pasta do app de cada outra máquina, que o exec pergunta uma vez
+    this.casas = new Map();
     this.texto = null;
     this.arvore = null;
     // a visão pronta do painel (o dados.json na versão 1 do contrato) e o texto de onde ela saiu
@@ -165,10 +169,11 @@ export default class PainelMacrex extends View {
     if (checking()) return;
     cx.timer.every(LER_MS, (cx) => cx.spawn(async (cx) => { if (await this.ler()) cx.notify(); }));
     // a pasta do terminal seguido acorda a leitura assim que a sessão grava; o tique de LER_MS fica
-    // para a troca de terminal e de foco, e no lugar da vigia que o app recusar
+    // para a troca de terminal e de foco, no lugar da vigia que o app recusar e no terminal de outra
+    // máquina, que o watchFolder não alcança
     cx.spawn(async (cx) => {
       for (;;) {
-        this.vigia = this.terminal ? watchFolder(this.dir()) : null;
+        this.vigia = this.terminal && !remoto(this.terminal) ? watchFolder(this.dir()) : null;
         const acordou = this.vigia ? await this.vigia.catch(() => null) : null;
         // a vigia cancelada (o terminal mudou) ou recolhida pelo app volta vazia: espera um tique antes da próxima
         if (!acordou?.length) await cx.sleep(LER_MS);
@@ -184,6 +189,35 @@ export default class PainelMacrex extends View {
     return `${BASE()}/${terminal}`;
   }
 
+  // a pasta do terminal na máquina dele: a sessão de outra máquina grava na pasta do app de lá
+  async onde(terminal = this.terminal) {
+    if (!remoto(terminal)) return { dir: this.dir(terminal), on: null };
+    const [on, id] = terminal.split("/");
+    let casa = this.casas.get(on);
+    if (!casa) {
+      casa = exec("sh", ["-c", 'printf %s "${HERDR_APP_HOME:-$HOME/.config/herdr-app}"'], { on })
+        .then((r) => (r.code === 0 && r.stdout ? r.stdout : Promise.reject(new Error(r.stderr))));
+      // a máquina fora do ar pergunta de novo no próximo tique
+      casa.catch(() => this.casas.get(on) === casa && this.casas.delete(on));
+      this.casas.set(on, casa);
+    }
+    return { dir: `${await casa}/painel-macrex/${id}`, on };
+  }
+
+  async lerArquivo(terminal, nome) {
+    const { dir, on } = await this.onde(terminal);
+    return readTextFile(`${dir}/${nome}`, { on });
+  }
+
+  // shortcut: o writeTextFile não grava em outra máquina, e lá o exec grava sem conferir o arquivo
+  // lido; vale enquanto só um painel grava a vista e os pedidos daquele terminal
+  async gravarArquivo(terminal, nome, texto, antes) {
+    const { dir, on } = await this.onde(terminal);
+    if (!on) return writeTextFile(`${dir}/${nome}`, texto, antes);
+    const r = await exec("sh", ["-c", 'printf %s "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", `${dir}/${nome}`, texto], { on });
+    if (r.code !== 0) throw new Error(r.stderr);
+  }
+
   // o terminal seguido: o focado, quando tem a sessão do painel; senão o de antes, enquanto vive e
   // a tem; senão o primeiro da aba à mostra que a tem
   async escolher() {
@@ -191,7 +225,7 @@ export default class PainelMacrex extends View {
     // a sessão que renova a marca ({ em, renova: true }) e parou de renovar já saiu; a marca sem o
     // renova (um plugin anterior à 1.23.1) ou que não fecha (a meio da gravação) vale por existir
     const tem = async (t) => {
-      const marca = t ? await readTextFile(`${this.dir(t)}/sessao.json`).catch(() => null) : null;
+      const marca = t ? await this.lerArquivo(t, "sessao.json").catch(() => null) : null;
       if (marca == null) return false;
       try {
         const { em, renova } = JSON.parse(marca);
@@ -231,7 +265,7 @@ export default class PainelMacrex extends View {
     }
     // a leitura que falha (o dados.json acima do limite de leitura do app) vale como a de antes: a
     // visão que estava na tela fica, como no JSON que não fecha, em vez de o painel cair no repouso
-    const dados = (await readTextFile(`${this.dir()}/dados.json`).catch(() => null)) ?? this.dados;
+    const dados = (await this.lerArquivo(terminal, "dados.json").catch(() => null)) ?? this.dados;
     let novo = mudou;
     // a sessão grava por cima: a meio da gravação o JSON não fecha, e fica o de antes
     if (dados !== this.dados) {
@@ -244,7 +278,7 @@ export default class PainelMacrex extends View {
       } catch {}
     }
     // com a visão em uso a árvore não é desenhada: só a queda para as células a lê e interpreta
-    const texto = this.visao ? null : await readTextFile(`${this.dir()}/arvore.json`).catch(() => null);
+    const texto = this.visao ? null : await this.lerArquivo(terminal, "arvore.json").catch(() => null);
     if (texto !== this.texto || mudou) {
       try {
         this.arvore = texto ? JSON.parse(texto).arvore : null;
@@ -256,13 +290,13 @@ export default class PainelMacrex extends View {
   }
 
   async marcarVista() {
-    if (!aVista() || !this.terminal) return;
-    const caminho = `${this.dir()}/vista.json`;
+    const terminal = this.terminal;
+    if (!aVista() || !terminal) return;
     const colunas = Math.max(20, Math.floor((this.largura - 2) / CW));
     const linhas = Math.max(10, Math.floor(this.altura / LH));
-    const antes = await readTextFile(caminho).catch(() => null);
+    const antes = await this.lerArquivo(terminal, "vista.json").catch(() => null);
     // grill: este mod desenha a rodada e a tela final do grill no painel; sem o anúncio, a sessão as leva à página
-    await writeTextFile(caminho, JSON.stringify({ em: Date.now(), colunas, linhas, grill: 1 }), antes).catch(() => null);
+    await this.gravarArquivo(terminal, "vista.json", JSON.stringify({ em: Date.now(), colunas, linhas, grill: 1 }), antes).catch(() => null);
   }
 
   // os pedidos em fila, um de cada vez: cada gravação confere o arquivo que leu
@@ -272,11 +306,10 @@ export default class PainelMacrex extends View {
     this.ultimoId = Math.max(Date.now(), this.ultimoId + 1);
     const id = this.ultimoId;
     this.fila = this.fila.then(async () => {
-      const caminho = `${this.dir(terminal)}/pedidos.json`;
-      const antes = await readTextFile(caminho).catch(() => null);
+      const antes = await this.lerArquivo(terminal, "pedidos.json").catch(() => null);
       let fila = [];
       try { fila = JSON.parse(antes ?? "{}").fila ?? []; } catch { fila = []; }
-      await writeTextFile(caminho, JSON.stringify({ fila: [...fila, { id, ...pedido }].slice(-30) }), antes);
+      await this.gravarArquivo(terminal, "pedidos.json", JSON.stringify({ fila: [...fila, { id, ...pedido }].slice(-30) }), antes);
     }).catch(() => null);
   }
 
@@ -1165,8 +1198,9 @@ export default class PainelMacrex extends View {
       .children(k.antes.map((g, i) => h_flex().id(`pm-grafo-${k.hash}-${i}`).px(8).h(14).child(grafo(g))))
       .child(doCommit(h_flex().min_h(26).px(8).child(grafo(k.grafo, k)), k));
     // o grafo em SVG, que a sessão grava ao lado do dados.json: as linhas com a altura de uma linha do
-    // desenho e, por cima delas, à esquerda, a imagem; na verificação, sem sessão, o leva.svg no lugar
-    const g = c.grafo;
+    // desenho e, por cima delas, à esquerda, a imagem; na verificação, sem sessão, o leva.svg no lugar.
+    // shortcut: o image() só lê desta máquina, e o terminal de outra fica com o grafo em texto; copiar o svg da visão para cá se fizer falta
+    const g = remoto(this.terminal) ? null : c.grafo;
     const comGrafo = () => v_flex().id("pm-grafo").relative()
       .children(c.commits.map((k) => doCommit(h_flex().h(g.linha).pl(g.largura).pr(8), k)))
       .child(image(checking() || !this.terminal ? "mods/painel-macrex/leva.svg" : `painel-macrex/${this.terminal}/${g.arquivo}`)
