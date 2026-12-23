@@ -75,8 +75,10 @@ pessoal, `<layout>-faz` (o `main-faz`, "Herdr + Faz" em Settings > Look), com o 
 `conversas` e `painel-macrex` na pilha, a barra `<barra>-faz`, a do Herdr com os botões **Conversas**
 e **Faz** depois do Changes, e a lateral `<lateral>-faz`, a do Herdr com o **+** de Spaces abrindo o
 diálogo Novo space do mod `conversas` (do herdr-mods) e o **+** de cada máquina abrindo o mesmo
-diálogo já nessa máquina. Cada botão do topo (Files, Changes,
-Conversas, Faz) ganha uma opção em Settings > Look que o esconde quando desligada.
+diálogo já nessa máquina. Com o herdr-mods instalado, a aba Files usa o `files-rapido` dele no lugar
+do Files do Herdr: ele mostra texto no painel e abre o resto na caixa Abrir com do sistema. Cada
+botão do topo (Files, Changes, Conversas, Faz) ganha uma opção em Settings > Look que o esconde
+quando desligada.
 O derivado sai do original atual e é refeito sempre que o Herdr o atualiza, no próximo reparo; o
 reparo nunca troca o seu layout: escolha o derivado uma vez em Settings > Look. As opções do layout
 (Pane gaps e as outras) começam no padrão no derivado. No `main` do Herdr, o painel abre pelo

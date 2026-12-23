@@ -30,6 +30,8 @@ const OPCAO = (rotulo) => ({ kind: "switch", label: rotulo, description: `Mostra
 const OPCAO_FAZ = { painel_macrex: OPCAO("Faz") };
 const OPCOES_DERIVADO = { files: OPCAO("Files"), changes: OPCAO("Changes"), conversas: OPCAO("Conversas"), ...OPCAO_FAZ };
 const BLOCO_CONVERSAS = { id: "conversas", type: "block", content: { mod: "conversas" } };
+// o clone do Files no herdr-mods, que manda ao "Abrir com" do sistema o que não é texto
+const FILES = "files-rapido";
 // o + dos Spaces da barra lateral do Herdr abre as pastas (diálogo do mod conversas, do herdr-mods)
 const NOVO_SPACE = ['() => run("space.new"))', '() => openOverlay({ mod: "conversas", kind: "dialog", width: 720, height: 620, props: { novo: true } }))'];
 // o + de cada máquina (cabeçalho e linha vazia, no spaces.js) abre o mesmo diálogo já nessa máquina ("" é este computador)
@@ -201,6 +203,8 @@ function derivar(doHerdr) {
       if (copiarDerivado(lateral, codigos)) mudou = true;
       for (const b of blocos(derivado)) if (b.content.mod === lateral) b.content.mod = `${lateral}${SUFIXO}`;
     }
+    // sem o clone instalado, a aba Files segue com o mod do Herdr
+    if (fs.existsSync(path.join(APP, "mods", FILES, "main.js"))) for (const b of blocos(derivado)) if (b.content.mod === "files") b.content.mod = FILES;
     const pilha = achar(derivado, "panel-body");
     if (!(pilha.children ?? []).some(f => f.id === BLOCO_CONVERSAS.id)) (pilha.children ??= []).push(structuredClone(BLOCO_CONVERSAS));
     porBloco(derivado);
